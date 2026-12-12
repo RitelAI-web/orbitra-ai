@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import {
   Activity, ArrowUpRight, BookOpen, Boxes, BrainCircuit, Building2,
   ChevronRight, CircleHelp, GraduationCap, LayoutDashboard, Menu,
-  Package, Search, Settings2, ShieldCheck, Sparkles, Store, TrendingUp,
+  Package, Search, Settings2, ShieldCheck, Sparkles, Store,
   Users, Wallet, X
 } from "lucide-react";
 
