@@ -20,7 +20,7 @@ export default function AuthPanel({ supabase, configured }: Props) {
     setBusy(true);
     const { error: authError } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: window.location.origin }
+      options: { redirectTo: "https://orbitra-ai-six.vercel.app" }
     });
     if (authError) {
       setError(authError.message);
