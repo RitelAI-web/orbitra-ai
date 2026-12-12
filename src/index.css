@@ -1,20 +1,15 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-:root {
-  font-family: "DM Sans", sans-serif;
-  color: #e8eefb;
-  background: #080d18;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-}
-* { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; min-height: 100vh; }
-button, input { font: inherit; }
-button { cursor: pointer; }
-::selection { background: rgba(79,131,255,.35); }
-.glass { background: rgba(17,27,47,.78); border: 1px solid rgba(148,163,184,.13); backdrop-filter: blur(18px); }
-.panel { background: linear-gradient(145deg, rgba(23,43,77,.55), rgba(12,20,36,.88)); border: 1px solid rgba(148,163,184,.13); }
-.orbit-grid { background-image: linear-gradient(rgba(100,130,180,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(100,130,180,.045) 1px, transparent 1px); background-size: 34px 34px; }
-.soft-glow { box-shadow: 0 0 50px rgba(79,131,255,.10); }
+:root{font-family:"Inter","DM Sans",sans-serif;color:#172033;background:#f7f9fc;font-synthesis:none;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}
+body{margin:0;min-width:320px;min-height:100vh;background:#f7f9fc}
+button,input{font:inherit}
+button{cursor:pointer}
+::selection{background:rgba(79,131,255,.22)}
+.font-display{font-family:"Space Grotesk","Inter",sans-serif}
+.orbit-grid{background-color:#f7f9fc;background-image:radial-gradient(#dbe4f2 .7px,transparent .7px);background-size:18px 18px}
+.glass{background:#fff;border:1px solid #e8edf4;box-shadow:0 2px 8px rgba(15,23,42,.025);backdrop-filter:none}
+.panel{background:linear-gradient(120deg,#eef5ff,#f7f5ff);border:1px solid #dbe7ff}
+.soft-glow{box-shadow:0 8px 30px rgba(15,23,42,.045)}
+.app-shell{background:#f7f9fc;color:#172033}
