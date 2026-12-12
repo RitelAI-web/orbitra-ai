@@ -39,7 +39,8 @@ function App() {
   const [accountType, setAccountType] = useState("public");
 
   useEffect(() => {
-    if (!supabase) {
+    const client = supabase;
+    if (!client) {
       setAuthReady(true);
       return;
     }
@@ -54,7 +55,7 @@ function App() {
         return;
       }
       if (mounted) setAuthUser(user);
-      const { data } = await supabase.from("profiles").select("account_type").eq("id", user.id).maybeSingle();
+      const { data } = await client.from("profiles").select("account_type").eq("id", user.id).maybeSingle();
       if (!data) {
         const { data: created } = await supabase.from("profiles").insert({
           id: user.id,
@@ -67,8 +68,8 @@ function App() {
       }
       if (mounted) setAuthReady(true);
     };
-    supabase.auth.getSession().then(({ data }) => syncProfile(data.session?.user ?? null));
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    client.auth.getSession().then(({ data }) => syncProfile(data.session?.user ?? null));
+    const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
       void syncProfile(session?.user ?? null);
     });
     return () => {
