@@ -95,7 +95,7 @@ function App() {
     return <AuthPanel supabase={supabase} configured={isSupabaseConfigured} />;
   }
   const roleLabel: Record<string, string> = {
-    student: "Mahasiswa", lecturer: "Dosen", public: "Pengguna Umum",
+    student: "Mahasiswa", lecturer: "Dosen", educator: "Dosen", public: "Pengguna Umum",
     staff: "Staf", manager: "Manajer", owner: "Pemilik Bisnis", consultant: "Konsultan"
   };
 
