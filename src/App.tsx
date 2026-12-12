@@ -57,7 +57,7 @@ function App() {
       if (mounted) setAuthUser(user);
       const { data } = await client.from("profiles").select("account_type").eq("id", user.id).maybeSingle();
       if (!data) {
-        const { data: created } = await supabase.from("profiles").insert({
+        const { data: created } = await client.from("profiles").insert({
           id: user.id,
           display_name: user.user_metadata?.display_name ?? user.email?.split("@")[0] ?? "Pengguna",
           account_type: "public"
