@@ -2,7 +2,7 @@ import { useState } from "react";
 import {
   Activity, ArrowUpRight, BookOpen, Boxes, BrainCircuit, Building2,
   ChevronRight, CircleHelp, Command, GraduationCap, LayoutDashboard,
-  Menu, MessageSquareText, Package, Search, Settings2, ShieldCheck,
+  Menu, Package, Settings2, ShieldCheck,
   Sparkles, Store, TrendingUp, Users, Wallet, X
 } from "lucide-react";
 
