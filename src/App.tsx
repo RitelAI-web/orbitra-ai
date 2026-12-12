@@ -1,4 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { User } from "@supabase/supabase-js";
+import AuthPanel from "./components/AuthPanel";
+import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import {
   Activity, ArrowUpRight, BookOpen, Boxes, BrainCircuit, Building2,
   ChevronRight, CircleHelp, GraduationCap, LayoutDashboard, Menu,
@@ -31,6 +34,49 @@ const curriculum: Record<string, string[]> = {
 };
 
 function App() {
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [accountType, setAccountType] = useState("public");
+
+  useEffect(() => {
+    if (!supabase) {
+      setAuthReady(true);
+      return;
+    }
+    let mounted = true;
+    const syncProfile = async (user: User | null) => {
+      if (!user) {
+        if (mounted) {
+          setAuthUser(null);
+          setAccountType("public");
+          setAuthReady(true);
+        }
+        return;
+      }
+      if (mounted) setAuthUser(user);
+      const { data } = await supabase.from("profiles").select("account_type").eq("id", user.id).maybeSingle();
+      if (!data) {
+        const { data: created } = await supabase.from("profiles").insert({
+          id: user.id,
+          display_name: user.user_metadata?.display_name ?? user.email?.split("@")[0] ?? "Pengguna",
+          account_type: "public"
+        }).select("account_type").maybeSingle();
+        if (mounted) setAccountType(created?.account_type ?? "public");
+      } else if (mounted) {
+        setAccountType(data.account_type ?? "public");
+      }
+      if (mounted) setAuthReady(true);
+    };
+    supabase.auth.getSession().then(({ data }) => syncProfile(data.session?.user ?? null));
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      void syncProfile(session?.user ?? null);
+    });
+    return () => {
+      mounted = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
   const [active, setActive] = useState("Beranda");
   const [mobileMenu, setMobileMenu] = useState(false);
   const [prompt, setPrompt] = useState("");
@@ -40,6 +86,17 @@ function App() {
     () => curriculum[semester].filter(course => course.toLowerCase().includes(courseSearch.toLowerCase())),
     [semester, courseSearch]
   );
+
+  if (!authReady) {
+    return <div className="flex min-h-screen items-center justify-center bg-[#f7f9fc] text-sm text-slate-500">Menyiapkan ORBITRA AI…</div>;
+  }
+  if (!authUser) {
+    return <AuthPanel supabase={supabase} configured={isSupabaseConfigured} />;
+  }
+  const roleLabel: Record<string, string> = {
+    student: "Mahasiswa", lecturer: "Dosen", public: "Pengguna Umum",
+    staff: "Staf", manager: "Manajer", owner: "Pemilik Bisnis", consultant: "Konsultan"
+  };
 
   return (
     <div className="min-h-screen bg-[#f7f9fc] text-slate-800">
@@ -63,7 +120,7 @@ function App() {
           </div>
           <div className="flex items-center gap-3">
             <button className="rounded-xl border border-slate-200 p-2 text-slate-500 hover:text-slate-900" aria-label="Bantuan"><CircleHelp size={18}/></button>
-            <div className="flex h-8 w-8 items-center justify-center rounded-full border border-blue-300/30 bg-blue-500/10 text-xs font-bold text-blue-700">U</div>
+            <div className="hidden text-right sm:block"><div className="max-w-[150px] truncate text-[10px] font-semibold text-slate-700">{authUser.email}</div><div className="text-[9px] text-slate-500">{roleLabel[accountType] ?? "Pengguna"}</div></div><button onClick={() => void supabase?.auth.signOut()} className="rounded-lg border border-slate-200 px-2.5 py-2 text-[10px] font-semibold text-slate-600 hover:bg-slate-50">Keluar</button>
           </div>
         </div>
       </header>
