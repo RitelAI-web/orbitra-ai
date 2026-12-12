@@ -107,7 +107,7 @@ function App() {
                 <p className="mt-2 max-w-3xl text-xs leading-6 text-slate-500 sm:text-sm">Daftar mata kuliah Semester I–VII sudah dimasukkan sebagai kerangka cakupan ORBITRA AI. Materi per bab, RPS, referensi, rumus, dan evaluasi akan diisi dari sumber akademik yang disetujui.</p>
                 <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
                   <div className="glass rounded-xl p-4"><div className="text-[10px] text-slate-500">Semester</div><div className="mt-1 font-display text-2xl font-bold">7</div></div>
-                  <div className="glass rounded-xl p-4"><div className="text-[10px] text-slate-500">Mata kuliah terdaftar</div><div className="mt-1 font-display text-2xl font-bold">55</div></div>
+                  <div className="glass rounded-xl p-4"><div className="text-[10px] text-slate-500">Mata kuliah terdaftar</div><div className="mt-1 font-display text-2xl font-bold">54</div></div>
                   <div className="glass col-span-2 rounded-xl p-4 sm:col-span-1"><div className="text-[10px] text-slate-500">Status materi</div><div className="mt-1 text-sm font-semibold text-amber-600">Menunggu sumber RPS</div></div>
                 </div>
               </div>
@@ -153,7 +153,7 @@ function App() {
                 {[
                   {label:"Penjualan",value:"—",note:"Menunggu koneksi data",icon:Wallet},
                   {label:"Persediaan",value:"—",note:"Menunggu koneksi data",icon:Boxes},
-                  {label:"Kurikulum S1–S7",value:"55",note:"Mata kuliah terdaftar",icon:BookOpen},
+                  {label:"Kurikulum S1–S7",value:"54",note:"Mata kuliah terdaftar",icon:BookOpen},
                   {label:"Simulasi toko",value:"—",note:"Belum ada simulasi",icon:Store}
                 ].map(({label,value,note,icon:Icon}) => <div key={label} className="glass rounded-xl p-4"><div className="mb-4 flex items-center justify-between"><span className="text-[11px] text-slate-500">{label}</span><Icon size={16} className="text-blue-500"/></div><div className="font-display text-2xl font-bold">{value}</div><div className="mt-1 text-[10px] text-slate-500">{note}</div></div>)}
               </section>
