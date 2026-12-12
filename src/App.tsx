@@ -59,7 +59,7 @@ function App() {
       if (!data) {
         const { data: created } = await client.from("profiles").insert({
           id: user.id,
-          display_name: user.user_metadata?.display_name ?? user.email?.split("@")[0] ?? "Pengguna",
+          display_name: user.user_metadata?.display_name ?? user.user_metadata?.full_name ?? user.user_metadata?.name ?? user.email?.split("@")[0] ?? "Pengguna",
           account_type: "public"
         }).select("account_type").maybeSingle();
         if (mounted) setAccountType(created?.account_type ?? "public");
