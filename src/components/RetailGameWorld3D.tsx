@@ -18,11 +18,12 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone}
   scene.add(new THREE.HemisphereLight(0xddeeff,0x26334e,2));
   const sun=new THREE.DirectionalLight(0xffffff,3);sun.position.set(7,12,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
   const root=new THREE.Group();scene.add(root);
+  const mat=(color:string,roughness=.75,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
   const outdoor=new THREE.Group();scene.add(outdoor); outdoor.visible=false;
   const yard=new THREE.Mesh(new THREE.PlaneGeometry(38,34),mat("#79a96b")); yard.rotation.x=-Math.PI/2; yard.position.set(0,-.12,-22); outdoor.add(yard);
   const road=new THREE.Mesh(new THREE.PlaneGeometry(8,34),mat("#596579")); road.rotation.x=-Math.PI/2; road.position.set(0,-.08,-22); outdoor.add(road);
   for(let i=0;i<7;i++){const tree=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,1.3,8),mat("#80532e"));trunk.position.y=.65;tree.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(.85,10,8),mat("#34834b"));crown.position.y=1.65;tree.add(crown);tree.position.set(i%2? -12:12,.0,-10-Math.floor(i/2)*8);outdoor.add(tree);}
-  const mat=(color:string,roughness=.75,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+
   const floor= new THREE.Mesh(new THREE.BoxGeometry(16,.35,12),mat("#b8c9df"));floor.position.y=-.2;floor.receiveShadow=true;root.add(floor);
   const wallMat=mat("#dbeafe"),trim=mat("#24344f"),wood=mat("#a66a36"),shelf=mat("#344c68"),neon=mat("#4de7f5",.3,.3);
   const wall=(w:number,h:number,d:number,x:number,y:number,z:number,m:THREE.Material)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;root.add(o);return o};
@@ -48,7 +49,7 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone}
   // First-person player controller: WASD / arrows + pointer look.
   let dragging=false,lastX=0,lastY=0,yaw=0,pitch=0;
   const player=new THREE.Vector3(0,0,4.8);const keys=new Set<string>();
-  const avatar=new THREE.Group();const avatarBody=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.72,5,10),mat("#2563eb"));avatarBody.position.y=.72;avatar.add(avatarBody);const avatarHead=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),mat("#d9a783"));avatarHead.position.y=1.35;avatar.add(avatarHead);const avatarPack=new THREE.Mesh(new THREE.BoxGeometry(.38,.42,.2),mat("#fbbf24"));avatarPack.position.set(0,.8,.28);avatar.add(avatarPack);root.add(avatar); outdoor.add(avatar);
+  const avatar=new THREE.Group();const avatarBody=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.72,5,10),mat("#2563eb"));avatarBody.position.y=.72;avatar.add(avatarBody);const avatarHead=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),mat("#d9a783"));avatarHead.position.y=1.35;avatar.add(avatarHead);const avatarPack=new THREE.Mesh(new THREE.BoxGeometry(.38,.42,.2),mat("#fbbf24"));avatarPack.position.set(0,.8,.28);avatar.add(avatarPack);root.add(avatar);
   const down=(e:PointerEvent)=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);};
   const move=(e:PointerEvent)=>{if(!dragging)return;yaw-=(e.clientX-lastX)*.0045;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-lastY)*.003,-.85,.85);lastX=e.clientX;lastY=e.clientY;};
   const up=()=>{dragging=false;};
