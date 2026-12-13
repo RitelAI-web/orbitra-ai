@@ -36,7 +36,7 @@ function App() {
   useEffect(() => {
     const client = supabase;
     let deepLinkListener: { remove: () => Promise<void> } | undefined;
-    void CapacitorApp.addListener("appUrlOpen", async ({ url }) => {
+    const handleOAuthCallback = async (url: string) => {
       try {
         const callback = new URL(url);
         if (callback.protocol !== "com.orbitra.ai:" || callback.hostname !== "login-callback") return;
@@ -48,7 +48,13 @@ function App() {
       } catch (error) {
         console.error("Invalid ORBITRA deep link:", error);
       }
+    };
+    void CapacitorApp.addListener("appUrlOpen", ({ url }) => {
+      void handleOAuthCallback(url);
     }).then(listener => { deepLinkListener = listener; });
+    void CapacitorApp.getLaunchUrl().then(launch => {
+      if (launch?.url) void handleOAuthCallback(launch.url);
+    });
     if (!client) {
       setAuthReady(true);
       return;
