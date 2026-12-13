@@ -24,21 +24,31 @@ import {
 } from "lucide-react";
 
 type ModuleItem = { label: string; icon: typeof LayoutDashboard };
-const modules: ModuleItem[] = [
-  { label: "Beranda", icon: LayoutDashboard },
-  { label: "AI Workspace", icon: BrainCircuit },
-  { label: "Kurikulum S1–S7", icon: BookOpen },
-  { label: "Simulator Bisnis", icon: Store },
-  { label: "Manajemen Bisnis", icon: Building2 },
-  { label: "Analitik Ritel", icon: Activity },
-  { label: "Keuangan", icon: Wallet },
-  { label: "Persediaan", icon: Boxes },
-  { label: "Produk & Merchandise", icon: Package },
-  { label: "Kasir & Penjualan", icon: Receipt },
-  { label: "Pemasok & Pembelian", icon: Truck },
-  { label: "Tim & Tugas", icon: ClipboardList },
-  { label: "Pelanggan & Marketing", icon: Users },
-  { label: "Pengaturan", icon: Settings2 }
+const navigationGroups: { title: string; items: ModuleItem[] }[] = [
+  { title: "UTAMA", items: [
+    { label: "Beranda", icon: LayoutDashboard },
+    { label: "AI Workspace", icon: BrainCircuit }
+  ]},
+  { title: "BELAJAR", items: [
+    { label: "Kurikulum S1–S7", icon: BookOpen }
+  ]},
+  { title: "PRAKTIK BISNIS", items: [
+    { label: "Simulator Bisnis", icon: Store },
+    { label: "Manajemen Bisnis", icon: Building2 }
+  ]},
+  { title: "OPERASIONAL", items: [
+    { label: "Analitik Ritel", icon: Activity },
+    { label: "Keuangan", icon: Wallet },
+    { label: "Persediaan", icon: Boxes },
+    { label: "Produk & Merchandise", icon: Package },
+    { label: "Kasir & Penjualan", icon: Receipt },
+    { label: "Pemasok & Pembelian", icon: Truck },
+    { label: "Tim & Tugas", icon: ClipboardList },
+    { label: "Pelanggan & Marketing", icon: Users }
+  ]},
+  { title: "AKUN", items: [
+    { label: "Pengaturan", icon: Settings2 }
+  ]}
 ];
 
 function App() {
@@ -182,12 +192,18 @@ function App() {
             <div className="mt-1 text-[9px] font-semibold uppercase tracking-[.12em] text-blue-500">Retail Intelligence Platform</div>
             <div className="mt-2 text-[11px] text-slate-500">Satu platform untuk semua kebutuhan ritel</div>
           </div>
-          <div className="mb-2 px-2 text-[9px] font-bold tracking-[.2em] text-slate-400">Workspace</div>
-          <nav className="space-y-1">
-            {modules.map(({label, icon: Icon}) => (
-              <button key={label} onClick={() => {setActive(label); setMobileMenu(false);}} className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] transition ${active === label ? "bg-blue-50 font-semibold text-blue-700 ring-1 ring-blue-100" : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"}`}>
-                <Icon size={17}/>{label}{active === label && <ChevronRight size={14} className="ml-auto"/>}
-              </button>
+          <nav aria-label="Navigasi utama" className="space-y-5 pb-24">
+            {navigationGroups.map(group => (
+              <section key={group.title}>
+                <div className="mb-2 px-3 text-[9px] font-bold tracking-[.18em] text-slate-400">{group.title}</div>
+                <div className="space-y-1">
+                  {group.items.map(({label, icon: Icon}) => (
+                    <button key={label} aria-current={active === label ? "page" : undefined} onClick={() => {setActive(label); setMobileMenu(false);}} className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] transition-colors ${active === label ? "bg-blue-600 font-semibold text-white shadow-sm shadow-blue-200" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"}`}>
+                      <Icon size={17} strokeWidth={active === label ? 2.4 : 1.8}/><span className="min-w-0 flex-1">{label}</span>{active === label && <ChevronRight size={14}/>}
+                    </button>
+                  ))}
+                </div>
+              </section>
             ))}
           </nav>
           <div className="absolute bottom-4 left-4 right-4 rounded-xl border border-slate-100 bg-slate-50 p-3">
