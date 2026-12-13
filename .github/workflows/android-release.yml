@@ -129,7 +129,7 @@ jobs:
           def redirectCentral = { repos ->
             repos.all { repo ->
               if (repo instanceof MavenArtifactRepository && repo.url.host == "repo.maven.apache.org") {
-                repo.setUrl("https://repo1.maven.org/maven2")
+                repo.setUrl("https://maven-central.storage-download.googleapis.com/maven2")
               }
             }
           }
