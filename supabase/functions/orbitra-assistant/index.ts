@@ -15,7 +15,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   const auth = req.headers.get("Authorization") ?? "";
-  const token = auth.replace(/^Bearer\\s+/i, "");
+  const token = auth.replace(/^Bearer\s+/i, "");
   if (!token || token === auth) return json({ error: "Sesi login diperlukan." }, 401);
 
   const publishableKeys = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
