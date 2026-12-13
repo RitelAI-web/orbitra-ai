@@ -148,6 +148,6 @@ export default function RetailOperations({ client, userId, mode }: { client: Sup
         {products.length===0&&<p className="p-6 text-center text-xs text-slate-500">Belum ada produk. Tambahkan produk untuk memulai inventaris.</p>}
       </div>
     </>}
-    {orgs.length>0&&<p className="text-[10px] leading-5 text-slate-500">Catatan: modul ini saat ini mencakup organisasi, lokasi, katalog produk, dan mutasi stok masuk. POS/penjualan, pembelian pemasok, payroll, CRM, dan laporan keuangan belum dinyatakan aktif sampai alur transaksi atomik dan pengujiannya selesai.</p>}
+    {orgs.length>0&&<p className="text-[10px] leading-5 text-slate-500">Catatan: modul ini mengelola organisasi, lokasi, katalog produk, dan mutasi stok. POS, pembelian pemasok, CRM, tugas, serta ringkasan keuangan tersedia pada menu terpisah. Payroll dan integrasi akuntansi penuh belum termasuk pada tahap ini.</p>}
   </section>;
 }
