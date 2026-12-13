@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
 type Props={storeName:string;day:number;customers:number;stock:number;onZone:(zone:string)=>void;onRestock:(quantity:number)=>boolean;onSale:()=>boolean};
 export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,onRestock,onSale}:Props){
@@ -58,7 +59,14 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,
    const z=-3.9+row*2.25;
    for(let col=0;col<2;col++){
     const x=-5.35+col*3.35;
-    wall(2.8,2.15,.78,x,1.12,z,shelf);
+    // Open commercial gondola with slim end panels instead of a solid block.
+    wall(2.58,.075,.72,x,2.18,z,shelf);
+    wall(2.48,1.72,.07,x,1.18,z+.36,shelf);
+    for(const end of [-1,1]){
+     const cap=new THREE.Mesh(new RoundedBoxGeometry(.13,2.18,.78,4,.055),trim);
+     cap.position.set(x+end*1.31,1.12,z);cap.castShadow=true;cap.receiveShadow=true;root.add(cap);
+     for(let slot=0;slot<5;slot++){const rail=new THREE.Mesh(new THREE.BoxGeometry(.018,.16,.012),mat("#8da6c4",.5,.35));rail.position.set(x+end*1.31,.42+slot*.38,z-.402);root.add(rail);}
+    }
     for(const side of [-1,1])for(const postX of [-1.32,1.32]){
      const upright=new THREE.Mesh(new THREE.BoxGeometry(.09,2.25,.12),trim);upright.position.set(x+postX,1.15,z+side*.42);upright.castShadow=true;root.add(upright);
     }
@@ -69,14 +77,27 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,
      for(let k=0;k<7;k++){
       const px=x-1.12+k*.37,py=y+.16,pz=z-.08;
       const kind=(k+level+row+col)%4,material=productMats[(k*2+level+row)%productMats.length];
-      let product:THREE.Mesh;
-      if(kind===0){product=new THREE.Mesh(new THREE.CylinderGeometry(.105,.11,.34,12),material);product.position.set(px,py,pz);}
-      else if(kind===1){product=new THREE.Mesh(new THREE.BoxGeometry(.23,.32,.2),material);product.position.set(px,py,pz);}
-      else if(kind===2){product=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,.38,10),material);product.position.set(px,py,pz);}
-      else{product=new THREE.Mesh(new THREE.BoxGeometry(.2,.28,.18),material);product.position.set(px,py,pz);}
-      product.castShadow=true;root.add(product);
-      if(kind===0||kind===2){const cap=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.035,10),labelMat);cap.position.set(px,py+.19,pz);root.add(cap);}
-      const stripe=new THREE.Mesh(new THREE.BoxGeometry(.17,.045,.012),labelMat);stripe.position.set(px,py,pz-.105);root.add(stripe);
+      const packageGroup=new THREE.Group();
+      if(kind===0){
+       const can=new THREE.Mesh(new THREE.CylinderGeometry(.09,.095,.32,20),material);can.position.y=.17;packageGroup.add(can);
+       const top=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.018,20),mat("#dbeafe",.22,.72));top.position.y=.34;packageGroup.add(top);
+       const rim=new THREE.Mesh(new THREE.TorusGeometry(.085,.009,8,24),labelMat);rim.rotation.x=Math.PI/2;rim.position.y=.33;packageGroup.add(rim);
+      }else if(kind===1){
+       const carton=new THREE.Mesh(new RoundedBoxGeometry(.22,.31,.19,4,.035),material);carton.position.y=.16;packageGroup.add(carton);
+       const topFold=new THREE.Mesh(new THREE.BoxGeometry(.15,.012,.12),labelMat);topFold.position.set(0,.318,0);packageGroup.add(topFold);
+      }else if(kind===2){
+       const bottle=new THREE.Mesh(new THREE.CylinderGeometry(.075,.105,.27,18),material);bottle.position.y=.15;packageGroup.add(bottle);
+       const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.078,16,10),material);shoulder.scale.set(1,.48,1);shoulder.position.y=.29;packageGroup.add(shoulder);
+       const neck=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.09,16),material);neck.position.y=.36;packageGroup.add(neck);
+       const cap=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.035,16),mat("#f8fafc",.3,.1));cap.position.y=.42;packageGroup.add(cap);
+      }else{
+       const pouch=new THREE.Mesh(new RoundedBoxGeometry(.2,.27,.13,4,.045),material);pouch.position.y=.14;pouch.rotation.z=.035;packageGroup.add(pouch);
+       const seal=new THREE.Mesh(new THREE.BoxGeometry(.13,.025,.012),labelMat);seal.position.set(0,.25,-.071);packageGroup.add(seal);
+      }
+      const label=new THREE.Mesh(new THREE.PlaneGeometry(.12,.075),new THREE.MeshBasicMaterial({color:"#fff7ed"}));label.position.set(0,.17,-.101);packageGroup.add(label);
+      packageGroup.position.set(px,py-.16,pz);packageGroup.rotation.y=(k%3-1)*.055;
+      packageGroup.traverse(part=>{if(part instanceof THREE.Mesh){part.castShadow=true;part.receiveShadow=true;}});
+      root.add(packageGroup);
      }
     }
    }
