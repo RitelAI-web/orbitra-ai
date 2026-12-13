@@ -45,7 +45,7 @@ export default function ChapterVisualExperience({ title, keyTerms = [], objectiv
   const grossMargin = netPrice > 0 ? ((netPrice - cost) / netPrice) * 100 : 0;
   const projectedSales = visitors * conversion / 100 * basket;
   const terms = useMemo(() => keyTerms.filter(Boolean).slice(0, 4), [keyTerms]);
-  const labels = terms.length >= 3 ? terms : config.stages.slice(0, 4);
+  const diagramStages = terms.length >= 3 ? terms.slice(0, 5) : config.stages;\n  const labels = terms.length >= 3 ? terms : config.stages.slice(0, 4);
 
   return (
     <section className="my-5 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
@@ -65,10 +65,10 @@ export default function ChapterVisualExperience({ title, keyTerms = [], objectiv
             </defs>
             <path d="M42 105 H718" stroke="#64748b" strokeOpacity=".55" strokeWidth="3" strokeDasharray="5 8"/>
             <path d="M42 105 H718" stroke="url(#orbitra-visual-line)" strokeWidth="3" filter="url(#orbitra-visual-glow)"/>
-            {config.stages.map((stage, index) => {
+            {diagramStages.map((stage, index) => {
               const x = 48 + index * 166;
               return <g key={stage}>
-                <circle cx={x + 43} cy="105" r="31" fill={index === config.stages.length - 1 ? "#164e63" : "#1e293b"} stroke={index === config.stages.length - 1 ? "#67e8f9" : "#818cf8"} strokeWidth="2"/>
+                <circle cx={x + 43} cy="105" r="31" fill={index === diagramStages.length - 1 ? "#164e63" : "#1e293b"} stroke={index === config.stages.length - 1 ? "#67e8f9" : "#818cf8"} strokeWidth="2"/>
                 <text x={x + 43} y="111" textAnchor="middle" fontSize="17" fontWeight="700" fill="#e0f2fe">{index + 1}</text>
                 <text x={x + 43} y="160" textAnchor="middle" fontSize="12" fontWeight="600" fill="#f8fafc">{stage}</text>
                 <text x={x + 43} y="180" textAnchor="middle" fontSize="9" fill="#a5b4fc">{index === 0 ? "INPUT" : index === config.stages.length - 1 ? "OUTCOME" : "PROCESS"}</text>
