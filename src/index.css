@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #172033;
   background: #f7f9fc;
   font-synthesis: none;
@@ -29,7 +29,7 @@ body {
 button, input, textarea, select { font: inherit; letter-spacing: inherit; }
 button { cursor: pointer; }
 h1, h2, h3, h4, h5, h6 {
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   letter-spacing: -0.04em;
   font-weight: 650;
   line-height: 1.18;
@@ -39,8 +39,8 @@ p, li, label, input, textarea { letter-spacing: -0.012em; }
 
 /* Brand display: expressive geometric type, while the product UI stays readable. */
 .font-display, .brand-wordmark {
-  font-family: "Space Grotesk", "Inter", sans-serif;
-  letter-spacing: -0.055em;
+  font-family: "Space Grotesk", sans-serif;
+  letter-spacing: -0.045em;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -81,3 +81,8 @@ p, li, label, input, textarea { letter-spacing: -0.012em; }
 /* ORBITRA brand typography */
 .brand-wordmark { font-family: "Space Grotesk", "Inter", sans-serif; }
 .brand-tagline { font-family: "Inter", sans-serif; letter-spacing: .14em; }
+
+/* ORBITRA typography refresh: use the bundled geometric family consistently on mobile and web. */
+:root { --orbitra-font: "Space Grotesk", "Inter", sans-serif; }
+body, button, input, textarea, select { font-family: var(--orbitra-font); }
+h1, h2, h3, h4, h5, h6, .font-display, .brand-wordmark { font-family: var(--orbitra-font); }
