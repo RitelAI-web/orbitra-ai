@@ -21,7 +21,7 @@ export default function AuthPanel({ supabase, configured }: Props) {
     const { data, error: authError } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: window.location.origin + "/",
+        redirectTo: native ? "com.orbitra.ai://login-callback" : window.location.origin + "/",
         skipBrowserRedirect: native,
         queryParams: { prompt: "select_account" }
       }
