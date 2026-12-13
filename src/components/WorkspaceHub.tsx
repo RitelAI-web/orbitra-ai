@@ -54,9 +54,11 @@ export default function WorkspaceHub({client,userId}:{client:SupabaseClient|null
   const next=[...chatMessages,{role:"user" as const,content:chat.trim()}];
   setChatMessages(next);setChat("");setChatBusy(true);setNotice("");
   try{
+   let timeoutId:number|undefined;
    const request=client.functions.invoke("orbitra-assistant",{body:{messages:next.slice(-12)}});
-   const timeout=new Promise<never>((_,reject)=>setTimeout(()=>reject(new Error("Waktu tunggu AI melebihi 65 detik. Periksa koneksi atau konfigurasi Gemini lalu coba lagi.")),65000));
+   const timeout=new Promise<never>((_,reject)=>{timeoutId=window.setTimeout(()=>reject(new Error("Waktu tunggu AI melebihi 45 detik. Periksa koneksi atau konfigurasi Gemini lalu coba lagi.")),45000);});
    const {data,error}=await Promise.race([request,timeout]);
+   if(timeoutId!==undefined)window.clearTimeout(timeoutId);
    if(error){
     let detail=error.message||"Permintaan ke AI gagal.";
     const context=(error as unknown as {context?:Response}).context;
