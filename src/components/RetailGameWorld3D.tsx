@@ -119,6 +119,12 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,
   let dragging=false,lastX=0,lastY=0,yaw=0,pitch=0;
   const player=new THREE.Vector3(0,0,4.8);playerRef.current=player;const keys=new Set<string>();
   const avatar=new THREE.Group();root.add(avatar);
+  // Always render a complete local player before the remote GLB finishes loading.
+  const playerFallback=new THREE.Group();avatar.add(playerFallback);
+  const playerBody=new THREE.Mesh(new THREE.CapsuleGeometry(.24,.58,5,10),mat("#0ea5e9"));playerBody.position.y=.82;playerFallback.add(playerBody);
+  const playerHead=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),mat("#d9a783"));playerHead.position.y=1.34;playerFallback.add(playerHead);
+  const playerHair=new THREE.Mesh(new THREE.SphereGeometry(.205,12,8,0,Math.PI*2,0,Math.PI*.55),mat("#263449"));playerHair.position.y=1.4;playerFallback.add(playerHair);
+  for(const side of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.36,4,8),mat("#263449"));leg.position.set(side*.11,.28,0);playerFallback.add(leg);}
   const characterMixers:THREE.AnimationMixer[]=[];
   const characterActions:{mixer:THREE.AnimationMixer;walk:THREE.AnimationAction|null;idle:THREE.AnimationAction|null;moving:boolean}[]=[];
   const gltfLoader=new GLTFLoader();
@@ -126,10 +132,12 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,
   gltfLoader.load("https://threejs.org/examples/models/gltf/Soldier.glb",(gltf)=>{
    if(!characterLoadAlive)return;
    const makeAnimated=(target:THREE.Group,isPlayer:boolean)=>{
-    target.clear();
+    // Keep the procedural character visible until the animated model is attached.
+    const fallbackChildren=[...target.children];
     const model=cloneSkinned(gltf.scene);
     model.scale.setScalar(isPlayer?1.02:.82);
     target.add(model);
+    fallbackChildren.forEach(child=>{child.visible=false;});
     const mixer=new THREE.AnimationMixer(model);
     const walkClip=gltf.animations.find(a=>/walk/i.test(a.name))??gltf.animations[0];
     const idleClip=gltf.animations.find(a=>/idle/i.test(a.name))??gltf.animations.find(a=>/t.?pose/i.test(a.name));
