@@ -157,10 +157,21 @@ function ChapterMedia({title,keyTerms=[]}:{title:string;keyTerms?:string[]}) {
   ? {name:"Desain pengalaman toko",steps:["Zona masuk","Area display","Jalur belanja","Kasir"],note:"Tata letak mengarahkan alur pengunjung dan visibilitas produk."}
   : {name:"Kerangka keputusan ritel",steps:["Analisis","Perencanaan","Eksekusi","Evaluasi"],note:"Gunakan data, tetapkan keputusan, jalankan tindakan, lalu ukur hasilnya."};
  const diagramSteps=keyTerms.length>=4?keyTerms.slice(0,4):config.steps;
+ const photo = /stok|persediaan|gudang|supply|logistik|rantai pasok|pengadaan/.test(topic)
+  ? "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=85"
+  : /kasir|penjualan|pos|transaksi|pembayaran/.test(topic)
+  ? "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=85"
+  : /pelanggan|marketing|pemasaran|promosi|loyalitas|perilaku/.test(topic)
+  ? "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=85"
+  : /harga|keuangan|akuntansi|biaya|modal|laba|ekonomi/.test(topic)
+  ? "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=85"
+  : /sdm|pegawai|karyawan|kepemimpinan|organisasi/.test(topic)
+  ? "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=85"
+  : "https://images.unsplash.com/photo-1604719312566-8912e9c8a213?auto=format&fit=crop&w=1200&q=85";
  const videoQuery=encodeURIComponent("retail management "+title+" tutorial case study");
  return <section className="mt-4 rounded-xl border border-indigo-100 bg-white p-3">
   <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-[10px] font-bold tracking-wider text-indigo-700">VISUAL BAB · ILUSTRASI KONSEP</p><p className="mt-1 text-xs font-semibold text-slate-800">{config.name}</p></div><a href={"https://www.youtube.com/results?search_query="+videoQuery} target="_blank" rel="noreferrer" className="rounded-lg bg-indigo-600 px-3 py-2 text-[10px] font-semibold text-white">Cari video pembelajaran ↗</a></div>
-  <div className="mt-3 overflow-hidden rounded-xl border border-slate-100 bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 p-3 sm:p-4">
+  <figure className="mt-3 overflow-hidden rounded-xl border border-slate-100 bg-slate-950"><img src={photo} alt={"Foto ilustrasi "+config.name} loading="lazy" className="h-44 w-full object-cover sm:h-56"/><figcaption className="bg-slate-900 px-3 py-2 text-[10px] text-slate-300">Visual referensi: konsep operasional ritel untuk bab terkait.</figcaption><div className="bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 p-3 sm:p-4">
    <svg viewBox="0 0 720 210" role="img" aria-label={config.name+" untuk bab "+title} className="w-full">
     <defs><linearGradient id="chapter-flow" x1="0" x2="1"><stop offset="0%" stopColor="#22d3ee"/><stop offset="100%" stopColor="#a78bfa"/></linearGradient><marker id="chapter-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#67e8f9"/></marker></defs>
     <text x="18" y="24" fill="#a5f3fc" fontSize="12" fontWeight="700" letterSpacing="2">{config.name.toUpperCase()}</text>
