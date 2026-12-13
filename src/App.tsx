@@ -9,9 +9,11 @@ import BusinessSimulator from "./components/BusinessSimulator";
 import RetailOperations from "./components/RetailOperations";
 import CustomerMarketing from "./components/CustomerMarketing";
 import AccountSettings from "./components/AccountSettings";
+import RetailPOS from "./components/RetailPOS";
+import FinanceAnalytics from "./components/FinanceAnalytics";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import {
-  Activity, ArrowUpRight, BookOpen, Boxes, BrainCircuit, Building2,
+  Activity, ArrowUpRight, BookOpen, Boxes, BrainCircuit, Building2, Receipt,
   ChevronRight, CircleHelp, LayoutDashboard, Menu,
   Package, Settings2, ShieldCheck, Sparkles, Store,
   Users, Wallet, X
@@ -28,6 +30,7 @@ const modules: ModuleItem[] = [
   { label: "Keuangan", icon: Wallet },
   { label: "Persediaan", icon: Boxes },
   { label: "Produk & Merchandise", icon: Package },
+  { label: "Kasir & Penjualan", icon: Receipt },
   { label: "Pelanggan & Marketing", icon: Users },
   { label: "Pengaturan", icon: Settings2 }
 ];
