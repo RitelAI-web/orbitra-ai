@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { BookOpen, CheckCircle2, Gamepad2, GraduationCap, Search, Trophy } from "lucide-react";
 
@@ -29,7 +30,7 @@ function renderInline(text:string){
 }
 function FormattedLesson({content}:{content:string}){
  const lines=content.replace(/\r/g,"").split("\n");
- const blocks:JSX.Element[]=[];let list:string[]=[];let listType:"ul"|"ol"="ul";
+ const blocks:ReactNode[]=[];let list:string[]=[];let listType:"ul"|"ol"="ul";
  const flush=()=>{if(!list.length)return;const Tag=listType;blocks.push(<Tag key={blocks.length} className={Tag==="ul"?"my-2 list-disc space-y-1 pl-5":"my-2 list-decimal space-y-1 pl-5"}>{list.map((item,i)=><li key={i} className="pl-1">{renderInline(item)}</li>)}</Tag>);list=[];};
  lines.forEach((raw,i)=>{const line=raw.trim();if(!line){flush();return;}if(/^[-*_]{3,}$/.test(line)){flush();blocks.push(<hr key={i} className="my-4 border-slate-200"/>);return;}
  const h=line.match(/^(#{1,3})\s+(.+)$/);if(h){flush();const level=h[1].length;const cls=level===1?"mb-3 mt-5 text-lg font-bold tracking-tight text-slate-900":level===2?"mb-2 mt-4 text-sm font-bold text-slate-800":"mb-2 mt-3 text-xs font-bold text-slate-800";blocks.push(level===1?<h3 key={i} className={cls}>{renderInline(h[2])}</h3>:level===2?<h4 key={i} className={cls}>{renderInline(h[2])}</h4>:<h5 key={i} className={cls}>{renderInline(h[2])}</h5>);return;}
