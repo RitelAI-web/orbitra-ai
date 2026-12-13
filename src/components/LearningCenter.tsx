@@ -201,7 +201,7 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
  async function completeChapter(chapter:Chapter){
   if(!client)return;
   setChapterSaving(true);setChapterNotice("");
-  const {error}=await client.from("retail_learning_chapter_progress").upsert({user_id:userId,chapter_id:chapter.id,status:"completed",completed_at:new Date().toISOString()},{onConflict:"user_id,chapter_id"});
+  const {error}=await client.from("retail_learning_chapter_progress").upsert({user_id:userId,chapter_id:chapter.id,status:"completed",completion_percent:100,updated_at:new Date().toISOString()},{onConflict:"user_id,chapter_id"});
   setChapterSaving(false);
   if(error){setChapterNotice("Progres bab belum tersimpan: "+error.message);return;}
   setChapterProgress(prev=>prev.includes(chapter.id)?prev:[...prev,chapter.id]);
