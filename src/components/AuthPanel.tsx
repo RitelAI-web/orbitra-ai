@@ -30,13 +30,20 @@ export default function AuthPanel({ supabase, configured }: Props) {
       setBusy(false);
       return;
     }
+    if (native && !data.url) {
+      setError("Google tidak mengembalikan alamat login. Coba lagi.");
+      setBusy(false);
+      return;
+    }
     if (native && data.url) {
       try {
-        await Browser.open({ url: data.url });
+        await Browser.open({ url: data.url, presentationStyle: "popover" });
       } catch (browserError) {
         setError(browserError instanceof Error ? browserError.message : "Tidak dapat membuka browser login.");
         setBusy(false);
       }
+    } else if (!native) {
+      setBusy(false);
     }
   }
 
@@ -46,7 +53,7 @@ export default function AuthPanel({ supabase, configured }: Props) {
         <div className="mb-7 text-center">
           <div className="mx-auto mb-4 h-16 w-16 overflow-hidden rounded-2xl shadow-lg shadow-blue-500/20"><img src="/icon.svg?v=2" alt="Logo ORBITRA" className="h-full w-full object-cover" /></div>
           <div className="brand-wordmark text-xl">ORBITRA <span className="ai-accent">AI</span></div>
-          <p className="mt-2 text-sm text-slate-500">The Intelligence Behind Every Retail Business.</p>
+          <p className="mt-2 text-sm text-slate-500">Retail intelligence. One connected workspace.</p>
         </div>
         <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-8">
           <p className="text-[10px] font-bold tracking-[.18em] text-blue-600">Unified Retail Intelligence</p>
@@ -54,7 +61,7 @@ export default function AuthPanel({ supabase, configured }: Props) {
           <p className="mt-2 text-sm leading-6 text-slate-500">Gunakan akun Google Anda untuk masuk dengan aman. Tidak perlu membuat kata sandi ORBITRA baru.</p>
           <button onClick={() => void continueWithGoogle()} disabled={busy || !configured} className="mt-7 flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">
             <Chrome size={19} className="text-blue-600"/>
-            {busy ? "Menghubungkan ke Google…" : "Lanjutkan dengan Google"}
+            {busy ? (Capacitor.isNativePlatform() ? "Menunggu kembali ke aplikasi…" : "Menghubungkan ke Google…") : "Lanjutkan dengan Google"}
           </button>
           {error && <p role="alert" className="mt-4 rounded-xl border border-red-100 bg-red-50 p-3 text-xs leading-5 text-red-700">{error}</p>}
           <div className="mt-6 flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-[11px] leading-5 text-slate-500">
