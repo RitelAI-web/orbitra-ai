@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Boxes, ChartNoAxesCombined, MapPinned, Package, ShoppingCart, Store, Truck, Users, Wallet, Sparkles } from "lucide-react";
+import { Boxes, ChartNoAxesCombined, MapPinned, Package, Store, Users, Wallet, Sparkles } from "lucide-react";
 
 type Props = { title: string; keyTerms?: string[]; objectives?: string[] };
 
