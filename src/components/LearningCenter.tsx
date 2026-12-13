@@ -142,7 +142,8 @@ function RetailCapstone({client,userId}:{client:SupabaseClient|null;userId:strin
 export default function LearningCenter({client, userId}:{client:SupabaseClient|null;userId:string}) {
  const [semester,setSemester]=useState(1);
  const [courses,setCourses]=useState<Course[]>([]);
- const [missions,setMissions]=useState<Mission[]>([]);\n const [assessments,setAssessments]=useState<Assessment[]>([]);
+ const [missions,setMissions]=useState<Mission[]>([]);
+ const [assessments,setAssessments]=useState<Assessment[]>([]);
  const [selected,setSelected]=useState<Course|null>(null);
  const [answer,setAnswer]=useState("");
  const [feedback,setFeedback]=useState("");
@@ -167,7 +168,8 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
   setLoading(false);
  } void load();return()=>{alive=false}},[client,semester,userId]);
  const filtered=useMemo(()=>courses.filter(c=>!query||c.title.toLowerCase().includes(query.toLowerCase())),[courses,query]);
- const missionByDoc=new Map(missions.map(m=>[m.document_id,m]));\n const assessmentByDoc=new Map(assessments.map(a=>[a.document_id,a]));
+ const missionByDoc=new Map(missions.map(m=>[m.document_id,m]));
+ const assessmentByDoc=new Map(assessments.map(a=>[a.document_id,a]));
  async function submit(m:Mission){
   const choice=m.choices.find(c=>c.id===answer);if(!choice||!client)return;
   const passed=choice.score>=70;
