@@ -194,7 +194,6 @@ function RetailDecisionGame({courseTitle,chapterTitle}:{courseTitle:string;chapt
  const retailGameRounds=useMemo(()=>buildRetailRounds(courseTitle,chapterTitle),[courseTitle,chapterTitle]);
  const [round,setRound]=useState(0),[score,setScore]=useState(0),[choice,setChoice]=useState<number|null>(null),[finished,setFinished]=useState(false);
  const current=retailGameRounds[round];
- const total=score+(choice===null?0:current.options[choice].score);
  function next(){if(choice===null)return;setScore(v=>v+current.options[choice].score);if(round===retailGameRounds.length-1)setFinished(true);else{setRound(v=>v+1);setChoice(null);}}
  function reset(){setRound(0);setScore(0);setChoice(null);setFinished(false);}
  return <section className="mt-5 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 via-white to-cyan-50 p-4 sm:p-5">
