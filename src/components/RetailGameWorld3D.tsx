@@ -22,8 +22,10 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,
   const scene=new THREE.Scene();scene.background=new THREE.Color("#101b35");scene.fog=new THREE.Fog("#101b35",18,42);
   const camera=new THREE.PerspectiveCamera(58,1,.1,100);camera.position.set(0,6,10);
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;el.appendChild(renderer.domElement);
-  scene.add(new THREE.HemisphereLight(0xddeeff,0x26334e,2));
-  const sun=new THREE.DirectionalLight(0xffffff,3);sun.position.set(7,12,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+  scene.add(new THREE.HemisphereLight(0xe5f3ff,0x26334e,2.35));
+  const sun=new THREE.DirectionalLight(0xfff2dc,3.2);sun.position.set(7,12,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+  const fillLight=new THREE.DirectionalLight(0x8ccfff,1.05);fillLight.position.set(-8,7,-4);scene.add(fillLight);
+  const warmLight=new THREE.PointLight(0xffd6a0,22,18);warmLight.position.set(0,3.5,1);scene.add(warmLight);
   const root=new THREE.Group();scene.add(root);
   const mat=(color:string,roughness=.75,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
   const wallMat=mat("#dbeafe"),trim=mat("#24344f"),wood=mat("#a66a36"),shelf=mat("#344c68"),neon=mat("#4de7f5",.3,.3);
@@ -45,7 +47,10 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,
   const road=new THREE.Mesh(new THREE.PlaneGeometry(8,34),mat("#596579")); road.rotation.x=-Math.PI/2; road.position.set(0,-.08,-22); outdoor.add(road);
   for(let i=0;i<7;i++){const tree=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,1.3,8),mat("#80532e"));trunk.position.y=.65;tree.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(.85,10,8),mat("#34834b"));crown.position.y=1.65;tree.add(crown);tree.position.set(i%2? -12:12,.0,-10-Math.floor(i/2)*8);outdoor.add(tree);}
 
-  const floor= new THREE.Mesh(new THREE.BoxGeometry(16,.35,12),mat("#b8c9df"));floor.position.y=-.2;floor.receiveShadow=true;root.add(floor);
+  const floor= new THREE.Mesh(new THREE.BoxGeometry(16,.35,12),mat("#b8c9df",.32,.08));floor.position.y=-.2;floor.receiveShadow=true;root.add(floor);
+  const entranceMat=new THREE.MeshStandardMaterial({color:"#b9d7e8",roughness:.18,metalness:.22,transparent:true,opacity:.28});
+  const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(15.8,11.8),mat("#f4f7fb",.88));ceiling.rotation.x=Math.PI/2;ceiling.position.set(0,4.05,0);root.add(ceiling);
+  for(const x of [-7,-3.5,0,3.5,7]){const beam=new THREE.Mesh(new RoundedBoxGeometry(.08,.12,11.4,3,.025),trim);beam.position.set(x,3.88,0);root.add(beam);}
 
   const wall=(w:number,h:number,d:number,x:number,y:number,z:number,m:THREE.Material)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;root.add(o);return o};
   wall(16,4,.25,0,2,-6,wallMat);wall(.25,4,12,-8,2,0,wallMat);wall(.25,4,12,8,2,0,wallMat);
@@ -110,15 +115,20 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,
   // central gondola
   wall(2.7,1.25,.95,0,.68,0,wood);for(let i=0;i<4;i++){const crate=wall(.48,.38,.7,-.9+i*.6,1.48,0,[ "#fbbf24","#fb7185","#38bdf8","#4ade80"].map(c=>mat(c))[i]);crate.rotation.y=.08;}
   // Detailed checkout lane: conveyor, scanner, customer-facing display and payment terminal.
-  wall(2.5,1.05,1.15,5,.55,-2,mat("#1d4ed8"));
-  wall(1.45,.12,.72,4.62,1.12,-2,mat("#26364e",.28,.18));
-  wall(.72,.1,.72,5.58,1.12,-2,mat("#111827",.25,.22));
-  wall(.28,.16,.22,5.02,1.27,-2.02,mat("#ef4444",.22,.15));
+  const checkoutBlue=mat("#174a7e",.3,.28),checkoutDark=mat("#142338",.28,.35),steel=mat("#a9bacb",.24,.7);
+  wall(2.55,.92,1.12,5,.48,-2,checkoutBlue);
+  wall(2.62,.12,1.2,5,.99,-2,checkoutDark);
+  wall(1.45,.09,.72,4.62,1.12,-2,steel);
+  wall(.72,.1,.72,5.58,1.12,-2,checkoutDark);
   const scannerBeam=new THREE.Mesh(new THREE.BoxGeometry(.5,.012,.16),new THREE.MeshBasicMaterial({color:"#fb7185"}));scannerBeam.position.set(5.02,1.36,-2.02);root.add(scannerBeam);
-  wall(.12,.55,.1,5.82,1.42,-2.15,trim);wall(.68,.4,.08,5.82,1.72,-2.15,mat("#0f172a"));
-  wall(.48,.24,.025,5.82,1.72,-2.1,neon);
-  wall(.34,.12,.26,4.42,1.2,-1.65,mat("#111827",.25,.3));
-  for(let i=0;i<5;i++){const roller=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.66,10),mat("#94a3b8",.25,.55));roller.rotation.z=Math.PI/2;roller.position.set(4.1+i*.22,1.2,-2);root.add(roller);}
+  const scannerGlass=new THREE.Mesh(new RoundedBoxGeometry(.54,.025,.2,4,.025),new THREE.MeshStandardMaterial({color:"#fb7185",emissive:"#fb7185",emissiveIntensity:.45,metalness:.4,roughness:.2}));scannerGlass.position.set(5.02,1.31,-2.02);root.add(scannerGlass);
+  const displayStand=new THREE.Mesh(new RoundedBoxGeometry(.13,.34,.13,4,.025),checkoutDark);displayStand.position.set(5.82,1.28,-2.15);root.add(displayStand);
+  const display=new THREE.Mesh(new RoundedBoxGeometry(.72,.43,.09,5,.04),checkoutDark);display.position.set(5.82,1.58,-2.15);root.add(display);
+  const displayScreen=new THREE.Mesh(new THREE.PlaneGeometry(.59,.29),new THREE.MeshBasicMaterial({color:"#67e8f9"}));displayScreen.position.set(5.82,1.59,-2.099);root.add(displayScreen);
+  const terminal=new THREE.Mesh(new RoundedBoxGeometry(.34,.16,.28,4,.035),checkoutDark);terminal.position.set(4.42,1.2,-1.65);root.add(terminal);
+  const terminalScreen=new THREE.Mesh(new THREE.PlaneGeometry(.22,.11),new THREE.MeshBasicMaterial({color:"#a7f3d0"}));terminalScreen.position.set(4.42,1.285,-1.505);root.add(terminalScreen);
+  for(let i=0;i<5;i++){const roller=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.66,16),steel);roller.rotation.z=Math.PI/2;roller.position.set(4.1+i*.22,1.2,-2);root.add(roller);}
+  const checkoutTrim=new THREE.Mesh(new RoundedBoxGeometry(2.58,.12,.06,4,.025),neon);checkoutTrim.position.set(5,.18,-1.43);root.add(checkoutTrim);
   // entrance frame and floor path
   wall(3,.12,.18,0,.08,5.75,neon);
   const path= new THREE.Mesh(new THREE.PlaneGeometry(3,5),mat("#d5e8ff"));path.rotation.x=-Math.PI/2;path.position.set(0,.0,3.1);root.add(path);
@@ -130,12 +140,20 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,
   const routes=[[new THREE.Vector3(-6,0,3.8),new THREE.Vector3(-5.5,0,-3.4),new THREE.Vector3(-1.8,0,-.2),new THREE.Vector3(3.4,0,-1.7),new THREE.Vector3(0,0,4.4)],[new THREE.Vector3(0,0,4.4),new THREE.Vector3(-2,0,-1.8),new THREE.Vector3(1.5,0,-3.3),new THREE.Vector3(4.1,0,-1.7),new THREE.Vector3(0,0,4.4)],[new THREE.Vector3(6,0,3.8),new THREE.Vector3(5.5,0,-3.3),new THREE.Vector3(1,0,.3),new THREE.Vector3(4.8,0,-1.7),new THREE.Vector3(0,0,4.4)]];
   for(let i=0;i<count;i++){
    const g=new THREE.Group(),shirt=mat(["#2563eb","#e11d48","#059669","#8b5cf6","#ea580c"][i%5]),skin=mat("#d9a783");
-   const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.2,.48,5,10),shirt);torso.position.y=.76;g.add(torso);
-   const head=new THREE.Mesh(new THREE.SphereGeometry(.19,16,12),skin);head.position.y=1.25;g.add(head);
-   const hair=new THREE.Mesh(new THREE.SphereGeometry(.195,12,8,0,Math.PI*2,0,Math.PI*.55),mat(["#34251e","#171717","#5b3425"][i%3]));hair.position.y=1.31;g.add(hair);
+   const torso=new THREE.Mesh(new RoundedBoxGeometry(.43,.58,.27,5,.12),shirt);torso.position.y=.82;g.add(torso);
+   const collar=new THREE.Mesh(new THREE.TorusGeometry(.105,.025,8,18),mat("#f8fafc"));collar.position.set(0,1.09,0);collar.rotation.x=Math.PI/2;g.add(collar);
+   const head=new THREE.Mesh(new THREE.SphereGeometry(.185,20,16),skin);head.position.y=1.31;g.add(head);
+   const hair=new THREE.Mesh(new THREE.SphereGeometry(.195,18,12,0,Math.PI*2,0,Math.PI*.62),mat(["#34251e","#171717","#5b3425"][i%3]));hair.position.y=1.37;g.add(hair);
+   const eyesMat=mat("#202938",.35),eyeWhite=mat("#f8fafc",.25);
+   for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.025,10,8),eyeWhite);eye.position.set(side*.065,1.32,-.166);g.add(eye);const pupil=new THREE.Mesh(new THREE.SphereGeometry(.012,8,6),eyesMat);pupil.position.set(side*.065,1.32,-.188);g.add(pupil);}
    const legs:THREE.Mesh[]=[],arms:THREE.Mesh[]=[];
-   for(const side of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.32,4,8),mat("#263449"));leg.position.set(side*.105,.27,0);g.add(leg);legs.push(leg);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.052,.27,4,8),shirt);arm.position.set(side*.25,.76,0);arm.rotation.z=side*.12;g.add(arm);arms.push(arm);}
-   const basket=new THREE.Mesh(new THREE.BoxGeometry(.3,.18,.24),mat("#eab308"));basket.position.set(.28,.57,.02);g.add(basket);
+   for(const side of [-1,1]){
+    const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.34,5,10),mat(i%2?"#263449":"#334155"));leg.position.set(side*.115,.29,0);g.add(leg);legs.push(leg);
+    const shoe=new THREE.Mesh(new RoundedBoxGeometry(.12,.09,.22,3,.035),mat("#111827"));shoe.position.set(side*.115,.075,-.045);g.add(shoe);
+    const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.29,5,10),shirt);arm.position.set(side*.255,.79,0);arm.rotation.z=side*.14;g.add(arm);arms.push(arm);
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(.065,12,10),skin);hand.position.set(side*.27,.57,-.015);g.add(hand);
+   }
+   const basket=new THREE.Group();const basketBody=new THREE.Mesh(new RoundedBoxGeometry(.34,.2,.28,3,.035),mat("#eab308"));basketBody.position.y=.58;basket.add(basketBody);const basketHandle=new THREE.Mesh(new THREE.TorusGeometry(.13,.018,8,18,Math.PI),mat("#7c4a18"));basketHandle.position.set(0,.69,0);basket.add(basketHandle);basket.position.x=.31;g.add(basket);
    g.position.copy(routes[i%routes.length][0]);root.add(g);shoppers.push({group:g,legs,arms,route:routes[i%routes.length],target:1,wait:35+i*17,phase:"browsing",basket});
   }
   // Third-person controller with animated humanoid GLB characters; local procedural models remain as offline fallback.
@@ -149,10 +167,17 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,
   for(let i=0;i<2;i++){const can=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.23,12),productMats[(i+2)%productMats.length]);can.position.set(i===0?-.12:.12,.27,0);can.castShadow=true;carriedVisual.add(can);}
   // Always render a complete local player before the remote GLB finishes loading.
   const playerFallback=new THREE.Group();avatar.add(playerFallback);
-  const playerBody=new THREE.Mesh(new THREE.CapsuleGeometry(.24,.58,5,10),mat("#0ea5e9"));playerBody.position.y=.82;playerFallback.add(playerBody);
-  const playerHead=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),mat("#d9a783"));playerHead.position.y=1.34;playerFallback.add(playerHead);
-  const playerHair=new THREE.Mesh(new THREE.SphereGeometry(.205,12,8,0,Math.PI*2,0,Math.PI*.55),mat("#263449"));playerHair.position.y=1.4;playerFallback.add(playerHair);
-  for(const side of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.36,4,8),mat("#263449"));leg.position.set(side*.11,.28,0);playerFallback.add(leg);}
+  const playerBody=new THREE.Mesh(new RoundedBoxGeometry(.48,.64,.3,5,.13),mat("#0ea5e9"));playerBody.position.y=.84;playerFallback.add(playerBody);
+  const playerHead=new THREE.Mesh(new THREE.SphereGeometry(.205,20,16),mat("#d9a783"));playerHead.position.y=1.36;playerFallback.add(playerHead);
+  const playerHair=new THREE.Mesh(new THREE.SphereGeometry(.21,18,12,0,Math.PI*2,0,Math.PI*.62),mat("#263449"));playerHair.position.y=1.43;playerFallback.add(playerHair);
+  const playerEyeMat=mat("#f8fafc",.2),playerPupilMat=mat("#111827",.3);
+  for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.027,10,8),playerEyeMat);eye.position.set(side*.07,1.37,-.185);playerFallback.add(eye);const pupil=new THREE.Mesh(new THREE.SphereGeometry(.013,8,6),playerPupilMat);pupil.position.set(side*.07,1.37,-.207);playerFallback.add(pupil);}
+  for(const side of [-1,1]){
+   const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.37,5,10),mat("#263449"));leg.position.set(side*.12,.29,0);playerFallback.add(leg);
+   const shoe=new THREE.Mesh(new RoundedBoxGeometry(.14,.1,.23,3,.035),mat("#111827"));shoe.position.set(side*.12,.075,-.045);playerFallback.add(shoe);
+   const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.3,5,10),mat("#0ea5e9"));arm.position.set(side*.27,.83,0);arm.rotation.z=side*.14;playerFallback.add(arm);
+   const hand=new THREE.Mesh(new THREE.SphereGeometry(.065,12,10),mat("#d9a783"));hand.position.set(side*.28,.59,0);playerFallback.add(hand);
+  }
   const characterMixers:THREE.AnimationMixer[]=[];
   const characterActions:{mixer:THREE.AnimationMixer;walk:THREE.AnimationAction|null;idle:THREE.AnimationAction|null;moving:boolean}[]=[];
   const gltfLoader=new GLTFLoader();
