@@ -56,6 +56,7 @@ jobs:
                   cairosvg.svg2png(bytestring=svg.encode(), write_to=str(folder / f"{name}.png"), output_width=size, output_height=size)
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           content = manifest.read_text()
+          content = re.sub(r' android:(icon|roundIcon|label)="[^"]*"', "", content)
           content = content.replace("<application", '<application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:label="ORBITRA"', 1)
           manifest.write_text(content)
           PY
