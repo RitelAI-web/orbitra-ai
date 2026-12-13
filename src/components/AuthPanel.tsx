@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Browser } from "@capacitor/browser";
 import { Capacitor } from "@capacitor/core";
-import { Chrome, Orbit, ShieldCheck } from "lucide-react";
+import { Chrome, ShieldCheck } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 type Props = { supabase: SupabaseClient | null; configured: boolean };
@@ -44,8 +44,8 @@ export default function AuthPanel({ supabase, configured }: Props) {
     <main className="flex min-h-screen items-center justify-center bg-[#f7f9fc] px-4 py-10 text-slate-800">
       <section className="w-full max-w-md">
         <div className="mb-7 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-400 to-violet-500 text-white shadow-lg shadow-blue-500/20"><Orbit size={30}/></div>
-          <div className="font-display text-xl font-bold tracking-[.12em]">ORBITRA <span className="text-blue-500">AI</span></div>
+          <div className="mx-auto mb-4 h-16 w-16 overflow-hidden rounded-2xl shadow-lg shadow-blue-500/20"><img src="/icon.svg" alt="Logo ORBITRA" className="h-full w-full object-cover" /></div>
+          <div className="brand-wordmark text-xl">ORBITRA <span className="ai-accent">AI</span></div>
           <p className="mt-2 text-sm text-slate-500">The Intelligence Behind Every Retail Business.</p>
         </div>
         <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-8">
