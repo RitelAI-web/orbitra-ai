@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import AuthPanel from "./components/AuthPanel";
 import KnowledgeBase from "./components/KnowledgeBase";
