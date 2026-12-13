@@ -103,9 +103,6 @@ function App() {
   const [active, setActive] = useState("Beranda");
   const [mobileMenu, setMobileMenu] = useState(false);
   const [prompt, setPrompt] = useState("");
-  const [chatMessages, setChatMessages] = useState<{role:"user"|"assistant";content:string}[]>([]);
-  const [chatBusy, setChatBusy] = useState(false);
-  const [chatError, setChatError] = useState("");
 
   if (!authReady) {
     return <div className="flex min-h-screen items-center justify-center bg-[#f7f9fc] text-sm text-slate-500">Menyiapkan ORBITRA…</div>;
