@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { Bot, FileText, Image as ImageIcon, Database, FlaskConical, Library, Upload, Search, Trash2, Download, Table2, TrendingUp, Save, MessageSquare } from "lucide-react";\nimport type { LucideIcon } from "lucide-react";
+import { Bot, FileText, Image as ImageIcon, Database, FlaskConical, Library, Upload, Search, Trash2, Download, Table2, TrendingUp, Save, MessageSquare } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 type Item={id:string;item_type:"file"|"image"|"dataset"|"simulation";name:string;description:string|null;storage_path:string|null;mime_type:string|null;file_size:number|null;metadata:Record<string,unknown>;created_at:string};
 type Tab="chat"|"file"|"image"|"data"|"simulation"|"library";
@@ -16,12 +17,14 @@ function parseCsv(text:string){const rows:string[][]=[];let row:string[]=[],cell
 function formatBytes(n:number|null){if(!n)return "—";return n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(1)+" MB";}
 export default function WorkspaceHub({client,userId}:{client:SupabaseClient|null;userId:string}){
  const [tab,setTab]=useState<Tab>("chat"),[items,setItems]=useState<Item[]>([]),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[search,setSearch]=useState("");
- const [chat,setChat]=useState("");\n const [signedUrls,setSignedUrls]=useState<Record<string,string>>({});
+ const [chat,setChat]=useState("");
+ const [signedUrls,setSignedUrls]=useState<Record<string,string>>({});
  const [dataset,setDataset]=useState<{name:string;headers:string[];rows:string[][]}|null>(null);
  const [visitors,setVisitors]=useState(1200),[conversion,setConversion]=useState(4.5),[basket,setBasket]=useState(85000),[variable,setVariable]=useState(58000),[fixed,setFixed]=useState(18000000);
  const revenue=visitors*conversion/100*basket,contribution=basket-variable,bep=contribution>0?Math.ceil(fixed/contribution):0;
  async function refresh(){if(!client){setLoading(false);return;}setLoading(true);const {data,error}=await client.from("retail_workspace_items").select("*").eq("user_id",userId).order("created_at",{ascending:false});if(error)setNotice("Library belum dapat dimuat: "+error.message);else setItems((data??[]) as Item[]);setLoading(false);}
- useEffect(()=>{void refresh();},[client,userId]);\n useEffect(()=>{if(!client)return;let alive=true;(async()=>{const images=items.filter(x=>x.item_type==="image"&&x.storage_path);const pairs=await Promise.all(images.map(async x=>{const {data}=await client.storage.from("orbitra-workspace").createSignedUrl(x.storage_path!,3600);return [x.id,data?.signedUrl??""] as const;}));if(alive)setSignedUrls(Object.fromEntries(pairs.filter(x=>x[1])));})();return()=>{alive=false}},[client,items]);
+ useEffect(()=>{void refresh();},[client,userId]);
+ useEffect(()=>{if(!client)return;let alive=true;(async()=>{const images=items.filter(x=>x.item_type==="image"&&x.storage_path);const pairs=await Promise.all(images.map(async x=>{const {data}=await client.storage.from("orbitra-workspace").createSignedUrl(x.storage_path!,3600);return [x.id,data?.signedUrl??""] as const;}));if(alive)setSignedUrls(Object.fromEntries(pairs.filter(x=>x[1])));})();return()=>{alive=false}},[client,items]);
  async function uploadFile(file:File,kind:"file"|"image"|"dataset",datasetMeta?:Record<string,unknown>){
   if(!client)return;setBusy(true);setNotice("");
   const ext=file.name.includes(".")?file.name.split(".").pop():"bin";
