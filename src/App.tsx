@@ -57,6 +57,13 @@ function App() {
   const [accountType, setAccountType] = useState("public");
 
   useEffect(() => {
+    // OAuth returns to the production Site URL, then the browser forwards it to Android.
+    const browserUrl = new URL(window.location.href);
+    const hasOAuthResult = browserUrl.searchParams.has("code") || browserUrl.searchParams.has("error") || browserUrl.hash.includes("access_token=") || browserUrl.hash.includes("refresh_token=") || browserUrl.hash.includes("error=");
+    if (hasOAuthResult && !window.location.protocol.startsWith("capacitor")) {
+      window.location.replace("com.orbitra.ai://login-callback" + browserUrl.search + browserUrl.hash);
+      return;
+    }
     const client = supabase;
     let deepLinkListener: { remove: () => Promise<void> } | undefined;
     const handleOAuthCallback = async (url: string) => {
