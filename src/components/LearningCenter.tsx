@@ -60,6 +60,7 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
  const [feedback,setFeedback]=useState("");
  const [score,setScore]=useState<number|null>(null);
  const [done,setDone]=useState<string[]>([]);
+ const [earnedByMission,setEarnedByMission]=useState<Record<string,number>>({});
  const [query,setQuery]=useState("");
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
@@ -69,22 +70,24 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
   const [{data:docs,error:de},{data:ms,error:me},{data:pr}] = await Promise.all([
    client.from("retail_knowledge_documents").select("id,title,summary,content,publication_status").eq("content_kind","course_material").like("title",`Semester ${semester} —%`).order("title"),
    client.from("retail_learning_missions").select("id,document_id,semester,title,briefing,decision_prompt,choices,reward_xp,difficulty").eq("semester",semester).order("title"),
-   client.from("retail_learning_progress").select("mission_id").eq("user_id",userId).eq("status","completed")
+   client.from("retail_learning_progress").select("mission_id,status,xp_earned").eq("user_id",userId)
   ]);
   if(!alive)return;
   if(de||me)setError("Materi atau misi belum dapat dimuat. Periksa izin tabel dan koneksi.");
-  else {setCourses((docs??[]) as Course[]);setMissions((ms??[]) as Mission[]);setDone((pr??[]).map((x:any)=>x.mission_id));setSelected(null);setError("");}
+  else {setCourses((docs??[]) as Course[]);setMissions((ms??[]) as Mission[]);setDone((pr??[]).filter((x:any)=>x.status==="completed").map((x:any)=>x.mission_id));setEarnedByMission(Object.fromEntries((pr??[]).map((x:any)=>[x.mission_id,x.xp_earned??0])));setSelected(null);setError("");}
   setLoading(false);
  } void load();return()=>{alive=false}},[client,semester,userId]);
  const filtered=useMemo(()=>courses.filter(c=>!query||c.title.toLowerCase().includes(query.toLowerCase())),[courses,query]);
  const missionByDoc=new Map(missions.map(m=>[m.document_id,m]));
  async function submit(m:Mission){
   const choice=m.choices.find(c=>c.id===answer);if(!choice||!client)return;
-  setScore(choice.score);setFeedback(choice.feedback);
-  const {error:saveError}=await client.from("retail_learning_progress").upsert({user_id:userId,mission_id:m.id,status:"completed",score:choice.score,xp_earned:Math.round(m.reward_xp*choice.score/100),answers:{choice:choice.id,reflection:choice.feedback},completed_at:new Date().toISOString()},{onConflict:"user_id,mission_id"});
-  if(!saveError)setDone(prev=>prev.includes(m.id)?prev:[...prev,m.id]);else setFeedback(choice.feedback+" Progres belum tersimpan ke akun; coba lagi.");
+  const passed=choice.score>=70;
+  const earned=passed?Math.round(m.reward_xp*choice.score/100):0;
+  setScore(choice.score);setFeedback(choice.feedback+(passed?" Lulus. XP berhasil diperoleh.":" Belum lulus: nilai minimum 70. Tinjau pembahasan, lalu coba keputusan lagi."));
+  const {error:saveError}=await client.from("retail_learning_progress").upsert({user_id:userId,mission_id:m.id,status:passed?"completed":"in_progress",score:choice.score,xp_earned:earned,answers:{choice:choice.id,reflection:choice.feedback},completed_at:new Date().toISOString()},{onConflict:"user_id,mission_id"});
+  if(!saveError){setDone(prev=>passed?(prev.includes(m.id)?prev:[...prev,m.id]):prev.filter(id=>id!==m.id));setEarnedByMission(prev=>({...prev,[m.id]:earned}));}else setFeedback(choice.feedback+" Progres belum tersimpan ke akun; coba lagi.");
  }
- const xp=missions.filter(m=>done.includes(m.id)).reduce((n,m)=>n+m.reward_xp,0);
+ const xp=Object.values(earnedByMission).reduce((n,value)=>n+value,0);
  return <section className="space-y-5">
   <div className="panel soft-glow rounded-2xl p-5 sm:p-7">
    <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-[10px] font-semibold text-blue-700"><GraduationCap size={13}/> ORBITRA LEARNING QUEST</div>
