@@ -57,19 +57,6 @@ function App() {
   const [accountType, setAccountType] = useState("public");
 
   useEffect(() => {
-    // OAuth returns to the production Site URL, then the browser forwards it to Android.
-    const browserUrl = new URL(window.location.href);
-    const hasOAuthResult = browserUrl.searchParams.has("code") || browserUrl.searchParams.has("error") || browserUrl.hash.includes("access_token=") || browserUrl.hash.includes("refresh_token=") || browserUrl.hash.includes("error=");
-    if (hasOAuthResult && !window.location.protocol.startsWith("capacitor")) {
-      // Use a package-targeted Android intent after Google OAuth redirects across domains.
-      const callback = "login-callback" + browserUrl.search + browserUrl.hash;
-      if (/Android/i.test(navigator.userAgent)) {
-        window.location.href = "intent://" + callback + "#Intent;scheme=com.orbitra.ai;package=com.orbitra.ai;end";
-      } else {
-        window.location.href = "com.orbitra.ai://" + callback;
-      }
-      return;
-    }
     const client = supabase;
     let deepLinkListener: { remove: () => Promise<void> } | undefined;
     const handleOAuthCallback = async (url: string) => {
