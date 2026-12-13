@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
-type Props={storeName:string;day:number;customers:number;stock:number;onZone:(zone:string)=>void};
-export default function RetailGameWorld3D({storeName,day,customers,stock,onZone}:Props){
+type Props={storeName:string;day:number;customers:number;stock:number;onZone:(zone:string)=>void;onRestock:(quantity:number)=>boolean;onSale:()=>boolean};
+export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,onRestock,onSale}:Props){
  const host=useRef<HTMLDivElement>(null);
  const [hint,setHint]=useState("Jelajahi toko, ambil barang, lalu isi rak dan layani pelanggan.");
  const [carried,setCarried]=useState(0); const [shelfUnits,setShelfUnits]=useState(Math.max(0,stock));
@@ -66,8 +66,8 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone}
   <div ref={host} className="w-full touch-none" />
   <div className="grid grid-cols-2 gap-2 p-3 text-[11px] text-white sm:grid-cols-4">
    <button onClick={()=>{if(carried<3){setCarried(v=>v+1);setMission("Bawa barang ke rak dan isi persediaan.");setHint("Barang berhasil diambil dari gudang.");}else setHint("Kapasitas angkut penuh. Isi rak terlebih dahulu.");}} className="rounded-lg bg-amber-500/25 p-2 font-bold">📦 Ambil barang ({carried}/3)</button>
-   <button onClick={()=>{if(carried>0){setShelfUnits(v=>v+carried);setCarried(0);setMission("Layani pelanggan di kasir.");setHint("Rak berhasil diisi. Stok toko bertambah.");}else setHint("Ambil barang dari gudang dahulu.");}} className="rounded-lg bg-emerald-500/25 p-2 font-bold">🛒 Isi rak ({shelfUnits})</button>
-   <button onClick={()=>{if(shelfUnits>0){setShelfUnits(v=>v-1);setServed(v=>v+1);setCash(v=>v+25000);setMission("Kunjungi area luar toko.");setHint("Transaksi selesai: +Rp25.000 penjualan simulasi.");}else setHint("Stok kosong. Restock dahulu.");}} className="rounded-lg bg-sky-500/25 p-2 font-bold">💳 Layani pelanggan ({served})</button>
+   <button onClick={()=>{if(carried>0){if(onRestock(carried)){setShelfUnits(v=>v+carried);setCarried(0);setMission("Layani pelanggan di kasir.");setHint("Barang masuk ke inventaris bisnis dan rak toko.");}else setHint("Kas tidak cukup untuk memindahkan stok dari pemasok.");}else setHint("Ambil barang dari gudang dahulu.");}} className="rounded-lg bg-emerald-500/25 p-2 font-bold">🛒 Isi rak ({shelfUnits})</button>
+   <button onClick={()=>{if(shelfUnits>0){if(onSale()){setShelfUnits(v=>Math.max(0,v-1));setServed(v=>v+1);setCash(v=>v+25000);setMission("Layani pelanggan berikutnya.");setHint("Transaksi POS tercatat ke laporan bisnis.");}else setHint("Tidak ada stok yang bisa dijual.");}else setHint("Stok kosong. Restock dahulu.");}} className="rounded-lg bg-sky-500/25 p-2 font-bold">💳 Layani pelanggan ({served})</button>
    <button onClick={()=>{const next=!outsideMode.current;outsideMode.current=next;if(outdoorRef.current)outdoorRef.current.visible=next;setOutside(next);setHint(next?"Area luar toko terbuka untuk eksplorasi.":"Kembali ke dalam toko.");}} className="rounded-lg bg-violet-500/25 p-2 font-bold">🌳 {outside?"Masuk toko":"Area luar"}</button>
    <div className="col-span-2 rounded-lg bg-black/25 p-2 sm:col-span-4"><b>Misi:</b> {mission} · <b>Kas simulasi:</b> Rp{cash.toLocaleString("id-ID")}</div>
   </div>
