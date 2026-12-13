@@ -174,4 +174,6 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
     </>}
    </div>
   </div>}
-  <RetailCapstone client={client} userId={userId}/>\n </section>;\n}
+  <RetailCapstone client={client} userId={userId}/>
+ </section>;
+}
