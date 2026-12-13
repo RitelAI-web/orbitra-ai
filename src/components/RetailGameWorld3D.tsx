@@ -70,8 +70,16 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,
   for(const x of [-6,-2,2,6]){const light=new THREE.Mesh(new THREE.BoxGeometry(1.5,.07,.45),new THREE.MeshBasicMaterial({color:"#fef3c7"}));light.position.set(x,3.88,-.4);root.add(light);}
   // central gondola
   wall(2.7,1.25,.95,0,.68,0,wood);for(let i=0;i<4;i++){const crate=wall(.48,.38,.7,-.9+i*.6,1.48,0,[ "#fbbf24","#fb7185","#38bdf8","#4ade80"].map(c=>mat(c))[i]);crate.rotation.y=.08;}
-  // checkout counters and screen
-  wall(2.2,1.2,1.1,5,.62,-2,mat("#1d4ed8"));wall(1.3,.65,.12,5,1.65,-2.2,trim);wall(.85,.38,.05,5,1.67,-2.29,neon);
+  // Detailed checkout lane: conveyor, scanner, customer-facing display and payment terminal.
+  wall(2.5,1.05,1.15,5,.55,-2,mat("#1d4ed8"));
+  wall(1.45,.12,.72,4.62,1.12,-2,mat("#26364e",.28,.18));
+  wall(.72,.1,.72,5.58,1.12,-2,mat("#111827",.25,.22));
+  wall(.28,.16,.22,5.02,1.27,-2.02,mat("#ef4444",.22,.15));
+  const scannerBeam=new THREE.Mesh(new THREE.BoxGeometry(.5,.012,.16),new THREE.MeshBasicMaterial({color:"#fb7185"}));scannerBeam.position.set(5.02,1.36,-2.02);root.add(scannerBeam);
+  wall(.12,.55,.1,5.82,1.42,-2.15,trim);wall(.68,.4,.08,5.82,1.72,-2.15,mat("#0f172a"));
+  wall(.48,.24,.025,5.82,1.72,-2.1,neon);
+  wall(.34,.12,.26,4.42,1.2,-1.65,mat("#111827",.25,.3));
+  for(let i=0;i<5;i++){const roller=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.66,10),mat("#94a3b8",.25,.55));roller.rotation.z=Math.PI/2;roller.position.set(4.1+i*.22,1.2,-2);root.add(roller);}
   // entrance frame and floor path
   wall(3,.12,.18,0,.08,5.75,neon);
   const path= new THREE.Mesh(new THREE.PlaneGeometry(3,5),mat("#d5e8ff"));path.rotation.x=-Math.PI/2;path.position.set(0,.0,3.1);root.add(path);
