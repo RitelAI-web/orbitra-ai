@@ -144,21 +144,33 @@ function RetailCapstone({client,userId}:{client:SupabaseClient|null;userId:strin
 
 function ChapterMedia({title}:{title:string}) {
  const topic=title.toLowerCase();
- const visuals = /stok|persediaan|gudang|supply|logistik|rantai pasok/.test(topic)
-  ? [{label:"Operasi gudang & stok",src:"https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80"},{label:"Pengelolaan produk",src:"https://images.unsplash.com/photo-1607082349566-187342175e2f?auto=format&fit=crop&w=900&q=80"}]
+ const config = /stok|persediaan|gudang|supply|logistik|rantai pasok|pengadaan/.test(topic)
+  ? {name:"Alur persediaan ritel",steps:["Pemasok","Penerimaan","Gudang","Rak toko"],note:"Barang bergerak melalui pemeriksaan, pencatatan, penyimpanan, dan pengisian rak."}
   : /kasir|penjualan|pos|transaksi|pembayaran/.test(topic)
-  ? [{label:"Transaksi ritel",src:"https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80"},{label:"Pengalaman pelanggan",src:"https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=80"}]
-  : /merchandise|display|layout|tata letak|visual/.test(topic)
-  ? [{label:"Display dan merchandising",src:"https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=80"},{label:"Pengalaman toko",src:"https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&w=900&q=80"}]
-  : [{label:"Lingkungan bisnis ritel",src:"https://images.unsplash.com/photo-1604719312566-8912e9c8a213?auto=format&fit=crop&w=900&q=80"},{label:"Operasi toko modern",src:"https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=80"}];
+  ? {name:"Siklus transaksi pelanggan",steps:["Pilih produk","Pemindaian","Pembayaran","Struk & data"],note:"Setiap transaksi memperbarui penjualan, kas, dan catatan persediaan."}
+  : /harga|keuangan|akuntansi|biaya|modal|laba|ekonomi/.test(topic)
+  ? {name:"Pembentuk kinerja keuangan",steps:["Pendapatan","HPP","Biaya operasi","Laba bersih"],note:"Keputusan harga dan biaya memengaruhi margin serta arus kas bisnis."}
+  : /pelanggan|marketing|pemasaran|promosi|loyalitas|perilaku/.test(topic)
+  ? {name:"Perjalanan pelanggan",steps:["Awareness","Kunjungan","Pembelian","Loyalitas"],note:"Ukur konversi dan pengalaman pelanggan di setiap tahap."}
+  : /sdm|pegawai|karyawan|kepemimpinan|organisasi|manajemen tim/.test(topic)
+  ? {name:"Siklus pengelolaan SDM",steps:["Rekrutmen","Pelatihan","Penjadwalan","Evaluasi"],note:"Tim yang tepat dan terlatih menjaga mutu layanan serta produktivitas."}
+  : /lokasi|layout|tata letak|merchandise|display|visual/.test(topic)
+  ? {name:"Desain pengalaman toko",steps:["Zona masuk","Area display","Jalur belanja","Kasir"],note:"Tata letak mengarahkan alur pengunjung dan visibilitas produk."}
+  : {name:"Kerangka keputusan ritel",steps:["Analisis","Perencanaan","Eksekusi","Evaluasi"],note:"Gunakan data, tetapkan keputusan, jalankan tindakan, lalu ukur hasilnya."};
  const videoQuery=encodeURIComponent("retail management "+title+" tutorial case study");
  return <section className="mt-4 rounded-xl border border-indigo-100 bg-white p-3">
-  <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-[10px] font-bold tracking-wider text-indigo-700">MEDIA PEMBELAJARAN</p><p className="mt-1 text-xs text-slate-600">Visual konteks untuk menghubungkan teori dengan praktik toko.</p></div><a href={"https://www.youtube.com/results?search_query="+videoQuery} target="_blank" rel="noreferrer" className="rounded-lg bg-indigo-600 px-3 py-2 text-[10px] font-semibold text-white">Cari video pembelajaran ↗</a></div>
-  <div className="mt-3 grid grid-cols-2 gap-2">{visuals.map(item=><figure key={item.label} className="overflow-hidden rounded-lg border border-slate-100 bg-slate-50"><img src={item.src} alt={item.label} loading="lazy" onError={event=>{const img=event.currentTarget;if(!img.dataset.fallback){img.dataset.fallback="1";img.src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=80";}else{img.style.display="none";}}} className="h-28 w-full object-cover"/><figcaption className="p-2 text-[10px] font-medium text-slate-600">{item.label}</figcaption></figure>)}</div>
-  <p className="mt-2 text-[9px] leading-4 text-slate-400">Video dibuka melalui hasil pencarian YouTube berdasarkan judul bab; belum merupakan video yang dikurasi atau diverifikasi ORBITRA.</p>
+  <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-[10px] font-bold tracking-wider text-indigo-700">VISUAL BAB · ILUSTRASI KONSEP</p><p className="mt-1 text-xs font-semibold text-slate-800">{config.name}</p></div><a href={"https://www.youtube.com/results?search_query="+videoQuery} target="_blank" rel="noreferrer" className="rounded-lg bg-indigo-600 px-3 py-2 text-[10px] font-semibold text-white">Cari video pembelajaran ↗</a></div>
+  <div className="mt-3 overflow-hidden rounded-xl border border-slate-100 bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 p-3 sm:p-4">
+   <svg viewBox="0 0 720 210" role="img" aria-label={config.name+" untuk bab "+title} className="w-full">
+    <defs><linearGradient id="chapter-flow" x1="0" x2="1"><stop offset="0%" stopColor="#22d3ee"/><stop offset="100%" stopColor="#a78bfa"/></linearGradient><marker id="chapter-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#67e8f9"/></marker></defs>
+    <text x="18" y="24" fill="#a5f3fc" fontSize="12" fontWeight="700" letterSpacing="2">{config.name.toUpperCase()}</text>
+    {config.steps.map((step,i)=><g key={step}><rect x={12+i*178} y="58" width="150" height="76" rx="13" fill="#ffffff" fillOpacity=".10" stroke={i===0?"#22d3ee":"#818cf8"} strokeWidth="1.5"/><circle cx={34+i*178} cy="80" r="11" fill="url(#chapter-flow)"/><text x={34+i*178} y="84" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="800">{i+1}</text><text x={87+i*178} y="104" textAnchor="middle" fill="#ffffff" fontSize="13" fontWeight="600">{step}</text>{i<3&&<path d={`M${164+i*178} 96 h20`} stroke="#67e8f9" strokeWidth="2" markerEnd="url(#chapter-arrow)"/>}</g>)}
+    <path d="M25 158 H695" stroke="url(#chapter-flow)" strokeWidth="2" strokeDasharray="5 6"/><text x="18" y="184" fill="#cbd5e1" fontSize="11">{config.note}</text>
+   </svg>
+  </div>
+  <p className="mt-2 text-[10px] leading-5 text-slate-500">Ilustrasi dibuat mengikuti topik judul bab. Gunakan bersama uraian, studi kasus, dan latihan; bukan foto dokumentasi atau data aktual.</p>
  </section>;
 }
-
 
 
 
