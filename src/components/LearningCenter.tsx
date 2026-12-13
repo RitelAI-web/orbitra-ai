@@ -182,72 +182,7 @@ function ChapterDeepDive({chapter}:{chapter:Chapter}){
   <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#101936] via-[#25205a] to-[#4c1d95] p-4 text-white sm:p-5"><div className="flex items-center justify-between gap-2"><div><p className="text-[10px] font-black tracking-[.18em] text-cyan-300">ORBITRA DEEP DIVE · LEVEL UP</p><h4 className="mt-1 text-lg font-black">Bukan cuma baca. Pahami, coba, kuasai.</h4></div><span className="rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold">4 langkah</span></div><div className="mt-4 grid gap-2 sm:grid-cols-2">{framework.map(([heading,body],i)=><div key={heading} className="rounded-xl border border-white/15 bg-white/10 p-3"><div className="flex items-center gap-2"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-300 text-xs font-black text-slate-950">{i+1}</span><b className="text-xs">{heading}</b></div><p className="mt-2 text-[11px] leading-5 text-slate-200">{body}</p></div>)}</div></div>
   <div className="grid gap-3 sm:grid-cols-2"><div className="rounded-xl border border-cyan-100 bg-cyan-50 p-4"><p className="text-[10px] font-black tracking-wider text-cyan-800">WORKED EXAMPLE</p><p className="mt-2 text-xs leading-6 text-slate-700">{example}</p></div><div className="rounded-xl border border-violet-100 bg-violet-50 p-4"><p className="text-[10px] font-black tracking-wider text-violet-800">KPI YANG WAJIB DIPANTAU</p><div className="mt-2 flex flex-wrap gap-2">{metrics.map(m=><span key={m} className="rounded-full border border-violet-100 bg-white px-2.5 py-1 text-[10px] font-semibold text-violet-900">{m}</span>)}</div><p className="mt-2 text-[10px] leading-5 text-violet-900">Tetapkan definisi, sumber data, pemilik, dan frekuensi pengukuran untuk setiap KPI.</p></div></div>
   <div className="rounded-xl border border-rose-100 bg-rose-50/70 p-4"><p className="text-[10px] font-black tracking-wider text-rose-800">TRAP ALERT · KESALAHAN YANG SERING TERJADI</p><ul className="mt-2 list-disc space-y-1 pl-5 text-[11px] leading-5 text-slate-700">{mistakes.map(x=><li key={x}>{x}</li>)}</ul></div>
-  <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-[10px] font-black tracking-wider text-slate-500">QUICK CHECK · UJI PEMAHAMAN</p><p className="mt-2 text-xs font-semibold leading-6 text-slate-900">{quickCheck}</p><textarea value={answer} onChange={e=>setAnswer(e.target.value)} rows={3} placeholder="Tulis jawabanmu: data yang dibutuhkan, alasan, dan keputusan yang akan didukung..." className="mt-2 w-full rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-5 outline-none focus:border-violet-400"/><button onClick={()=>setShowHint(v=>!v)} className="mt-2 rounded-lg bg-slate-900 px-3 py-2 text-[10px] font-bold text-white">{showHint?"Tutup panduan":"Lihat panduan jawaban"}</button>{showHint&&<p className="mt-2 rounded-lg bg-emerald-50 p-3 text-[11px] leading-5 text-emerald-900">{ /cac|roas|marketing roi|anggaran|iklan/.test(topic)?"Hitung CAC dari biaya dan pelanggan baru; verifikasi pendapatan inkremental, HPP, margin kontribusi, diskon, biaya agensi, atribusi, periode, dan pembelian berulang. ROAS tinggi belum tentu laba positif.":/merchandise|assortment|eksekusi toko/.test(topic)?"Periksa penjualan per SKU, margin, sell-through, stockout, hari persediaan, ruang rak, musim, dan kebutuhan segmen. Bandingkan sebelum-sesudah display.":/stok|persediaan|pengadaan|gudang/.test(topic)?"Gunakan permintaan harian × lead time + safety stock; validasi variasi permintaan, keterlambatan pemasok, dan target tingkat layanan.":"Sebutkan baseline, sumber data, definisi indikator, PIC, risiko, dan metode ukur. Capaian bab: "+(objectives[0]??chapter.title)+"."}</p>}</div>
-  {terms.length>0&&<div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-4"><p className="text-[10px] font-black tracking-wider text-indigo-800">FLASHCARDS · ISTILAH KUNCI</p><div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">{terms.map(term=><details key={term} className="rounded-lg border border-indigo-100 bg-white p-3"><summary className="cursor-pointer text-xs font-bold text-indigo-900">{term}</summary><p className="mt-2 text-[10px] leading-5 text-slate-600">{termDefinition(term,chapter.content)}</p></details>)}</div></div>}
- </section>;
-}
-
-
-
-export default function LearningCenter({client, userId}:{client:SupabaseClient|null;userId:string}) {
- const [semester,setSemester]=useState(1);
- const [audience,setAudience]=useState("owner");
- const [courses,setCourses]=useState<Course[]>([]);
- const [assessments,setAssessments]=useState<Assessment[]>([]);
- const [selected,setSelected]=useState<Course|null>(null);
- const [chapters,setChapters]=useState<Chapter[]>([]);
- const [activeChapter,setActiveChapter]=useState<Chapter|null>(null);
- const [chapterSources,setChapterSources]=useState<ChapterSource[]>([]);
- const [chapterProgress,setChapterProgress]=useState<string[]>([]);
- const [chapterSaving,setChapterSaving]=useState(false);
- const [chapterNotice,setChapterNotice]=useState("");
- const [query,setQuery]=useState("");
- const [loading,setLoading]=useState(true);
- const [error,setError]=useState("");
- useEffect(()=>{let alive=true; async function load(){
-  if(!client){setError("Database belum dikonfigurasi.");setLoading(false);return;}
-  setLoading(true);
-  const [{data:docs,error:de},{data:asData,error:ae}] = await Promise.all([
-   client.from("retail_knowledge_documents").select("id,title,summary,content,publication_status").eq("content_kind","course_material").like("title",`Semester ${semester} —%`).order("title"),
-   client.from("retail_learning_assessments").select("id,document_id,title,questions,passing_score")
-  ]);
-  if(!alive)return;
-  if(de||ae)setError("Materi atau evaluasi belum dapat dimuat. Periksa izin tabel dan koneksi.");
-  else {setCourses((docs??[]) as Course[]);setAssessments((asData??[]) as Assessment[]);setSelected(null);setError("");}
-  setLoading(false);
- } void load();return()=>{alive=false}},[client,semester,userId]);
- useEffect(()=>{let alive=true;async function loadChapters(){
-  if(!client||!selected){setChapters([]);setActiveChapter(null);setChapterSources([]);return;}
-  const {data,error}=await client.from("retail_course_chapters").select("id,document_id,chapter_number,title,learning_objectives,content,key_terms,case_study,exercises,simulation,publication_status").eq("document_id",selected.id).order("chapter_number");
-  if(!alive)return;
-  if(error){setError("Struktur 16 bab belum dapat dimuat: "+error.message);return;}
-  const rows=(data??[]) as Chapter[];setChapters(rows);
-  const current=rows.find(x=>x.id===activeChapter?.id)??rows[0]??null;setActiveChapter(current);
-  if(rows.length){const {data:refs}=await client.from("retail_course_sources").select("id,chapter_id,source_type,title,authors,publication,publication_year,doi,url,citation,access_note").in("chapter_id",rows.map(x=>x.id));if(alive)setChapterSources((refs??[]) as ChapterSource[]);}
-  const {data:progress}=await client.from("retail_learning_chapter_progress").select("chapter_id,status").eq("user_id",userId).in("chapter_id",rows.map(x=>x.id));
-  if(alive)setChapterProgress((progress??[]).filter((x:any)=>x.status==="completed").map((x:any)=>x.chapter_id));
- }void loadChapters();return()=>{alive=false}},[client,selected?.id,userId]);
- const filtered=useMemo(()=>courses.filter(c=>!query||c.title.toLowerCase().includes(query.toLowerCase())),[courses,query]);
- const assessmentByDoc=new Map(assessments.map(a=>[a.document_id,a]));
- async function completeChapter(chapter:Chapter){
-  if(!client)return;
-  setChapterSaving(true);setChapterNotice("");
-  const {error}=await client.from("retail_learning_chapter_progress").upsert({user_id:userId,chapter_id:chapter.id,status:"completed",completion_percent:100,updated_at:new Date().toISOString()},{onConflict:"user_id,chapter_id"});
-  setChapterSaving(false);
-  if(error){setChapterNotice("Progres bab belum tersimpan: "+error.message);return;}
-  setChapterProgress(prev=>prev.includes(chapter.id)?prev:[...prev,chapter.id]);
-  setChapterNotice("Bab ditandai selesai dan progres tersimpan di akun.");
- }
- return <section className="space-y-5">
-  <div className="panel soft-glow rounded-2xl p-5 sm:p-7">
-   <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-[10px] font-semibold text-blue-700"><GraduationCap size={13}/> ORBITRA LEARNING QUEST</div>
-   <h2 className="font-display text-2xl font-bold">Akademi Manajemen Bisnis Ritel</h2>
-   <p className="mt-2 text-xs leading-6 text-slate-500">Materi kurikulum Semester I–VII, studi kasus, latihan, dan evaluasi per mata kuliah. Pilih mata kuliah untuk belajar dan kerjakan soal evaluasi yang tersedia.</p>
-   <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-    <div className="glass rounded-xl p-4"><div className="text-[10px] text-slate-500">Mata kuliah semester ini</div><div className="mt-1 font-display text-2xl font-bold">{courses.length}</div></div>
-    <div className="glass rounded-xl p-4"><div className="text-[10px] text-slate-500">Evaluasi tersedia</div><div className="mt-1 font-display text-2xl font-bold">{assessments.length}</div></div>
-   </div>  </div>
-  <div className="rounded-2xl border border-blue-100 bg-white p-4"><p className="text-[10px] font-bold tracking-wider text-blue-700">PILIH JALUR BELAJAR</p><h3 className="mt-1 text-sm font-bold text-slate-900">ORBITRA untuk setiap peran</h3><div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">{[{id:"student",label:"Mahasiswa",desc:"Belajar konsep, tugas, dan praktik."},{id:"lecturer",label:"Dosen / Pengajar",desc:"Mengajar, memberi studi kasus, dan evaluasi."},{id:"entrepreneur",label:"Pengusaha",desc:"Menguji ide, pasar, dan model bisnis."},{id:"owner",label:"Owner / Manajer",desc:"Mengelola cabang, tim, KPI, dan profit."}].map(p=><button key={p.id} onClick={()=>setAudience(p.id)} className={"rounded-xl border p-3 text-left "+(audience===p.id?"border-blue-500 bg-blue-50":"border-slate-200 bg-white")}><span className="block text-xs font-bold text-slate-800">{p.label}</span><span className="mt-1 block text-[10px] leading-4 text-slate-500">{p.desc}</span></button>)}</div><p className="mt-3 text-[11px] leading-5 text-slate-600">{audience==="student"?"Fokus: literasi dasar, materi kuliah, latihan, kuis, proyek, dan portofolio.":audience==="lecturer"?"Fokus: bahan ajar, diskusi kelas, studi kasus, rubrik, dan evaluasi pembelajaran.":audience==="entrepreneur"?"Fokus: validasi ide, riset pasar, unit economics, model bisnis, dan eksperimen.":"Fokus: dashboard operasional, arus kas, stok, SDM, pelanggan, KPI, dan ekspansi."}</p></div>
+  <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-[10px] font-black tracking-wider text-slate-500">QUICK CHECK · UJI PEMAHAMAN</p><p className="mt-2 text-xs font-semibold leading-6 text-slate-900">{quickCheck}</p><textarea value={answer} onChange={e=>setAnswer(e.target.value)} rows={3} placeholder="Tulis jawabanmu: data yang dibutuhkan, alasan, dan keputusan yang akan didukung..." className="mt-2 w-full rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-5 outline-none focus:border-violet-400"/><button onClick={()=>setShowHint(v=>!v)} className="mt-2 rounded-lg bg-slate-900 px-3 py-2 text-[10px] font-bold text-white">{showHint?"Tutup panduan":"Lihat panduan jawaban"}</button>{showHint&&<p className="mt-2 rounded-lg bg-emerald-50 p-3 text-[11px] leading-5 text-emerald-900">{exerciseHint || (/cac|roas|marketing roi|anggaran|iklan/.test(topic)?"Periksa CAC, pendapatan inkremental, HPP, margin kontribusi, biaya kampanye, atribusi, dan periode. ROAS tinggi belum tentu laba positif.":/merchandise|assortment|eksekusi toko/.test(topic)?"Periksa penjualan per SKU, margin, sell-through, stockout, hari persediaan, ruang rak, dan kebutuhan segmen.":/stok|persediaan|pengadaan|gudang/.test(topic)?"Gunakan permintaan harian × lead time + safety stock; validasi variasi permintaan dan target layanan.":"Jawaban harus merujuk bukti di naskah bab, menyatakan asumsi, data, indikator, dan cara mengevaluasi keputusan. Capaian: "+(objectives[0]??chapter.title)+".")}</p></div>
   <div className="flex flex-wrap gap-2">{semesterNames.map((n,i)=><button key={n} onClick={()=>setSemester(i+1)} className={`rounded-xl border px-3 py-2 text-xs font-semibold ${semester===i+1?"border-blue-500 bg-blue-500 text-white":"border-slate-200 bg-white text-slate-600"}`}>{n}</button>)}</div>
   <div className="relative"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cari mata kuliah..." className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-9 pr-4 text-sm outline-none"/></div>
   {loading&&<p className="text-sm text-slate-500">Memuat materi Akademi…</p>}{error&&<p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-800">{error}</p>}
