@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { App as CapacitorApp } from "@capacitor/app";
 import type { User } from "@supabase/supabase-js";
 import AuthPanel from "./components/AuthPanel";
 import KnowledgeBase from "./components/KnowledgeBase";
@@ -34,6 +35,20 @@ function App() {
 
   useEffect(() => {
     const client = supabase;
+    let deepLinkListener: { remove: () => Promise<void> } | undefined;
+    void CapacitorApp.addListener("appUrlOpen", async ({ url }) => {
+      try {
+        const callback = new URL(url);
+        if (callback.protocol !== "com.orbitra.ai:" || callback.hostname !== "login-callback") return;
+        const code = callback.searchParams.get("code");
+        if (code && client) {
+          const { error } = await client.auth.exchangeCodeForSession(code);
+          if (error) console.error("ORBITRA OAuth callback failed:", error.message);
+        }
+      } catch (error) {
+        console.error("Invalid ORBITRA deep link:", error);
+      }
+    }).then(listener => { deepLinkListener = listener; });
     if (!client) {
       setAuthReady(true);
       return;
@@ -69,6 +84,7 @@ function App() {
     return () => {
       mounted = false;
       listener.subscription.unsubscribe();
+      void deepLinkListener?.remove();
     };
   }, []);
 
