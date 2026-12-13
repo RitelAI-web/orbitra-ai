@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "ORBITRA",
-  "short_name": "ORBITRA",
-  "description": "Retail Intelligence",
+  "name": "orbitra",
+  "short_name": "orbitra",
+  "description": "Retail intelligence, made clearer.",
   "lang": "id",
   "start_url": "/",
   "scope": "/",
