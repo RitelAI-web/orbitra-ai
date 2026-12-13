@@ -218,61 +218,6 @@ function ChapterFlashcards({chapter}:{chapter:Chapter}){
  </section>;
 }
 
-function ChapterDeepDive({chapter}:{chapter:Chapter}){
- const topic=chapter.title.toLowerCase();
- const objectives=chapter.learning_objectives??[];
- const inventory=/stok|persediaan|supply|logistik|pengadaan|gudang|rantai pasok|merchandise/.test(topic);
- const finance=/harga|keuangan|akuntansi|biaya|modal|laba|ekonomi|kelayakan/.test(topic);
- const people=/sdm|pegawai|karyawan|kepemimpinan|organisasi|layanan|pelayanan/.test(topic);
- const data=/data|statistik|riset|analitik|sistem informasi|teknologi/.test(topic);
- const marketing=/pelanggan|marketing|pemasaran|promosi|loyalitas|perilaku|crm/.test(topic);
- const framework=inventory?[
-  ["01 · Baca kebutuhan","Mulai dari pola permintaan, variasi musiman, ukuran kemasan, dan tingkat layanan yang dijanjikan. Pisahkan penjualan aktual dari permintaan yang hilang akibat stockout."],
-  ["02 · Tentukan kebijakan","Kelompokkan SKU berdasarkan kontribusi dan ketidakpastian. Tetapkan kapan memesan, berapa jumlahnya, siapa yang menyetujui, dan batas stok maksimum."],
-  ["03 · Jalankan kontrol","Cocokkan pesanan, barang diterima, dan faktur. Catat selisih, barang rusak, tanggal kedaluwarsa, serta lokasi penyimpanan."],
-  ["04 · Evaluasi trade-off","Stok terlalu rendah memicu kehilangan penjualan; stok terlalu tinggi mengikat modal dan meningkatkan risiko usang. Pilih tingkat layanan berdasarkan nilai dan risiko produk."]
- ]:finance?[
-  ["01 · Susun asumsi","Pisahkan volume, harga, diskon, HPP, biaya variabel, biaya tetap, pajak, dan waktu pembayaran. Tuliskan sumber atau alasan setiap asumsi."],
-  ["02 · Hitung unit economics","Hitung pendapatan per unit, biaya variabel per unit, margin kontribusi, dan kebutuhan volume untuk menutup biaya tetap."],
-  ["03 · Uji skenario","Bandingkan skenario dasar, optimistis, dan tekanan. Ubah satu asumsi pada satu waktu agar penyebab perubahan hasil bisa ditelusuri."],
-  ["04 · Ambil keputusan","Jangan menilai usaha hanya dari omzet. Periksa margin, arus kas, modal kerja, titik impas, dan kemampuan membayar kewajiban."]
- ]:people?[
-  ["01 · Definisikan standar","Uraikan hasil layanan atau proses yang harus dicapai, standar perilaku, batas kewenangan, dan kondisi yang wajib dieskalasi."],
-  ["02 · Siapkan orang dan kapasitas","Petakan beban kerja, kompetensi, jadwal, kebutuhan pelatihan, serta pengganti saat terjadi lonjakan atau ketidakhadiran."],
-  ["03 · Jalankan coaching","Berikan instruksi yang spesifik, observasi perilaku, umpan balik berbasis fakta, dan kesempatan memperbaiki kinerja."],
-  ["04 · Ukur dampak","Hubungkan produktivitas dengan kualitas, keselamatan, kepuasan pelanggan, absensi, dan beban kerja agar target tidak mendorong perilaku yang keliru."]
- ]:data?[
-  ["01 · Rumuskan pertanyaan","Mulai dari keputusan yang ingin didukung. Tentukan unit analisis, populasi, periode, definisi metrik, dan siapa pengguna hasil."],
-  ["02 · Periksa kualitas data","Cek kelengkapan, duplikasi, konsistensi definisi, rentang nilai, bias sampel, hak akses, dan jejak perubahan."],
-  ["03 · Analisis secara transparan","Pisahkan deskripsi, diagnosis, prediksi, dan klaim sebab-akibat. Catat metode, asumsi, pembanding, serta ketidakpastian."],
-  ["04 · Ubah insight menjadi aksi","Tetapkan pemilik keputusan, ambang tindakan, eksperimen atau pilot, indikator keberhasilan, dan jadwal evaluasi."]
- ]:marketing?[
-  ["01 · Pahami kebutuhan","Identifikasi segmen, pekerjaan pelanggan, hambatan, konteks belanja, dan bukti yang mendukung insight. Hindari menyamakan asumsi tim dengan suara pelanggan."],
-  ["02 · Rancang pengalaman","Pastikan pesan, kanal, penawaran, ketersediaan produk, dan pengalaman toko konsisten sepanjang perjalanan pelanggan."],
-  ["03 · Uji respons","Gunakan baseline dan kelompok pembanding bila memungkinkan. Ukur jangkauan, kunjungan, konversi, nilai keranjang, retensi, serta margin tambahan."],
-  ["04 · Jaga kepercayaan","Gunakan data secara proporsional, transparan, aman, dan sesuai izin. Hentikan taktik yang menaikkan penjualan sesaat tetapi merusak kepercayaan."]
- ]:[
-  ["01 · Definisikan masalah","Jelaskan siapa yang terdampak, kondisi saat ini, kondisi yang diharapkan, bukti, batasan, dan keputusan yang perlu dibuat."],
-  ["02 · Analisis pilihan","Bandingkan alternatif dengan kriteria yang eksplisit: manfaat, biaya, waktu, risiko, kepatuhan, dan dampak pelanggan."],
-  ["03 · Rencanakan eksekusi","Ubah keputusan menjadi tugas, penanggung jawab, tenggat, sumber daya, standar mutu, dan mekanisme eskalasi."],
-  ["04 · Ukur dan perbaiki","Tetapkan baseline, KPI, frekuensi pengukuran, ambang keberhasilan, serta tindakan korektif bila hasil menyimpang."]
- ];
- const example=inventory?"Contoh: toko menjual rata-rata 18 unit per hari, lead time pemasok 3 hari, dan safety stock 24 unit. Titik pemesanan kembali = 18 × 3 + 24 = 78 unit. Angka ini hanya ilustrasi; permintaan dan lead time nyata harus dihitung dari data toko.":finance?"Contoh: harga jual Rp50.000, HPP Rp30.000, dan biaya variabel lain Rp5.000 per unit. Margin kontribusi = Rp50.000 − Rp30.000 − Rp5.000 = Rp15.000 per unit. Jika biaya tetap Rp15 juta, titik impas operasional = 1.000 unit, dengan asumsi harga dan biaya stabil.":data?"Contoh: conversion rate dihitung dari transaksi pembeli dibagi jumlah pengunjung yang memenuhi definisi, dikali 100%. Jika 120 dari 2.000 pengunjung bertransaksi, conversion rate = 6%. Pastikan periode dan cara menghitung pengunjung konsisten.":marketing?"Contoh: kampanye membawa 500 kunjungan tambahan dan 40 transaksi tambahan. Konversi tambahan = 8%. Keputusan lanjut harus memeriksa margin tambahan dan biaya kampanye, bukan jumlah klik saja.":people?"Contoh: waktu antre meningkat pada jam sibuk. Ukur kedatangan pelanggan per interval, waktu layanan, jumlah kasir aktif, dan keluhan sebelum mengubah roster. Uji jadwal baru selama periode terbatas.":"Contoh: sebelum mengubah SOP, catat baseline proses, waktu penyelesaian, tingkat kesalahan, dan keluhan. Uji perubahan dalam skala kecil, bandingkan hasil, lalu dokumentasikan keputusan.";
- const metrics=inventory?["Stockout rate","Inventory turnover","Days of inventory","Shrinkage / waste"]:finance?["Gross margin","Contribution margin","Break-even volume","Cash conversion cycle"]:data?["Data completeness","Error rate","Conversion / forecast error","Decision adoption"]:marketing?["Conversion rate","Average basket value","Repeat purchase rate","Incremental contribution"]:people?["Service level","Sales per labor hour","Training completion","Customer complaint rate"]:["Cycle time","First-time-right rate","Cost per outcome","Customer impact"];
- const mistakes=inventory?["Memesan hanya berdasarkan intuisi tanpa melihat lead time.","Menyamakan semua SKU meski pola permintaan dan risikonya berbeda.","Mengabaikan barang rusak, kedaluwarsa, atau stok yang tidak tercatat."]:finance?["Menganggap omzet sama dengan laba atau kas.","Menghitung margin dari harga sebelum diskon padahal diskon benar-benar diberikan.","Mengabaikan modal kerja dan waktu penerimaan pembayaran."]:data?["Membuat grafik tanpa pertanyaan keputusan.","Mencampur definisi metrik atau periode pembanding.","Menyimpulkan sebab-akibat hanya dari korelasi."]:marketing?["Mengejar reach dan likes tanpa mengukur hasil bisnis.","Menggunakan diskon tanpa menghitung margin tambahan.","Mengirim pesan tanpa mempertimbangkan izin dan preferensi pelanggan."]:people?["Menilai orang dari satu kejadian tanpa konteks dan bukti.","Mengejar kecepatan layanan dengan mengorbankan mutu atau keselamatan.","Memberi target tanpa kapasitas, pelatihan, dan wewenang yang jelas."]:["Langsung memilih solusi sebelum memverifikasi akar masalah.","Tidak menetapkan penanggung jawab dan tenggat.","Tidak mengukur kondisi sebelum dan sesudah perubahan."];
- const [answer,setAnswer]=useState("");
- const [showHint,setShowHint]=useState(false);
- return <section className="mt-5 space-y-3">
-  <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#101936] via-[#25205a] to-[#4c1d95] p-4 text-white sm:p-5"><div className="flex items-center justify-between gap-2"><div><p className="text-[10px] font-black tracking-[.18em] text-cyan-300">ORBITRA DEEP DIVE · LEVEL UP</p><h4 className="mt-1 text-lg font-black">Bukan cuma baca. Pahami, coba, kuasai.</h4></div><span className="rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold">4 langkah</span></div><div className="mt-4 grid gap-2 sm:grid-cols-2">{framework.map(([heading,body],i)=><div key={heading} className="rounded-xl border border-white/15 bg-white/10 p-3"><div className="flex items-center gap-2"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-300 text-xs font-black text-slate-950">{i+1}</span><b className="text-xs">{heading}</b></div><p className="mt-2 text-[11px] leading-5 text-slate-200">{body}</p></div>)}</div></div>
-  <div className="grid gap-3 sm:grid-cols-2"><div className="rounded-xl border border-cyan-100 bg-cyan-50 p-4"><p className="text-[10px] font-black tracking-wider text-cyan-800">WORKED EXAMPLE</p><p className="mt-2 text-xs leading-6 text-slate-700">{example}</p></div><div className="rounded-xl border border-violet-100 bg-violet-50 p-4"><p className="text-[10px] font-black tracking-wider text-violet-800">KPI YANG WAJIB DIPANTAU</p><div className="mt-2 flex flex-wrap gap-2">{metrics.map(m=><span key={m} className="rounded-full border border-violet-100 bg-white px-2.5 py-1 text-[10px] font-semibold text-violet-900">{m}</span>)}</div><p className="mt-2 text-[10px] leading-5 text-violet-900">Tetapkan definisi, sumber data, pemilik, dan frekuensi pengukuran untuk setiap KPI.</p></div></div>
-  <div className="rounded-xl border border-rose-100 bg-rose-50/70 p-4"><p className="text-[10px] font-black tracking-wider text-rose-800">TRAP ALERT · KESALAHAN YANG SERING TERJADI</p><ul className="mt-2 list-disc space-y-1 pl-5 text-[11px] leading-5 text-slate-700">{mistakes.map(x=><li key={x}>{x}</li>)}</ul></div>
-  <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-[10px] font-black tracking-wider text-slate-500">QUICK CHECK · UJI PEMAHAMAN</p><p className="mt-2 text-xs font-semibold leading-6 text-slate-900">Sebelum menerapkan materi “{chapter.title}”, bukti apa yang paling penting dikumpulkan terlebih dahulu?</p><textarea value={answer} onChange={e=>setAnswer(e.target.value)} rows={3} placeholder="Tulis jawabanmu: data yang dibutuhkan, alasan, dan keputusan yang akan didukung..." className="mt-2 w-full rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-5 outline-none focus:border-violet-400"/><button onClick={()=>setShowHint(v=>!v)} className="mt-2 rounded-lg bg-slate-900 px-3 py-2 text-[10px] font-bold text-white">{showHint?"Tutup panduan":"Lihat panduan jawaban"}</button>{showHint&&<p className="mt-2 rounded-lg bg-emerald-50 p-3 text-[11px] leading-5 text-emerald-900">Jawaban kuat menyebutkan: (1) baseline atau kondisi awal, (2) data primer dan sumbernya, (3) definisi indikator yang konsisten, (4) pihak yang bertanggung jawab, dan (5) cara menguji apakah keputusan menghasilkan perbaikan. Sesuaikan bukti dengan capaian bab: {objectives[0]??chapter.title}</p>}</div>
-
- </section>;
-}
-
-
-
 export default function LearningCenter({client, userId}:{client:SupabaseClient|null;userId:string}) {
  const [semester,setSemester]=useState(1);
  const [audience,setAudience]=useState("owner");
