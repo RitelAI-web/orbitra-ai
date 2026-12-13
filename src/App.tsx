@@ -152,12 +152,12 @@ function App() {
             <div>
               <div className="mb-2 text-[10px] font-semibold uppercase tracking-[.2em] text-blue-500">ORBITRA intelligence / unified platform</div>
               <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{active}</h1>
-              <p className="mt-1 text-xs text-slate-500">Satu AI untuk pembelajaran, riset, dan pengelolaan bisnis ritel.</p>
+              <p className="mt-1 text-xs text-slate-500">Satu AI untuk seluruh ekosistem dan industri ritel.</p>
             </div>
             <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[10px] text-amber-800">Preview · Data dan AI belum terhubung</div>
           </div>
 
-          {active === "Kurikulum S1–S7" ? (
+          {active === "Beranda" && (\n            <section className="mb-5 rounded-2xl border border-blue-100 bg-blue-50/70 p-4">\n              <div className="text-[10px] font-bold uppercase tracking-[.16em] text-blue-600">Workspace sesuai peran</div>\n              <h2 className="mt-1 font-display text-base font-bold text-slate-800">{currentRoleGuidance.title}</h2>\n              <p className="mt-1 text-xs leading-5 text-slate-600">{currentRoleGuidance.description}</p>\n            </section>\n          )}\n\n          {active === "Kurikulum S1–S7" ? (
             <section className="space-y-5">
               <div className="panel soft-glow rounded-2xl p-5 sm:p-7">
                 <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-[10px] font-semibold text-blue-700"><GraduationCap size={13}/> KNOWLEDGE COVERAGE</div>
@@ -188,12 +188,12 @@ function App() {
             <section className="panel soft-glow mx-auto max-w-3xl rounded-2xl p-5 sm:p-8">
               <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-100 to-violet-100 text-blue-700"><BrainCircuit size={25}/></div>
               <h2 className="font-display text-xl font-bold">ORBITRA AI Assistant</h2>
-              <p className="mt-2 text-sm text-slate-500">Tanyakan materi kuliah Semester I–VII, riset, strategi, operasional, keuangan, stok, pelanggan, atau pengembangan bisnis ritel.</p>
+              <p className="mt-2 text-sm text-slate-500">Tanyakan kebutuhan ritel: materi dan konsep Semester I–VII, riset, strategi, operasional, keuangan, stok, pelanggan, pemasaran, atau pengembangan bisnis.</p>
               <div className="mt-6 flex gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2">
                 <input value={prompt} onChange={e => setPrompt(e.target.value)} placeholder="Contoh: Jelaskan metode menghitung reorder point..." className="min-w-0 flex-1 bg-transparent px-2 text-sm outline-none placeholder:text-slate-400"/>
                 <button onClick={() => setPrompt("")} className="rounded-lg bg-blue-500 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-600">Kirim</button>
               </div>
-              <p className="mt-3 text-[10px] text-slate-500">AI belum dihubungkan. Pesan tidak dikirim atau diproses pada tahap preview ini.</p>
+              <p className="mt-3 text-[10px] text-slate-500">AI belum dihubungkan. Pesan belum dikirim atau diproses karena koneksi AI belum tersedia.</p>
             </section>
           ) : (
             <>
@@ -202,7 +202,7 @@ function App() {
                 <div className="relative max-w-2xl">
                   <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-[10px] font-semibold text-blue-700"><Sparkles size={12}/> INTELLIGENT. CONNECTED. LIMITLESS.</div>
                   <h2 className="font-display text-2xl font-bold leading-tight sm:text-3xl">The intelligence behind<br className="hidden sm:block"/> every retail decision.</h2>
-                  <p className="mt-3 max-w-xl text-xs leading-6 text-slate-500 sm:text-sm">Satu platform untuk pembelajaran Semester I–VII, riset, analisis, simulasi, dan keputusan bisnis ritel.</p>
+                  <p className="mt-3 max-w-xl text-xs leading-6 text-slate-500 sm:text-sm">Satu platform intelijen untuk seluruh sektor ritel, pendidikan, riset, operasional, dan pengembangan bisnis.</p>
                   <button onClick={() => setActive("AI Assistant")} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-blue-500 px-4 py-2.5 text-xs font-semibold text-white shadow-lg shadow-blue-500/20 hover:bg-blue-600">Buka AI Assistant <ArrowUpRight size={15}/></button>
                 </div>
               </section>
