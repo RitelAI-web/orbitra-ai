@@ -45,11 +45,11 @@ function renderInline(text:string){
  });
 }
 function chapterTextMatchesTitle(chapter:Chapter){
- const firstHeading=(chapter.content.match(/^#{1,3}\\s+(.+)$/m)?.[1]??"").replace(/^Bab\\s+\\d+\\s*[—:-]?\\s*/i,"");
- const normalize=(value:string)=>value.toLocaleLowerCase("id").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\\s+/g," ").trim();
- const expected=normalize(chapter.title.replace(/^Bab\\s+\\d+\\s*[—:-]?\\s*/i,""));
+ const firstHeading=(chapter.content.match(/^#{1,3}\s+(.+)$/m)?.[1]??"").replace(/^Bab\s+\d+\s*[—:-]?\s*/i,"");
+ const normalize=(value:string)=>value.toLocaleLowerCase("id").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+ const expected=normalize(chapter.title.replace(/^Bab\s+\d+\s*[—:-]?\s*/i,""));
  const actual=normalize(firstHeading);
- if(!actual)return false;
+ if(!actual||!expected)return false;
  if(actual===expected||actual.includes(expected)||expected.includes(actual))return true;
  const a=new Set(actual.split(" ").filter(x=>x.length>3));
  const b=expected.split(" ").filter(x=>x.length>3);
