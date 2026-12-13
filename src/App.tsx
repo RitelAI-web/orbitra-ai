@@ -14,6 +14,7 @@ const FinanceAnalytics = lazy(() => import("./components/FinanceAnalytics"));
 const Procurement = lazy(() => import("./components/Procurement"));
 const StaffOperations = lazy(() => import("./components/StaffOperations"));
 const RetailDashboard = lazy(() => import("./components/RetailDashboard"));
+const WorkspaceHub = lazy(() => import("./components/WorkspaceHub"));
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import {
   Activity, ArrowUpRight, BookOpen, Boxes, BrainCircuit, Building2, Receipt,
@@ -25,7 +26,7 @@ import {
 type ModuleItem = { label: string; icon: typeof LayoutDashboard };
 const modules: ModuleItem[] = [
   { label: "Beranda", icon: LayoutDashboard },
-  { label: "AI Assistant", icon: BrainCircuit },
+  { label: "AI Workspace", icon: BrainCircuit },
   { label: "Basis Pengetahuan", icon: BookOpen },
   { label: "Kurikulum S1–S7", icon: BookOpen },
   { label: "Simulator Bisnis", icon: Store },
@@ -225,6 +226,8 @@ function App() {
             <AccountSettings client={supabase} user={authUser} />
           ) : active === "Pelanggan & Marketing" ? (
             <CustomerMarketing client={supabase} userId={authUser.id} />
+          ) : active === "AI Workspace" ? (
+            <WorkspaceHub client={supabase} userId={authUser.id} />
           ) : active === "AI Assistant" ? (
             <section className="panel soft-glow mx-auto max-w-3xl rounded-2xl p-5 sm:p-8">
               <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-100 to-violet-100 text-blue-700"><BrainCircuit size={25}/></div>
