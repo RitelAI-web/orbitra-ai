@@ -17,7 +17,7 @@ export default function AuthPanel({ supabase, configured }: Props) {
       return;
     }
     setBusy(true);
-    const native = Capacitor.isNativePlatform();
+    const native = Capacitor.getPlatform() === "android" || Capacitor.isNativePlatform();
     const { data, error: authError } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
@@ -37,7 +37,7 @@ export default function AuthPanel({ supabase, configured }: Props) {
     }
     if (native && data.url) {
       try {
-        await Browser.open({ url: data.url, presentationStyle: "popover" });
+        await Browser.open({ url: data.url, presentationStyle: "fullscreen" });
       } catch (browserError) {
         setError(browserError instanceof Error ? browserError.message : "Tidak dapat membuka browser login.");
         setBusy(false);
