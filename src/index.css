@@ -1,15 +1,94 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-:root{font-family:"Inter","DM Sans",sans-serif;color:#172033;background:#f7f9fc;font-synthesis:none;text-rendering:optimizeLegibility}
-*{box-sizing:border-box}
-body{margin:0;min-width:320px;min-height:100vh;background:#f7f9fc}
-button,input{font:inherit}
-button{cursor:pointer}
-::selection{background:rgba(79,131,255,.22)}
-.font-display{font-family:"Space Grotesk","Inter",sans-serif}
-.orbit-grid{background-color:#f7f9fc;background-image:radial-gradient(#dbe4f2 .7px,transparent .7px);background-size:18px 18px}
-.glass{background:#fff;border:1px solid #e8edf4;box-shadow:0 2px 8px rgba(15,23,42,.025);backdrop-filter:none}
-.panel{background:linear-gradient(120deg,#eef5ff,#f7f5ff);border:1px solid #dbe7ff}
-.soft-glow{box-shadow:0 8px 30px rgba(15,23,42,.045)}
-.app-shell{background:#f7f9fc;color:#172033}
+
+:root {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #172033;
+  background: #f7f9fc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: inherit;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: #f7f9fc;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -0.035em;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+p, li, label, input, textarea {
+  letter-spacing: -0.012em;
+}
+
+::selection {
+  background: rgba(79, 131, 255, .22);
+}
+
+.font-display {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -0.035em;
+}
+
+.orbit-grid {
+  background-color: #f7f9fc;
+  background-image: radial-gradient(#dbe4f2 .7px, transparent .7px);
+  background-size: 18px 18px;
+}
+
+.glass {
+  background: #fff;
+  border: 1px solid #e8edf4;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, .025);
+  backdrop-filter: none;
+}
+
+.panel {
+  background: linear-gradient(120deg, #eef5ff, #f7f5ff);
+  border: 1px solid #dbe7ff;
+}
+
+.soft-glow {
+  box-shadow: 0 8px 30px rgba(15, 23, 42, .045);
+}
+
+.app-shell {
+  background: #f7f9fc;
+  color: #172033;
+}
