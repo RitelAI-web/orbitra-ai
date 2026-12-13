@@ -70,7 +70,7 @@ jobs:
                   </intent-filter>
           """
           if 'android:host="login-callback"' not in content:
-              content = content.replace(marker, intent + "\\n        " + marker, 1)
+              content = content.replace(marker, intent + "\n        " + marker, 1)
           manifest.write_text(content)
           drawable = root / "drawable-nodpi"
           drawable.mkdir(parents=True, exist_ok=True)
