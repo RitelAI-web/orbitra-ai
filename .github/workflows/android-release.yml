@@ -93,7 +93,10 @@ jobs:
           <resources><color name="orbitra_launcher_background">#080D2B</color></resources>''')
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           text = manifest.read_text()
+          text = re.sub(r' android:(icon|roundIcon|label)="[^"]*"', "", text)
+          text = re.sub(r' android:launchMode="[^"]*"', "", text)
           text = text.replace("<application", '<application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:label="ORBITRA"', 1)
+          text = text.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:launchMode="singleTask"', 1)
           manifest.write_text(text)
           PY
       - name: Sync Capacitor
