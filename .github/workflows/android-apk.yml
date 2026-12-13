@@ -51,8 +51,8 @@ jobs:
                       <data android:scheme="com.orbitra.ai" android:host="login-callback" />
                   </intent-filter>'''
           if 'android:host="login-callback"' not in s:
-              pattern = r'(<activity\\b[^>]*android:name="[^"]*MainActivity"[^>]*>)'
-              s, count = re.subn(pattern, r'\\1' + intent, s, count=1)
+              pattern = r'(<activity\b[^>]*android:name="[^"]*MainActivity"[^>]*>)'
+              s, count = re.subn(pattern, r'\1' + intent, s, count=1)
               if count != 1:
                   raise SystemExit("Could not find MainActivity in generated AndroidManifest.xml")
               p.write_text(s)
