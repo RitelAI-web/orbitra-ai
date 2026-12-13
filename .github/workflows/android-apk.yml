@@ -50,13 +50,23 @@ jobs:
                       <category android:name="android.intent.category.BROWSABLE" />
                       <data android:scheme="com.orbitra.ai" android:host="login-callback" />
                   </intent-filter>'''
+          pattern = r'(<activity\b[^>]*android:name="[^"]*MainActivity"[^>]*>)'
+          match = re.search(pattern, s)
+          if not match:
+              raise SystemExit("Could not find MainActivity in generated AndroidManifest.xml")
+          activity = match.group(1)
+          # Route OAuth callbacks to the existing native activity instead of a second browser-launched instance.
+          if 'android:launchMode=' not in activity:
+              activity = activity[:-1] + ' android:launchMode="singleTask">'
+          else:
+              activity = re.sub(r'android:launchMode="[^"]+"', 'android:launchMode="singleTask"', activity)
+          s = s.replace(match.group(1), activity, 1)
           if 'android:host="login-callback"' not in s:
-              pattern = r'(<activity\b[^>]*android:name="[^"]*MainActivity"[^>]*>)'
-              s, count = re.subn(pattern, r'\1' + intent, s, count=1)
-              if count != 1:
-                  raise SystemExit("Could not find MainActivity in generated AndroidManifest.xml")
-              p.write_text(s)
-          print("OAuth deep-link intent filter registered.")
+              s = s.replace(activity, activity + intent, 1)
+          p.write_text(s)
+          if 'android:host="login-callback"' not in s or 'android:launchMode="singleTask"' not in s:
+              raise SystemExit("OAuth deep-link registration verification failed")
+          print("OAuth deep-link registered on singleTask MainActivity.")
           PY
       - name: Sync Capacitor
         run: npx cap sync android
