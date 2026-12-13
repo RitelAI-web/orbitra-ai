@@ -70,8 +70,25 @@ function App() {
           return;
         }
         const code = callback.searchParams.get("code");
-        if (!code || !client) {
+        const accessToken = callback.hash.match(/(?:^|&)access_token=([^&]+)/)?.[1];
+        const refreshToken = callback.hash.match(/(?:^|&)refresh_token=([^&]+)/)?.[1];
+        if (!client) return;
+        if (!code && accessToken && refreshToken) {
+          const { error } = await client.auth.setSession({
+            access_token: decodeURIComponent(accessToken),
+            refresh_token: decodeURIComponent(refreshToken)
+          });
+          if (error) {
+            console.error("ORBITRA OAuth token callback failed:", error.message);
+            return;
+          }
+          await Browser.close().catch(() => undefined);
+          console.info("ORBITRA login completed inside the Android app.");
+          return;
+        }
+        if (!code) {
           console.error("ORBITRA OAuth callback did not contain an authorization code.");
+          await Browser.close().catch(() => undefined);
           return;
         }
         const { data, error } = await client.auth.exchangeCodeForSession(code);
