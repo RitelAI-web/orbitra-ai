@@ -17,7 +17,7 @@ export default function AuthPanel({ supabase, configured }: Props) {
       return;
     }
     setBusy(true);
-    const native = Capacitor.isNativePlatform();
+    const native = Capacitor.getPlatform() === "android" || Capacitor.isNativePlatform();
     try {
       const { data, error: authError } = await supabase.auth.signInWithOAuth({
         provider: "google",
@@ -29,7 +29,7 @@ export default function AuthPanel({ supabase, configured }: Props) {
       if (authError) throw authError;
       if (native) {
         if (!data.url) throw new Error("Google tidak mengembalikan alamat login. Coba lagi.");
-        await Browser.open({ url: data.url, presentationStyle: "popover" });
+        await Browser.open({ url: data.url, presentationStyle: "fullscreen" });
         // Keep the loading state until the native deep-link callback returns to the app.
       } else {
         // Supabase redirects the current browser tab to Google.
