@@ -8,6 +8,7 @@ import LearningCenter from "./components/LearningCenter";
 import BusinessSimulator from "./components/BusinessSimulator";
 import RetailOperations from "./components/RetailOperations";
 import CustomerMarketing from "./components/CustomerMarketing";
+import AccountSettings from "./components/AccountSettings";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import {
   Activity, ArrowUpRight, BookOpen, Boxes, BrainCircuit, Building2,
@@ -205,6 +206,8 @@ function App() {
             <RetailOperations client={supabase} userId={authUser.id} mode="finance" />
           ) : active === "Analitik Ritel" ? (
             <RetailOperations client={supabase} userId={authUser.id} mode="analytics" />
+          ) : active === "Pengaturan" ? (
+            <AccountSettings client={supabase} user={authUser} />
           ) : active === "Pelanggan & Marketing" ? (
             <CustomerMarketing client={supabase} userId={authUser.id} />
           ) : active === "AI Assistant" ? (
