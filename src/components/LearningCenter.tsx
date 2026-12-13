@@ -154,7 +154,6 @@ function ChapterFlashcards({chapter,userId}:{chapter:Chapter;userId:string}){
 }
 function ChapterDeepDive({chapter,userId}:{chapter:Chapter;userId:string}){
  const topic=chapter.title.toLowerCase();
- const terms=chapter.key_terms??[];
  const objectives=chapter.learning_objectives??[];
  const inventory=/stok|persediaan|supply|logistik|pengadaan|gudang|rantai pasok|merchandise/.test(topic);
  const finance=/harga|keuangan|akuntansi|biaya|modal|laba|ekonomi|kelayakan/.test(topic);
