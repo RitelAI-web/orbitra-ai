@@ -1,6 +1,6 @@
 {
   "id": "/",
-  "name": "orbitra",
+  "name": "ORBITRA",
   "short_name": "orbitra",
   "description": "Retail intelligence, made clearer.",
   "lang": "id",
@@ -20,7 +20,7 @@
   ],
   "icons": [
     {
-      "src": "/icon.svg",
+      "src": "/icon.svg?v=2",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
