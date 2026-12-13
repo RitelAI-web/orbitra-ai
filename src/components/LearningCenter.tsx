@@ -178,8 +178,8 @@ function ChapterMedia({title,keyTerms=[]}:{title:string;keyTerms?:string[]}) {
     {diagramSteps.map((step,i)=><g key={step}><rect x={12+i*178} y="58" width="150" height="76" rx="13" fill="#ffffff" fillOpacity=".10" stroke={i===0?"#22d3ee":"#818cf8"} strokeWidth="1.5"/><circle cx={34+i*178} cy="80" r="11" fill="url(#chapter-flow)"/><text x={34+i*178} y="84" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="800">{i+1}</text><text x={87+i*178} y="104" textAnchor="middle" fill="#ffffff" fontSize="13" fontWeight="600">{step}</text>{i<3&&<path d={`M${164+i*178} 96 h20`} stroke="#67e8f9" strokeWidth="2" markerEnd="url(#chapter-arrow)"/>}</g>)}
     <path d="M25 158 H695" stroke="url(#chapter-flow)" strokeWidth="2" strokeDasharray="5 6"/><text x="18" y="184" fill="#cbd5e1" fontSize="11">{config.note}</text>
    </svg>
-  </div>
-  <p className="mt-2 text-[10px] leading-5 text-slate-500">Ilustrasi dibuat mengikuti topik judul bab. Gunakan bersama uraian, studi kasus, dan latihan; bukan foto dokumentasi atau data aktual.</p>
+  </div></figure>
+  <p className="mt-2 text-[10px] leading-5 text-slate-500">Foto adalah visual referensi; diagram menjelaskan alur konsep, bukan data aktual.</p>
  </section>;
 }
 
@@ -188,8 +188,9 @@ function ChapterFlashcards({chapter}:{chapter:Chapter}){
  const plain=chapter.content.replace(/#{1,6}\s*/g,"").replace(/\*\*/g,"").replace(/\s+/g," ").trim();
  const cards=(chapter.key_terms??[]).slice(0,12).map(term=>{
   const sentence=plain.split(/(?<=[.!?])\s+/).find(part=>part.toLowerCase().includes(term.toLowerCase()));
-  const definition=(sentence??("Konsep yang digunakan dalam pembahasan "+chapter.title+".")).trim();
-  return {term,definition:definition.length>260?definition.slice(0,257).trimEnd()+"…":definition};
+  const concise=(sentence??("Konsep yang digunakan dalam pembahasan "+chapter.title+".")).split(/;|\s+(?=Namun|Karena|Selain|Sedangkan|Oleh)/)[0].trim();
+  const definition=concise.length>190?concise.slice(0,187).trimEnd()+"…":concise;
+  return {term,definition};
  });
  const [index,setIndex]=useState(0),[revealed,setRevealed]=useState(false);
  if(!cards.length)return null;
