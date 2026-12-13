@@ -5,6 +5,9 @@ import { BookOpen, CheckCircle2, Gamepad2, GraduationCap, Search, Trophy } from 
 
 type Course = { id: string; title: string; summary: string; content: string; publication_status: string };
 type Mission = { id: string; document_id: string; semester: number; title: string; briefing: string; decision_prompt: string; choices: {id:string;label:string;feedback:string;score:number}[]; reward_xp: number; difficulty: string };
+type AssessmentOption = {id:string;label:string;correct:boolean;explanation:string};
+type AssessmentQuestion = {id:string;prompt:string;options:AssessmentOption[]};
+type Assessment = {id:string;document_id:string;title:string;questions:AssessmentQuestion[];passing_score:number};
 const semesterNames = ["Semester I","Semester II","Semester III","Semester IV","Semester V","Semester VI","Semester VII"];
 
 function RetailVisualLab({title}:{title:string}){
@@ -51,6 +54,30 @@ function FormattedLesson({content}:{content:string}){
  }
  flush();return <article className="lesson-content max-w-none">{blocks}</article>;
 }
+function CourseAssessment({client,userId,assessment}:{client:SupabaseClient|null;userId:string;assessment:Assessment}){
+ const [answers,setAnswers]=useState<Record<string,string>>({});
+ const [result,setResult]=useState<{score:number;passed:boolean;answers:Record<string,string>}|null>(null);
+ const [busy,setBusy]=useState(false);
+ const [notice,setNotice]=useState("");
+ const correctCount=assessment.questions.filter(q=>q.options.some(o=>o.id===answers[q.id]&&o.correct)).length;
+ async function submit(){
+  if(!client||assessment.questions.some(q=>!answers[q.id])){setNotice("Jawab seluruh pertanyaan sebelum mengirim.");return;}
+  const score=Math.round(correctCount/assessment.questions.length*100),passed=score>=assessment.passing_score;
+  setBusy(true);setNotice("");
+  const {error}=await client.from("retail_learning_assessment_attempts").insert({assessment_id:assessment.id,user_id:userId,answers,score,passed});
+  setBusy(false);
+  if(error){setNotice("Jawaban belum tersimpan: "+error.message);return;}
+  setResult({score,passed,answers:{...answers}});
+ }
+ return <section className="mt-5 rounded-2xl border border-emerald-100 bg-emerald-50/40 p-4">
+  <div className="flex flex-wrap items-center justify-between gap-2"><div><div className="text-[10px] font-bold tracking-[.15em] text-emerald-700">COURSE CHECKPOINT</div><h4 className="mt-1 text-sm font-bold text-slate-900">{assessment.title}</h4></div><span className="rounded-full bg-white px-3 py-1 text-[10px] font-semibold text-emerald-800">{assessment.questions.length} soal · lulus {assessment.passing_score}</span></div>
+  <div className="mt-3 space-y-3">{assessment.questions.map((q,i)=><div key={q.id} className="rounded-xl border border-emerald-100 bg-white p-3"><p className="text-xs font-semibold leading-5 text-slate-800">{i+1}. {q.prompt}</p><div className="mt-2 space-y-2">{q.options.map(o=><label key={o.id} className={"flex cursor-pointer gap-2 rounded-lg border p-2.5 text-xs "+(result?.answers[q.id]===o.id?"border-emerald-300 bg-emerald-50":"border-slate-100") }><input type="radio" name={assessment.id+"-"+q.id} disabled={!!result} checked={answers[q.id]===o.id} onChange={()=>setAnswers(prev=>({...prev,[q.id]:o.id}))}/><span>{o.label}</span></label>)}</div>
+  {result&&<div className="mt-2 rounded-lg bg-slate-50 p-2.5 text-[11px] leading-5"><b>Jawaban benar:</b> {q.options.find(o=>o.correct)?.label}<p className="mt-1 text-slate-600">{q.options.find(o=>o.correct)?.explanation}</p></div>}</div>)}</div>
+  {result?<div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-3"><div><b className="text-sm">Nilai {result.score}/100</b><p className="text-[11px] text-slate-600">{result.passed?"Lulus checkpoint. Hasil tersimpan ke akun.":"Belum lulus. Pelajari pembahasan lalu ulangi evaluasi."}</p></div><button onClick={()=>{setAnswers({});setResult(null);setNotice("")}} className="rounded-lg border border-slate-200 px-3 py-2 text-[11px] font-semibold">Ulangi evaluasi</button></div>:<button onClick={()=>void submit()} disabled={busy||assessment.questions.some(q=>!answers[q.id])} className="mt-3 rounded-lg bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-40">{busy?"Menyimpan…":"Kirim evaluasi"}</button>}
+  {notice&&<p className="mt-2 text-[11px] text-rose-700">{notice}</p>}
+ </section>;
+}
+
 const capstoneStages=[
  {title:"Konsep & model bisnis",prompt:"Tentukan format ritel, proposisi nilai, masalah pelanggan yang diselesaikan, produk utama, keunggulan, dan model pendapatan. Jelaskan asumsi awal."},
  {title:"Riset pasar & pelanggan",prompt:"Tentukan target segmen, kebutuhan, ukuran pasar yang dapat dijangkau, kompetitor, metode riset, dan bukti yang perlu dikumpulkan."},
@@ -115,7 +142,7 @@ function RetailCapstone({client,userId}:{client:SupabaseClient|null;userId:strin
 export default function LearningCenter({client, userId}:{client:SupabaseClient|null;userId:string}) {
  const [semester,setSemester]=useState(1);
  const [courses,setCourses]=useState<Course[]>([]);
- const [missions,setMissions]=useState<Mission[]>([]);
+ const [missions,setMissions]=useState<Mission[]>([]);\n const [assessments,setAssessments]=useState<Assessment[]>([]);
  const [selected,setSelected]=useState<Course|null>(null);
  const [answer,setAnswer]=useState("");
  const [feedback,setFeedback]=useState("");
@@ -128,7 +155,7 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
  useEffect(()=>{let alive=true; async function load(){
   if(!client){setError("Database belum dikonfigurasi.");setLoading(false);return;}
   setLoading(true);
-  const [{data:docs,error:de},{data:ms,error:me},{data:pr}] = await Promise.all([
+  const [{data:docs,error:de},{data:ms,error:me},{data:pr},{data:asData,error:ae}] = await Promise.all([
    client.from("retail_knowledge_documents").select("id,title,summary,content,publication_status").eq("content_kind","course_material").like("title",`Semester ${semester} —%`).order("title"),
    client.from("retail_learning_missions").select("id,document_id,semester,title,briefing,decision_prompt,choices,reward_xp,difficulty").eq("semester",semester).order("title"),
    client.from("retail_learning_progress").select("mission_id,status,xp_earned").eq("user_id",userId)
@@ -139,7 +166,7 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
   setLoading(false);
  } void load();return()=>{alive=false}},[client,semester,userId]);
  const filtered=useMemo(()=>courses.filter(c=>!query||c.title.toLowerCase().includes(query.toLowerCase())),[courses,query]);
- const missionByDoc=new Map(missions.map(m=>[m.document_id,m]));
+ const missionByDoc=new Map(missions.map(m=>[m.document_id,m]));\n const assessmentByDoc=new Map(assessments.map(a=>[a.document_id,a]));
  async function submit(m:Mission){
   const choice=m.choices.find(c=>c.id===answer);if(!choice||!client)return;
   const passed=choice.score>=70;
@@ -170,7 +197,7 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
      <h3 className="font-display text-lg font-bold">{selected.title}</h3><p className="mt-2 text-xs leading-5 text-slate-500">{selected.summary}</p>
      <div className="my-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-6"><FormattedLesson content={selected.content}/></div><RetailVisualLab title={selected.title}/>
      {missionByDoc.has(selected.id)&&(()=>{const m=missionByDoc.get(selected.id)!;return <div className="rounded-xl border border-violet-100 bg-violet-50/60 p-4"><div className="mb-2 flex items-center gap-2 text-xs font-bold text-violet-800"><Gamepad2 size={16}/> Misi Simulator · +{m.reward_xp} XP</div><p className="text-xs leading-5">{m.briefing}</p><p className="mt-3 text-xs font-semibold">{m.decision_prompt}</p><div className="mt-3 space-y-2">{m.choices.map(c=><label key={c.id} className="flex cursor-pointer gap-2 rounded-lg border border-violet-100 bg-white p-3 text-xs"><input type="radio" name={m.id} checked={answer===c.id} onChange={()=>{setAnswer(c.id);setFeedback("");setScore(null)}}/>{c.label}</label>)}</div><button disabled={!answer} onClick={()=>void submit(m)} className="mt-3 rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white disabled:opacity-40">Kirim keputusan</button>{score!==null&&<div className="mt-3 rounded-lg bg-white p-3 text-xs"><b>Skor: {score}/100</b><p className="mt-1">{feedback}</p></div>}</div>})()}
-     <p className="mt-3 rounded-lg bg-amber-50 p-3 text-[10px] leading-5 text-amber-800">Catatan akademik: materi ini merupakan bahan pembelajaran yang masih perlu proses peninjauan dan pencantuman referensi sebelum dipublikasikan sebagai kurikulum final.</p>
+     {assessmentByDoc.has(selected.id)&&<CourseAssessment client={client} userId={userId} assessment={assessmentByDoc.get(selected.id)!}/>}\n     <p className="mt-3 rounded-lg bg-amber-50 p-3 text-[10px] leading-5 text-amber-800">Catatan akademik: materi ini merupakan bahan pembelajaran yang masih perlu proses peninjauan dan pencantuman referensi sebelum dipublikasikan sebagai kurikulum final.</p>
     </>}
    </div>
   </div>}
