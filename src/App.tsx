@@ -189,7 +189,7 @@ function App() {
               <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{active}</h1>
               <p className="mt-1 text-xs text-slate-500">Satu AI untuk seluruh ekosistem dan industri ritel.</p>
             </div>
-            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[10px] text-amber-800">Preview · Data dan AI belum terhubung</div>
+            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[10px] text-amber-800">Operasional & database terhubung · AI tahap akhir</div>
           </div>
 
           {active === "Beranda" && (
@@ -261,7 +261,7 @@ function App() {
               </section>
             </>
           )}
-          <footer className="mt-10 border-t border-slate-200 py-5 text-center text-[10px] text-slate-500">ORBITRA · Unified Retail Intelligence Platform · Early foundation build</footer>
+          <footer className="mt-10 border-t border-slate-200 py-5 text-center text-[10px] text-slate-500">ORBITRA · Unified Retail Intelligence Platform · Operational beta build</footer>
         </main>
       </div>
       {mobileMenu && <button aria-label="Tutup menu" onClick={() => setMobileMenu(false)} className="fixed inset-0 z-10 bg-black/30 md:hidden"/>}
