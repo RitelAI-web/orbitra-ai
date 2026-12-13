@@ -45,7 +45,7 @@ export default function ChapterVisualExperience({ title, keyTerms = [], objectiv
   const grossMargin = netPrice > 0 ? ((netPrice - cost) / netPrice) * 100 : 0;
   const projectedSales = visitors * conversion / 100 * basket;
   const terms = useMemo(() => keyTerms.filter(Boolean).slice(0, 4), [keyTerms]);
-  const diagramStages = terms.length >= 3 ? terms.slice(0, 5) : config.stages;\n  const labels = terms.length >= 3 ? terms : config.stages.slice(0, 4);
+  const diagramStages = terms.length >= 3 ? terms.slice(0, 5) : config.stages;
 
   return (
     <section className="my-5 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
