@@ -99,6 +99,18 @@ function App() {
     staff: "Staf", manager: "Manajer", owner: "Pemilik Bisnis", consultant: "Konsultan"
   };
 
+  const roleGuidance: Record<string, { title: string; description: string }> = {
+    public: { title: "Jelajahi pengetahuan ritel", description: "Pelajari konsep, model bisnis, tren, dan praktik ritel dari sumber yang dapat ditelusuri. Data perusahaan privat tidak ditampilkan." },
+    student: { title: "Ruang belajar ritel", description: "Pelajari materi Semester I–VII, konsep, rumus, studi kasus, dan simulasi bisnis secara mandiri." },
+    lecturer: { title: "Ruang pengajaran dan riset", description: "Siapkan materi ajar, contoh, studi kasus, referensi, analisis data, dan dukungan penelitian. Tidak mencakup penilaian atau pengelolaan nilai mahasiswa." },
+    educator: { title: "Ruang pengajaran dan riset", description: "Siapkan materi ajar, contoh, studi kasus, referensi, analisis data, dan dukungan penelitian. Tidak mencakup penilaian atau pengelolaan nilai mahasiswa." },
+    staff: { title: "Operasional sesuai penugasan", description: "Akses pekerjaan operasional hanya pada organisasi, lokasi, dan izin yang diberikan." },
+    manager: { title: "Pengelolaan operasional", description: "Pantau kinerja, persediaan, penjualan, dan alur kerja sesuai hak akses organisasi." },
+    owner: { title: "Kendali bisnis ritel", description: "Kelola organisasi, cabang, tim, operasional, keuangan, dan keputusan bisnis dengan persetujuan untuk tindakan berdampak." },
+    consultant: { title: "Workspace konsultasi", description: "Bekerja hanya pada klien dan data yang secara eksplisit dibagikan kepada Anda." }
+  };
+  const currentRoleGuidance = roleGuidance[accountType] ?? roleGuidance.public;
+
   return (
     <div className="min-h-screen bg-[#f7f9fc] text-slate-800">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
