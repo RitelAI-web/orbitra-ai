@@ -153,7 +153,7 @@ function App() {
           </div>
           <div className="hidden items-center gap-2 sm:flex">
             <span className="rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-[10px] font-semibold text-blue-700">One AI · All Retail</span>
-            <span className="flex items-center gap-1.5 text-[11px] text-slate-500"><span className="h-1.5 w-1.5 rounded-full bg-amber-400"/> Preview</span>
+            <span className="flex items-center gap-1.5 text-[11px] text-slate-500"><span className="h-1.5 w-1.5 rounded-full bg-amber-400"/> Workspace Terpadu</span>
           </div>
           <div className="flex items-center gap-3">
             <button className="rounded-xl border border-slate-200 p-2 text-slate-500 hover:text-slate-900" aria-label="Bantuan"><CircleHelp size={18}/></button>
