@@ -70,9 +70,27 @@ jobs:
           PY
       - name: Sync Capacitor
         run: npx cap sync android
+      - name: Route Maven Central through alternate mirror
+        run: |
+          cat > /tmp/orbitra-maven-mirror.gradle <<'GRADLE'
+          import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+          def redirectCentral = { repos ->
+            repos.all { repo ->
+              if (repo instanceof MavenArtifactRepository && repo.url.host == "repo.maven.apache.org") {
+                repo.setUrl("https://repo1.maven.org/maven2")
+              }
+            }
+          }
+          settingsEvaluated { settings ->
+            redirectCentral(settings.dependencyResolutionManagement.repositories)
+          }
+          allprojects {
+            redirectCentral(repositories)
+          }
+          GRADLE
       - name: Build debug APK
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug
+        run: chmod +x gradlew && ./gradlew --init-script /tmp/orbitra-maven-mirror.gradle assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
