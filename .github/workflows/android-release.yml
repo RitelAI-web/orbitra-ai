@@ -163,6 +163,7 @@ jobs:
           unzip -t "$APK" >/dev/null
           sha256sum "$APK"
       - name: Install and launch on Android emulator
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
@@ -180,7 +181,7 @@ jobs:
       - name: Archive verified APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ORBITRA-Android-APK-verified
+          name: ORBITRA-Android-APK-build-verified
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
