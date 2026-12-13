@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { BookOpen, CheckCircle2, Gamepad2, GraduationCap, Search, Trophy } from "lucide-react";
@@ -35,7 +35,7 @@ function FormattedLesson({content}:{content:string}){
  const lines=content.replace(/\r/g,"").split("\n");
  const blocks:ReactNode[]=[];let list:string[]=[];let listType:"ul"|"ol"="ul";let paragraph:string[]=[];
  const flushList=()=>{if(!list.length)return;const Tag=listType;blocks.push(<Tag key={blocks.length} className={Tag==="ul"?"my-3 list-disc space-y-1.5 pl-6 marker:text-cyan-600":"my-3 list-decimal space-y-1.5 pl-6 marker:font-semibold marker:text-cyan-700"}>{list.map((item,i)=><li key={i} className="pl-1 text-[13px] leading-7 text-slate-700">{renderInline(item)}</li>)}</Tag>);list=[];};
- const flushParagraph=()=>{if(!paragraph.length)return;blocks.push(<p key={blocks.length} className="my-3 text-[13px] leading-7 text-slate-700">{paragraph.map((line,i)=><React.Fragment key={i}>{i>0&&" "}{renderInline(line)}</React.Fragment>)}</p>);paragraph=[];};
+ const flushParagraph=()=>{if(!paragraph.length)return;blocks.push(<p key={blocks.length} className="my-3 text-[13px] leading-7 text-slate-700">{paragraph.map((line,i)=><Fragment key={i}>{i>0&&" "}{renderInline(line)}</Fragment>)}</p>);paragraph=[];};
  const flush=()=>{flushParagraph();flushList();};
  for(let i=0;i<lines.length;i++){
   const line=lines[i].trim();
