@@ -5,7 +5,7 @@
 ORBITRA AI is **one unified platform**, not separate Business and Academy workspaces. Students and lecturers use the same AI product as business users and the public. The system adapts suggested workflows, output format, and data access to role and task.
 
 - **Student:** learning, practice, research support, analysis, and virtual business simulation.
-- **Lecturer:** lesson planning, teaching materials, cases, question banks, rubrics, assessment support, research, and data analysis.
+- **Lecturer / educator:** professional teaching and knowledge support: access to retail learning content, lesson preparation, teaching materials, concept explanations, worked examples, case studies, reference discovery, and research/data-analysis assistance. ORBITRA AI does not manage student grades, lecturer grading, attendance scoring, student ranking, or academic evaluation workflows.
 - **Public:** general retail knowledge and consultation.
 - **Staff / Manager / Owner:** business workflows limited by organization role.
 - **Consultant:** client workspace access only when explicitly granted.
@@ -114,12 +114,13 @@ Capabilities can be shared while data boundaries remain separate. For example, s
 - Analyze clearly labeled fictional or authorized datasets.
 - Use Retail Business Simulator with virtual data isolated from real organizations.
 
-### Lecturer
-- Draft lesson plans and teaching materials from approved sources.
-- Create cases, exercises, question banks, answer keys, and rubrics.
-- Adapt explanations to learner level and course outcomes.
-- Analyze class or assessment data only with authorization.
-- Review and approve generated materials before distribution.
+### Lecturer / Educator
+- Access the same trusted retail knowledge base and AI assistant, with professional teaching-oriented workflows.
+- Draft lesson plans, teaching notes, presentations, explanations, worked examples, and case studies from approved sources.
+- Discover references and research materials, summarize sources, and assist with retail research and data analysis.
+- Adapt explanations for different learner levels and course topics.
+- Review and edit generated teaching materials before using or sharing them.
+- No gradebook, grading, attendance scoring, student ranking, or academic evaluation system is provided as part of the lecturer role.
 
 ### Public and business users
 - Public users receive general explanations and public-source research.
@@ -158,7 +159,7 @@ Do not invent missing chapters or claim generic model knowledge came from an ins
 - Never fabricate references, quotations, page numbers, data, or learning outcomes.
 
 ## 7. Data boundaries and approvals
-- Student records are visible only to the student and authorized educators under explicit course permissions.
+- Student learning activity is private to the student by default. ORBITRA AI does not provide gradebook or academic scoring workflows; any future institutional integration would require a separate explicit product decision and permission model.
 - Lecturer materials and classes are not automatically public.
 - Simulator data is separate from production business data.
 - Business records are scoped by organization and role using server-side authorization and Supabase RLS.
