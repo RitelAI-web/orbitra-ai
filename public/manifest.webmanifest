@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "ORBITRA AI",
+  "name": "ORBITRA",
   "short_name": "ORBITRA",
-  "description": "The Intelligence Behind Every Retail Business.",
+  "description": "Retail Intelligence",
   "lang": "id",
   "start_url": "/",
   "scope": "/",
@@ -12,8 +12,8 @@
     "minimal-ui"
   ],
   "orientation": "portrait",
-  "background_color": "#020817",
-  "theme_color": "#07172e",
+  "background_color": "#080d25",
+  "theme_color": "#101b42",
   "categories": [
     "business",
     "productivity"
