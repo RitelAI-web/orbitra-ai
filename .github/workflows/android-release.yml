@@ -106,6 +106,31 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew assembleDebug
+      - name: Verify APK package and launcher metadata
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest application-id "$APK" | grep -Fx "com.orbitra.ai"
+          aapt dump badging "$APK" | grep -F "application-label:'ORBITRA'"
+      - name: Install and launch on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_2
+          script: |
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell monkey -p com.orbitra.ai 1
+            sleep 8
+            adb shell dumpsys activity activities | grep -F "com.orbitra.ai"
+            adb shell am start -W -a android.intent.action.VIEW -d "com.orbitra.ai://login-callback?error=emulator_smoke_test" com.orbitra.ai
+      - name: Archive verified APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ORBITRA-Android-APK-verified
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
       - name: Publish direct APK download
         uses: softprops/action-gh-release@v2
         with:
