@@ -123,8 +123,7 @@ function App() {
             </button>
             <div className="h-10 w-10 overflow-hidden rounded-xl shadow-lg shadow-blue-900/20"><img src="/icon.svg" alt="ORBITRA" className="h-full w-full object-cover"/></div>
             <div>
-              <div className="font-display text-[17px] font-bold tracking-[.12em]">ORBITRA <span className="text-blue-500">AI</span></div>
-              <div className="hidden text-[9px] tracking-[.2em] text-slate-500 sm:block">RETAIL INTELLIGENCE</div>
+              <div className="font-display text-[22px] font-semibold tracking-[-.075em] text-slate-900">orbitra<span className="ml-0.5 inline-block h-1.5 w-1.5 rounded-full bg-gradient-to-r from-cyan-400 to-violet-500 align-middle shadow-[0_0_9px_#60a5fa]"></span></div>
             </div>
           </div>
           <div className="hidden items-center gap-2 sm:flex">
