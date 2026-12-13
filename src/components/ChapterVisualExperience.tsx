@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import { Boxes, ChartNoAxesCombined, MapPinned, Package, Store, Users, Wallet, Sparkles } from "lucide-react";
 
-type Props = { title: string; keyTerms?: string[]; objectives?: string[] };
+type Props = { title: string; content?: string; keyTerms?: string[]; objectives?: string[] };
 
 type VisualKind = "inventory" | "finance" | "customer" | "merchandise" | "people" | "location" | "operations";
 
-function classify(title: string): VisualKind {
-  const t = title.toLowerCase();
+function classify(title: string, content = ""): VisualKind {
+  const t = (title + " " + content.slice(0, 5000)).toLowerCase();
   if (/stok|persediaan|supply|logistik|pengadaan|gudang|rantai pasok|forecast/.test(t)) return "inventory";
   if (/harga|keuangan|akuntansi|biaya|modal|laba|ekonomi|cash flow|arus kas|bep/.test(t)) return "finance";
   if (/pelanggan|customer|marketing|pemasaran|promosi|loyalitas|perilaku|crm/.test(t)) return "customer";
@@ -28,8 +28,8 @@ const visualConfig: Record<VisualKind, { eyebrow: string; heading: string; descr
 
 const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
 
-export default function ChapterVisualExperience({ title, keyTerms = [], objectives = [] }: Props) {
-  const kind = classify(title);
+export default function ChapterVisualExperience({ title, content = "", keyTerms = [], objectives = [] }: Props) {
+  const kind = classify(title, content);
   const config = visualConfig[kind];
   const [dailyDemand, setDailyDemand] = useState(18);
   const [leadTime, setLeadTime] = useState(4);
@@ -45,7 +45,16 @@ export default function ChapterVisualExperience({ title, keyTerms = [], objectiv
   const grossMargin = netPrice > 0 ? ((netPrice - cost) / netPrice) * 100 : 0;
   const projectedSales = visitors * conversion / 100 * basket;
   const terms = useMemo(() => keyTerms.filter(Boolean).slice(0, 4), [keyTerms]);
-  const diagramStages = terms.length >= 3 ? terms.slice(0, 5) : config.stages;
+  const contentStages = useMemo(() => {
+    const headings = content.split(/\r?\n/)
+      .map(line => line.trim())
+      .filter(line => /^#{1,3}\s+/.test(line))
+      .map(line => line.replace(/^#{1,3}\s+/, "").replace(/[*_`]/g, "").trim())
+      .filter(line => line.length >= 4 && line.length <= 42)
+      .slice(0, 5);
+    return headings.length >= 3 ? headings : [];
+  }, [content]);
+  const diagramStages = contentStages.length >= 3 ? contentStages : config.stages;
 
   return (
     <section className="my-5 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
@@ -68,10 +77,10 @@ export default function ChapterVisualExperience({ title, keyTerms = [], objectiv
             {diagramStages.map((stage, index) => {
               const x = 48 + index * 166;
               return <g key={stage}>
-                <circle cx={x + 43} cy="105" r="31" fill={index === diagramStages.length - 1 ? "#164e63" : "#1e293b"} stroke={index === config.stages.length - 1 ? "#67e8f9" : "#818cf8"} strokeWidth="2"/>
+                <circle cx={x + 43} cy="105" r="31" fill={index === diagramStages.length - 1 ? "#164e63" : "#1e293b"} stroke={index === diagramStages.length - 1 ? "#67e8f9" : "#818cf8"} strokeWidth="2"/>
                 <text x={x + 43} y="111" textAnchor="middle" fontSize="17" fontWeight="700" fill="#e0f2fe">{index + 1}</text>
                 <text x={x + 43} y="160" textAnchor="middle" fontSize="12" fontWeight="600" fill="#f8fafc">{stage}</text>
-                <text x={x + 43} y="180" textAnchor="middle" fontSize="9" fill="#a5b4fc">{index === 0 ? "INPUT" : index === config.stages.length - 1 ? "OUTCOME" : "PROCESS"}</text>
+                <text x={x + 43} y="180" textAnchor="middle" fontSize="9" fill="#a5b4fc">{index === 0 ? "INPUT" : index === diagramStages.length - 1 ? "OUTCOME" : "PROCESS"}</text>
               </g>;
             })}
             <text x="42" y="27" fill="#a5f3fc" fontSize="10" letterSpacing="2">ORBITRA · {title.toUpperCase().slice(0, 56)}</text>
