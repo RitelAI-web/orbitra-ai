@@ -18,31 +18,25 @@ export default function AuthPanel({ supabase, configured }: Props) {
     }
     setBusy(true);
     const native = Capacitor.isNativePlatform();
-    const { data, error: authError } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: native ? "com.orbitra.ai://login-callback" : window.location.origin + "/",
-        skipBrowserRedirect: native
-      }
-    });
-    if (authError) {
-      setError(authError.message);
-      setBusy(false);
-      return;
-    }
-    if (native && !data.url) {
-      setError("Google tidak mengembalikan alamat login. Coba lagi.");
-      setBusy(false);
-      return;
-    }
-    if (native && data.url) {
-      try {
+    try {
+      const { data, error: authError } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: native ? "com.orbitra.ai://login-callback" : window.location.origin + "/",
+          skipBrowserRedirect: native
+        }
+      });
+      if (authError) throw authError;
+      if (native) {
+        if (!data.url) throw new Error("Google tidak mengembalikan alamat login. Coba lagi.");
         await Browser.open({ url: data.url, presentationStyle: "popover" });
-      } catch (browserError) {
-        setError(browserError instanceof Error ? browserError.message : "Tidak dapat membuka browser login.");
+        // Keep the loading state until the native deep-link callback returns to the app.
+      } else {
+        // Supabase redirects the current browser tab to Google.
         setBusy(false);
       }
-    } else if (!native) {
+    } catch (authError) {
+      setError(authError instanceof Error ? authError.message : "Login gagal dimulai. Periksa koneksi lalu coba lagi.");
       setBusy(false);
     }
   }
