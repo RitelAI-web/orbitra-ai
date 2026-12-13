@@ -49,7 +49,32 @@ export default function WorkspaceHub({client,userId}:{client:SupabaseClient|null
  }
  async function removeItem(item:Item){if(!client)return;setBusy(true);if(item.storage_path){const {error}=await client.storage.from("orbitra-workspace").remove([item.storage_path]);if(error){setBusy(false);setNotice("File tidak dapat dihapus: "+error.message);return;}}const {error}=await client.from("retail_workspace_items").delete().eq("id",item.id).eq("user_id",userId);setBusy(false);if(error){setNotice(error.message);return;}setItems(prev=>prev.filter(x=>x.id!==item.id));setNotice("Item dihapus dari Library.");}
  async function saveSimulation(){if(!client)return;setBusy(true);const payload={visitors,conversion,average_basket:basket,variable_cost:variable,fixed_cost:fixed,projected_revenue:revenue,contribution_per_transaction:contribution,break_even_transactions:bep};const {data,error}=await client.from("retail_workspace_items").insert({user_id:userId,item_type:"simulation",name:"Simulasi kelayakan "+new Date().toLocaleDateString("id-ID"),description:"Simulasi pendapatan, kontribusi, dan titik impas.",metadata:payload}).select("*").single();setBusy(false);if(error){setNotice("Skenario gagal disimpan: "+error.message);return;}setItems(prev=>[data as Item,...prev]);setNotice("Skenario tersimpan di Library.");}
- async function sendChat(){if(!client||!chat.trim()||chatBusy)return;const next=[...chatMessages,{role:"user" as const,content:chat.trim()}];setChatMessages(next);setChat("");setChatBusy(true);setNotice("");const {data,error}=await client.functions.invoke("orbitra-assistant",{body:{messages:next.slice(-12)}});setChatBusy(false);if(error){setNotice("AI gagal dipanggil: "+error.message);return;}if(data?.error){setNotice("AI belum siap: "+data.error);return;}if(typeof data?.reply!=="string"){setNotice("Respons AI tidak valid.");return;}setChatMessages([...next,{role:"assistant",content:data.reply}]);}
+ async function sendChat(){
+  if(!client||!chat.trim()||chatBusy)return;
+  const next=[...chatMessages,{role:"user" as const,content:chat.trim()}];
+  setChatMessages(next);setChat("");setChatBusy(true);setNotice("");
+  try{
+   const request=client.functions.invoke("orbitra-assistant",{body:{messages:next.slice(-12)}});
+   const timeout=new Promise<never>((_,reject)=>setTimeout(()=>reject(new Error("Waktu tunggu AI melebihi 35 detik. Periksa koneksi atau konfigurasi Gemini lalu coba lagi.")),35000));
+   const {data,error}=await Promise.race([request,timeout]);
+   if(error){
+    let detail=error.message||"Permintaan ke AI gagal.";
+    const context=(error as unknown as {context?:Response}).context;
+    if(context&&typeof context.clone==="function"){
+     const body=await context.clone().json().catch(()=>null) as {error?:string;message?:string}|null;
+     if(body?.error)detail=body.error;else if(body?.message)detail=body.message;
+     detail+=" (HTTP "+context.status+")";
+    }
+    throw new Error(detail);
+   }
+   if(data?.error)throw new Error(data.error);
+   if(typeof data?.reply!=="string")throw new Error("Respons AI tidak valid.");
+   setChatMessages([...next,{role:"assistant",content:data.reply}]);
+  }catch(error){
+   setNotice("AI belum berhasil menjawab: "+(error instanceof Error?error.message:"Gangguan jaringan tidak diketahui."));
+  }finally{setChatBusy(false);}
+ }
+
  const visible=useMemo(()=>items.filter(x=>(tab==="library"||tab==="chat"||(tab==="data"?x.item_type==="dataset":x.item_type===tab))&&x.name.toLowerCase().includes(search.toLowerCase())),[items,tab,search]);
  const current=tabs.find(x=>x.id===tab)!;const CurrentIcon=current.icon;
  return <div className="space-y-5">
