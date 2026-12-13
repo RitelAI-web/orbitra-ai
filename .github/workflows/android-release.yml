@@ -3,7 +3,7 @@ name: Android APK download
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feat/orbitra-learning-game-complete]
     paths:
       - "src/**"
       - "public/**"
@@ -109,7 +109,7 @@ jobs:
       - name: Publish direct APK download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-beta
+          tag_name: android-beta-${{ github.run_number }}
           name: ORBITRA Android Beta
           prerelease: true
           make_latest: false
