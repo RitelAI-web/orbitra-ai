@@ -1,13 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
 type Props={storeName:string;day:number;customers:number;stock:number;onZone:(zone:string)=>void};
 export default function RetailGameWorld3D({storeName,day,customers,stock,onZone}:Props){
- const host=useRef<HTMLDivElement>(null);
+ const host=useRef<HTMLDivElement>(null);\n const [hint,setHint]=useState("WASD untuk bergerak · geser layar untuk melihat · joystick sentuh segera aktif.");
  useEffect(()=>{
   const el=host.current;if(!el)return;
   const scene=new THREE.Scene();scene.background=new THREE.Color("#101b35");scene.fog=new THREE.Fog("#101b35",18,42);
-  const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(10,9,13);
+  const camera=new THREE.PerspectiveCamera(72,1,.1,100);camera.position.set(0,1.65,4.8);
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;el.appendChild(renderer.domElement);
   scene.add(new THREE.HemisphereLight(0xddeeff,0x26334e,2));
   const sun=new THREE.DirectionalLight(0xffffff,3);sun.position.set(7,12,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
@@ -34,19 +34,23 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone}
   // animated customers with shopping baskets
   const people:THREE.Group[]=[];const count=Math.max(2,Math.min(12,Math.ceil(customers/8)||3));
   for(let i=0;i<count;i++){const g=new THREE.Group();const shirt=mat(["#2563eb","#e11d48","#059669","#8b5cf6","#ea580c"][i%5]);const skin=mat("#d9a783");const body=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.55,4,8),shirt);body.position.y=.65;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),skin);head.position.y=1.18;g.add(head);const basket=new THREE.Mesh(new THREE.BoxGeometry(.35,.22,.3),mat("#fbbf24"));basket.position.set(.25,.55,.08);g.add(basket);g.position.set(-5+(i%4)*3.1,.05,1+(Math.floor(i/4))*1.1);root.add(g);people.push(g);}
-  // camera orbit controls
-  let dragging=false,lastX=0,lastY=0,rotY=-.18,rotX=.0,zoom=1;
+  // First-person player controller: WASD / arrows + pointer look.
+  let dragging=false,lastX=0,lastY=0,yaw=0,pitch=0;
+  const player=new THREE.Vector3(0,0,4.8);const keys=new Set<string>();
   const down=(e:PointerEvent)=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);};
-  const move=(e:PointerEvent)=>{if(!dragging)return;rotY+=(e.clientX-lastX)*.008;rotX=THREE.MathUtils.clamp(rotX+(e.clientY-lastY)*.004,-.3,.55);lastX=e.clientX;lastY=e.clientY;};
-  const up=()=>{dragging=false;};const wheel=(e:WheelEvent)=>{e.preventDefault();zoom=THREE.MathUtils.clamp(zoom+e.deltaY*.001,.72,1.45);};
-  renderer.domElement.addEventListener("pointerdown",down);renderer.domElement.addEventListener("pointermove",move);renderer.domElement.addEventListener("pointerup",up);renderer.domElement.addEventListener("pointercancel",up);renderer.domElement.addEventListener("wheel",wheel,{passive:false});
-  const resize=()=>{const w=el.clientWidth,h=Math.max(280,Math.min(440,el.clientWidth*.62));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};const observer=new ResizeObserver(resize);observer.observe(el);resize();
-  let frame=0;let alive=true;const animate=()=>{if(!alive)return;frame++;root.rotation.y=rotY;root.rotation.x=rotX;camera.position.set(10*zoom,9*zoom,13*zoom);camera.lookAt(0,1,0);people.forEach((p,i)=>{p.position.x=-5+(i%4)*3.1+Math.sin(frame*.018+i)*.45;p.position.z=1+Math.floor(i/4)*1.1+Math.cos(frame*.014+i)*.3;p.rotation.y=Math.sin(frame*.02+i)*.35;});renderer.render(scene,camera);requestAnimationFrame(animate);};const raf=requestAnimationFrame(animate);
-  return()=>{alive=false;cancelAnimationFrame(raf);observer.disconnect();renderer.domElement.removeEventListener("pointerdown",down);renderer.domElement.removeEventListener("pointermove",move);renderer.domElement.removeEventListener("pointerup",up);renderer.domElement.removeEventListener("pointercancel",up);renderer.domElement.removeEventListener("wheel",wheel);renderer.dispose();scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material;if(Array.isArray(m))m.forEach(v=>v.dispose());else m.dispose();}});el.removeChild(renderer.domElement);};
+  const move=(e:PointerEvent)=>{if(!dragging)return;yaw-=(e.clientX-lastX)*.0045;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-lastY)*.003,-.85,.85);lastX=e.clientX;lastY=e.clientY;};
+  const up=()=>{dragging=false;};
+  const keydown=(e:KeyboardEvent)=>{if(["w","a","s","d","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)){keys.add(e.key.toLowerCase());e.preventDefault();}};
+  const keyup=(e:KeyboardEvent)=>keys.delete(e.key.toLowerCase());
+  window.addEventListener("keydown",keydown);window.addEventListener("keyup",keyup);
+  renderer.domElement.addEventListener("pointerdown",down);renderer.domElement.addEventListener("pointermove",move);renderer.domElement.addEventListener("pointerup",up);renderer.domElement.addEventListener("pointercancel",up);
+  const resize=()=>{const w=el.clientWidth,h=Math.max(360,Math.min(620,el.clientWidth*.78));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};const observer=new ResizeObserver(resize);observer.observe(el);resize();
+  let frame=0;let alive=true;const animate=()=>{if(!alive)return;frame++;const forward=(keys.has("w")||keys.has("arrowup")?-1:0)+(keys.has("s")||keys.has("arrowdown")?1:0);const side=(keys.has("d")||keys.has("arrowright")?1:0)-(keys.has("a")||keys.has("arrowleft")?1:0);const dir=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));player.addScaledVector(dir,forward*.075);player.addScaledVector(right,side*.075);player.x=THREE.MathUtils.clamp(player.x,-7.1,7.1);player.z=THREE.MathUtils.clamp(player.z,-5.1,5.2);camera.position.set(player.x,1.65,player.z);camera.rotation.order="YXZ";camera.rotation.set(pitch,yaw,0);people.forEach((p,i)=>{p.position.x=-5+(i%4)*3.1+Math.sin(frame*.018+i)*.45;p.position.z=1+Math.floor(i/4)*1.1+Math.cos(frame*.014+i)*.3;p.rotation.y=Math.sin(frame*.02+i)*.35;});renderer.render(scene,camera);requestAnimationFrame(animate);};const raf=requestAnimationFrame(animate);
+  return()=>{alive=false;cancelAnimationFrame(raf);observer.disconnect();renderer.domElement.removeEventListener("pointerdown",down);renderer.domElement.removeEventListener("pointermove",move);renderer.domElement.removeEventListener("pointerup",up);renderer.domElement.removeEventListener("pointercancel",up);window.removeEventListener("keydown",keydown);window.removeEventListener("keyup",keyup);renderer.dispose();scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material;if(Array.isArray(m))m.forEach(v=>v.dispose());else m.dispose();}});el.removeChild(renderer.domElement);};
  },[storeName,customers]);
  return <div className="overflow-hidden rounded-xl border border-cyan-900/60 bg-[#101b35]">
-  <div className="flex items-center justify-between px-3 py-2 text-[10px] font-semibold text-cyan-100"><span>WORLD 3D · DRAG UNTUK PUTAR · SCROLL UNTUK ZOOM</span><span>HARI {day} · {stock} STOK</span></div>
-  <div ref={host} className="w-full touch-pan-y" />
-  <div className="grid grid-cols-3 gap-2 p-3 pt-1">{["Rak & persediaan","Kasir & penjualan","Promosi toko"].map((z,i)=><button key={z} onClick={()=>onZone(z)} className="rounded-lg bg-white/10 px-2 py-2 text-[10px] font-semibold text-white hover:bg-cyan-900/60">{["🛒 Rak","💳 Kasir","🎯 Promo"][i]}</button>)}</div>
+  <div className="flex items-center justify-between px-3 py-2 text-[10px] font-semibold text-cyan-100"><span>FIRST-PERSON 3D · WASD / ARROW · GESER UNTUK LIHAT</span><span>HARI {day} · {stock} STOK</span></div>
+  <div ref={host} className="w-full touch-none" />
+  <div className="px-3 pt-2 text-[10px] text-cyan-100">{hint}</div>\n  <div className="grid grid-cols-3 gap-2 p-3 pt-1">{["Rak & persediaan","Kasir & penjualan","Promosi toko"].map((z,i)=><button key={z} onClick={()=>{onZone(z);setHint("Area dipilih: "+z+". Lanjutkan aksi melalui panel operasional.");}} className="rounded-lg bg-white/10 px-2 py-2 text-[10px] font-semibold text-white hover:bg-cyan-900/60">{["🛒 Rak","💳 Kasir","🎯 Promo"][i]}</button>)}</div>
  </div>;
 }
