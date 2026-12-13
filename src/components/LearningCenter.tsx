@@ -14,8 +14,7 @@ function RetailVisualLab({title}:{title:string}){
  const topic=title.toLowerCase();
  const inventory=/stok|persediaan|supply|logistik|pengadaan|gudang|rantai pasok/.test(topic);
  const pricing=/harga|keuangan|akuntansi|biaya|ekonomi|merchandise|promosi|pemasaran/.test(topic);
- const journey=/pelanggan|pemasaran|marketing|layanan|perilaku|komunikasi|penjualan/.test(topic);
- const reorder=demand*lead+safety,net=price*(1-discount/100),margin=net?((net-cost)/net)*100:0,revenue=visits*conversion/100*basket;
+  const reorder=demand*lead+safety,net=price*(1-discount/100),margin=net?((net-cost)/net)*100:0,revenue=visits*conversion/100*basket;
  return <div className="mt-5 rounded-2xl border border-cyan-100 bg-gradient-to-br from-cyan-50 via-white to-violet-50 p-4 sm:p-5"><div className="flex flex-wrap items-center justify-between gap-2"><div><div className="text-[10px] font-bold tracking-[.16em] text-cyan-700">VISUAL LEARNING LAB</div><h4 className="mt-1 text-sm font-bold text-slate-900">Diagram konsep & simulasi interaktif</h4></div><span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-cyan-800">Bisa dicoba</span></div>
  <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white p-3">
  {inventory?<><svg viewBox="0 0 640 170" role="img" aria-label="Diagram alur persediaan ritel" className="w-full"><defs><marker id="arr-stock" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#64748b"/></marker></defs>{["Pemasok","Gudang","Rak toko","Pelanggan"].map((v,i)=><g key={v}><rect x={8+i*160} y="45" width="130" height="68" rx="12" fill={i===2?"#cffafe":"#eef2ff"} stroke={i===2?"#0891b2":"#818cf8"}/><text x={73+i*160} y="84" fontSize="15" textAnchor="middle" fill="#1e293b" fontWeight="600">{v}</text>{i<3&&<path d={`M${140+i*160} 79 h18`} stroke="#64748b" strokeWidth="2" markerEnd="url(#arr-stock)"/>}</g>)}<text x="320" y="145" textAnchor="middle" fontSize="11" fill="#64748b">Pemantauan stok → pemesanan → penerimaan → pengisian rak</text></svg><div className="mt-3 grid grid-cols-3 gap-2"><label className="text-[10px] text-slate-600">Permintaan/hari<input type="number" min="0" value={demand} onChange={e=>setDemand(Math.max(0,Number(e.target.value)))} className="mt-1 w-full rounded-lg border p-2 text-xs"/></label><label className="text-[10px] text-slate-600">Lead time (hari)<input type="number" min="0" value={lead} onChange={e=>setLead(Math.max(0,Number(e.target.value)))} className="mt-1 w-full rounded-lg border p-2 text-xs"/></label><label className="text-[10px] text-slate-600">Safety stock<input type="number" min="0" value={safety} onChange={e=>setSafety(Math.max(0,Number(e.target.value)))} className="mt-1 w-full rounded-lg border p-2 text-xs"/></label></div><div className="mt-3 rounded-xl bg-cyan-50 p-3"><span className="text-[10px] text-cyan-800">Titik pemesanan kembali (ROP)</span><b className="ml-2 text-xl text-cyan-950">{reorder} unit</b><p className="mt-1 text-[10px] text-cyan-800">Rumus: permintaan harian × lead time + safety stock.</p></div></>
@@ -25,16 +24,15 @@ function RetailVisualLab({title}:{title:string}){
 }
 
 function renderInline(text:string){
- const tokenPattern=/(\\*\\*[^*]+\\*\\*|__[^_]+__|\\*[^*]+\\*|_[^_]+_|\x60[^\x60]+\x60)/g;
+ const tokenPattern=/(\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_)/g;
  return text.split(tokenPattern).map((part,i)=>{
   if((part.startsWith("**")&&part.endsWith("**"))||(part.startsWith("__")&&part.endsWith("__"))) return <strong key={i} className="font-semibold text-slate-900">{part.slice(2,-2)}</strong>;
   if((part.startsWith("*")&&part.endsWith("*"))||(part.startsWith("_")&&part.endsWith("_"))) return <em key={i} className="italic text-slate-700">{part.slice(1,-1)}</em>;
-  if(part.startsWith("`")&&part.endsWith("`")) return <code key={i} className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[.9em] text-violet-700">{part.slice(1,-1)}</code>;
   return part;
  });
 }
 function FormattedLesson({content}:{content:string}){
- const lines=content.replace(/\\r/g,"").split("\\n");
+ const lines=content.replace(/\r/g,"").split("\n");
  const blocks:ReactNode[]=[];let list:string[]=[];let listType:"ul"|"ol"="ul";let paragraph:string[]=[];
  const flushList=()=>{if(!list.length)return;const Tag=listType;blocks.push(<Tag key={blocks.length} className={Tag==="ul"?"my-3 list-disc space-y-1.5 pl-6 marker:text-cyan-600":"my-3 list-decimal space-y-1.5 pl-6 marker:font-semibold marker:text-cyan-700"}>{list.map((item,i)=><li key={i} className="pl-1 text-[13px] leading-7 text-slate-700">{renderInline(item)}</li>)}</Tag>);list=[];};
  const flushParagraph=()=>{if(!paragraph.length)return;blocks.push(<p key={blocks.length} className="my-3 text-[13px] leading-7 text-slate-700">{paragraph.map((line,i)=><React.Fragment key={i}>{i>0&&" "}{renderInline(line)}</React.Fragment>)}</p>);paragraph=[];};
@@ -43,12 +41,12 @@ function FormattedLesson({content}:{content:string}){
   const line=lines[i].trim();
   if(!line){flush();continue;}
   if(/^[-*_]{3,}$/.test(line)){flush();blocks.push(<hr key={i} className="my-5 border-slate-200"/>);continue;}
-  const heading=line.match(/^(#{1,4})\\s+(.+)$/);
+  const heading=line.match(/^(#{1,4})\s+(.+)$/);
   if(heading){flush();const level=heading[1].length;const cls=level===1?"mb-3 mt-6 text-xl font-bold tracking-tight text-slate-950":level===2?"mb-2 mt-5 text-base font-bold text-slate-900":level===3?"mb-2 mt-4 text-sm font-bold text-slate-800":"mb-2 mt-3 text-[13px] font-bold text-slate-800";blocks.push(level===1?<h2 key={i} className={cls}>{renderInline(heading[2])}</h2>:level===2?<h3 key={i} className={cls}>{renderInline(heading[2])}</h3>:level===3?<h4 key={i} className={cls}>{renderInline(heading[2])}</h4>:<h5 key={i} className={cls}>{renderInline(heading[2])}</h5>);continue;}
-  const bullet=line.match(/^\\s*[-*+]\\s+(.+)$/),numbered=line.match(/^\\s*\\d+[.)]\\s+(.+)$/);
+  const bullet=line.match(/^\s*[-*+]\s+(.+)$/),numbered=line.match(/^\s*\d+[.)]\s+(.+)$/);
   if(bullet||numbered){flushParagraph();const type=numbered?"ol":"ul";if(list.length&&listType!==type)flushList();listType=type;list.push((bullet??numbered)![1]);continue;}
-  if(line.startsWith(">")){flush();blocks.push(<blockquote key={i} className="my-3 border-l-4 border-cyan-300 bg-cyan-50/70 px-4 py-3 text-[13px] italic leading-7 text-slate-700">{renderInline(line.replace(/^>\\s?/,""))}</blockquote>);continue;}
-  if(line.includes("|")&&i+1<lines.length&&/^\\s*\\|?\\s*:?-{3,}/.test(lines[i+1])){flush();const cells=(v:string)=>v.trim().replace(/^\\|/,"").replace(/\\|$/,"").split("|").map(x=>x.trim());const headers=cells(line);i+=2;const rows:string[][]=[];while(i<lines.length&&lines[i].includes("|")&&lines[i].trim()){rows.push(cells(lines[i]));i++;}i--;blocks.push(<div key={blocks.length} className="my-4 overflow-x-auto rounded-xl border border-slate-200"><table className="min-w-full border-collapse text-left text-xs"><thead className="bg-slate-50"><tr>{headers.map((h,j)=><th key={j} className="border-b border-slate-200 px-3 py-2 font-bold text-slate-800">{renderInline(h)}</th>)}</tr></thead><tbody>{rows.map((row,j)=><tr key={j} className="even:bg-slate-50/70">{headers.map((_,k)=><td key={k} className="border-b border-slate-100 px-3 py-2 leading-6 text-slate-700">{renderInline(row[k]??"")}</td>)}</tr>)}</tbody></table></div>);continue;}
+  if(line.startsWith(">")){flush();blocks.push(<blockquote key={i} className="my-3 border-l-4 border-cyan-300 bg-cyan-50/70 px-4 py-3 text-[13px] italic leading-7 text-slate-700">{renderInline(line.replace(/^>\s?/,""))}</blockquote>);continue;}
+  if(line.includes("|")&&i+1<lines.length&&/^\s*\|?\s*:?-{3,}/.test(lines[i+1])){flush();const cells=(v:string)=>v.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(x=>x.trim());const headers=cells(line);i+=2;const rows:string[][]=[];while(i<lines.length&&lines[i].includes("|")&&lines[i].trim()){rows.push(cells(lines[i]));i++;}i--;blocks.push(<div key={blocks.length} className="my-4 overflow-x-auto rounded-xl border border-slate-200"><table className="min-w-full border-collapse text-left text-xs"><thead className="bg-slate-50"><tr>{headers.map((h,j)=><th key={j} className="border-b border-slate-200 px-3 py-2 font-bold text-slate-800">{renderInline(h)}</th>)}</tr></thead><tbody>{rows.map((row,j)=><tr key={j} className="even:bg-slate-50/70">{headers.map((_,k)=><td key={k} className="border-b border-slate-100 px-3 py-2 leading-6 text-slate-700">{renderInline(row[k]??"")}</td>)}</tr>)}</tbody></table></div>);continue;}
   paragraph.push(line);
  }
  flush();return <article className="lesson-content max-w-none">{blocks}</article>;
