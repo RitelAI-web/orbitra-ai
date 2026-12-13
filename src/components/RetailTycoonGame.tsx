@@ -21,6 +21,9 @@ const events=[
  {name:"Harga pemasok naik",traffic:1,cost:.06,text:"Biaya pengadaan hari ini naik 6%."},
  {name:"Kompetitor diskon",traffic:.88,cost:0,text:"Sebagian pelanggan tergoda promo kompetitor."},
  {name:"Ulasan positif viral",traffic:1.25,cost:0,text:"Ulasan positif mendatangkan pelanggan baru."},
+ {name:"Pencurian stok",traffic:1,cost:.04,text:"Sebagian barang hilang. Perkuat pengawasan toko."},
+ {name:"Produk rusak / kedaluwarsa",traffic:1,cost:.03,text:"Sebagian persediaan tidak layak jual dan menambah kerugian."},
+ {name:"Antrean kasir panjang",traffic:.82,cost:0,text:"Kapasitas layanan tidak cukup; sebagian pelanggan batal membeli."},
  {name:"Hari normal",traffic:1,cost:0,text:"Aktivitas pasar berjalan normal."}
 ];
 function RetailStoreScene({storeName,day,customers,stock,onZone}:{storeName:string;day:number;customers:number;stock:number;onZone:(zone:string)=>void}){
