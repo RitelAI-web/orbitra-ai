@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import AuthPanel from "./components/AuthPanel";
+import KnowledgeBase from "./components/KnowledgeBase";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import {
   Activity, ArrowUpRight, BookOpen, Boxes, BrainCircuit, Building2,
@@ -13,6 +14,7 @@ type ModuleItem = { label: string; icon: typeof LayoutDashboard };
 const modules: ModuleItem[] = [
   { label: "Beranda", icon: LayoutDashboard },
   { label: "AI Assistant", icon: BrainCircuit },
+  { label: "Basis Pengetahuan", icon: BookOpen },
   { label: "Kurikulum S1–S7", icon: BookOpen },
   { label: "Simulator Bisnis", icon: Store },
   { label: "Analitik Ritel", icon: Activity },
@@ -177,7 +179,9 @@ function App() {
             </section>
           )}
 
-          {active === "Kurikulum S1–S7" ? (
+          {active === "Basis Pengetahuan" ? (
+            <KnowledgeBase client={supabase} />
+          ) : active === "Kurikulum S1–S7" ? (
             <section className="space-y-5">
               <div className="panel soft-glow rounded-2xl p-5 sm:p-7">
                 <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-[10px] font-semibold text-blue-700"><GraduationCap size={13}/> KNOWLEDGE COVERAGE</div>
