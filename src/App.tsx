@@ -3,7 +3,6 @@ import { App as CapacitorApp } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
 import type { User } from "@supabase/supabase-js";
 import AuthPanel from "./components/AuthPanel";
-const KnowledgeBase = lazy(() => import("./components/KnowledgeBase"));
 const LearningCenter = lazy(() => import("./components/LearningCenter"));
 const BusinessSimulator = lazy(() => import("./components/BusinessSimulator"));
 const RetailOperations = lazy(() => import("./components/RetailOperations"));
@@ -27,7 +26,6 @@ type ModuleItem = { label: string; icon: typeof LayoutDashboard };
 const modules: ModuleItem[] = [
   { label: "Beranda", icon: LayoutDashboard },
   { label: "AI Workspace", icon: BrainCircuit },
-  { label: "Basis Pengetahuan", icon: BookOpen },
   { label: "Kurikulum S1–S7", icon: BookOpen },
   { label: "Simulator Bisnis", icon: Store },
   { label: "Analitik Ritel", icon: Activity },
@@ -205,8 +203,6 @@ function App() {
 
           {active === "Beranda" ? (
             <RetailDashboard client={supabase} userId={authUser.id} roleTitle={currentRoleGuidance.title} roleDescription={currentRoleGuidance.description} />
-          ) : active === "Basis Pengetahuan" ? (
-            <KnowledgeBase client={supabase} />
           ) : active === "Simulator Bisnis" ? (
             <BusinessSimulator client={supabase} userId={authUser.id} />
           ) : active === "Kurikulum S1–S7" ? (
