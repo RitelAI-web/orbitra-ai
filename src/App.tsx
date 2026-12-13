@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { App as CapacitorApp } from "@capacitor/app";
+import { Browser } from "@capacitor/browser";
 import type { User } from "@supabase/supabase-js";
 import AuthPanel from "./components/AuthPanel";
 import KnowledgeBase from "./components/KnowledgeBase";
@@ -43,7 +44,11 @@ function App() {
         const code = callback.searchParams.get("code");
         if (code && client) {
           const { error } = await client.auth.exchangeCodeForSession(code);
-          if (error) console.error("ORBITRA OAuth callback failed:", error.message);
+          if (error) {
+            console.error("ORBITRA OAuth callback failed:", error.message);
+          } else {
+            await Browser.close();
+          }
         }
       } catch (error) {
         console.error("Invalid ORBITRA deep link:", error);
