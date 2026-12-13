@@ -74,7 +74,9 @@ jobs:
               for name in ("ic_launcher", "ic_launcher_round"):
                   cairosvg.svg2png(bytestring=svg.encode(), write_to=str(folder / f"{name}.png"), output_width=size, output_height=size)
           foreground = re.sub(r'<rect[^>]*/>', '', svg, count=1)
-          cairosvg.svg2png(bytestring=foreground.encode(), write_to=str(root / "drawable-nodpi/ic_orbitra_foreground.png"), output_width=432, output_height=432)
+          drawable = root / "drawable-nodpi"
+          drawable.mkdir(parents=True, exist_ok=True)
+          cairosvg.svg2png(bytestring=foreground.encode(), write_to=str(drawable / "ic_orbitra_foreground.png"), output_width=432, output_height=432)
           adaptive = root / "mipmap-anydpi-v26"
           adaptive.mkdir(parents=True, exist_ok=True)
           xml = '''<?xml version="1.0" encoding="utf-8"?>
@@ -91,7 +93,7 @@ jobs:
           <resources><color name="orbitra_launcher_background">#080D2B</color></resources>''')
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           text = manifest.read_text()
-          text = re.sub(r'<application\\b', '<application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:label="ORBITRA"', text, count=1)
+          text = re.sub(r'<application\b', '<application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:label="ORBITRA"', text, count=1)
           manifest.write_text(text)
           PY
       - name: Sync Capacitor
