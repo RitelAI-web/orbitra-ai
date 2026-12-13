@@ -11,12 +11,13 @@ import CustomerMarketing from "./components/CustomerMarketing";
 import AccountSettings from "./components/AccountSettings";
 import RetailPOS from "./components/RetailPOS";
 import FinanceAnalytics from "./components/FinanceAnalytics";
+import Procurement from "./components/Procurement";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import {
   Activity, ArrowUpRight, BookOpen, Boxes, BrainCircuit, Building2, Receipt,
   ChevronRight, CircleHelp, LayoutDashboard, Menu,
   Package, Settings2, ShieldCheck, Sparkles, Store,
-  Users, Wallet, X
+  Users, Wallet, X, Truck
 } from "lucide-react";
 
 type ModuleItem = { label: string; icon: typeof LayoutDashboard };
@@ -31,6 +32,7 @@ const modules: ModuleItem[] = [
   { label: "Persediaan", icon: Boxes },
   { label: "Produk & Merchandise", icon: Package },
   { label: "Kasir & Penjualan", icon: Receipt },
+  { label: "Pemasok & Pembelian", icon: Truck },
   { label: "Pelanggan & Marketing", icon: Users },
   { label: "Pengaturan", icon: Settings2 }
 ];
