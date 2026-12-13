@@ -147,7 +147,10 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
  const [missions,setMissions]=useState<Mission[]>([]);
  const [assessments,setAssessments]=useState<Assessment[]>([]);
  const [selected,setSelected]=useState<Course|null>(null);
- const [chapters,setChapters]=useState<Chapter[]>([]);\n const [activeChapter,setActiveChapter]=useState<Chapter|null>(null);\n const [chapterSources,setChapterSources]=useState<ChapterSource[]>([]);\n const [chapterProgress,setChapterProgress]=useState<string[]>([]);
+ const [chapters,setChapters]=useState<Chapter[]>([]);
+ const [activeChapter,setActiveChapter]=useState<Chapter|null>(null);
+ const [chapterSources,setChapterSources]=useState<ChapterSource[]>([]);
+ const [chapterProgress,setChapterProgress]=useState<string[]>([]);
  const [answer,setAnswer]=useState("");
  const [feedback,setFeedback]=useState("");
  const [score,setScore]=useState<number|null>(null);
