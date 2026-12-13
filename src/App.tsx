@@ -121,9 +121,7 @@ function App() {
             <button className="rounded-xl border border-slate-200 p-2 md:hidden" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Buka menu">
               {mobileMenu ? <X size={19}/> : <Menu size={19}/>}
             </button>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-400 to-violet-500 shadow-lg shadow-blue-500/20">
-              <svg viewBox="0 0 40 40" className="h-7 w-7" fill="none"><circle cx="20" cy="20" r="5" fill="white"/><ellipse cx="20" cy="20" rx="16" ry="7" transform="rotate(-38 20 20)" stroke="white" strokeWidth="2.2"/><circle cx="32" cy="10" r="3" fill="#B9C7FF" stroke="white"/></svg>
-            </div>
+            <div className="h-10 w-10 overflow-hidden rounded-xl shadow-lg shadow-blue-900/20"><img src="/icon.svg" alt="ORBITRA AI" className="h-full w-full object-cover"/></div>
             <div>
               <div className="font-display text-[17px] font-bold tracking-[.12em]">ORBITRA <span className="text-blue-500">AI</span></div>
               <div className="hidden text-[9px] tracking-[.2em] text-slate-500 sm:block">UNIFIED RETAIL INTELLIGENCE</div>
