@@ -1,12 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07102f"/><stop offset=".7" stop-color="#080b2a"/><stop offset="1" stop-color="#24106a"/></linearGradient>
- <linearGradient id="ring" x1=".12" y1=".08" x2=".88" y2=".92"><stop stop-color="#62f6f2"/><stop offset=".38" stop-color="#087bff"/><stop offset=".72" stop-color="#842cff"/><stop offset="1" stop-color="#c879ff"/></linearGradient>
- <linearGradient id="orbit" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#087cff"/><stop offset=".48" stop-color="#59fff0"/><stop offset="1" stop-color="#a6eaff"/></linearGradient>
- <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07102e"/><stop offset=".68" stop-color="#080d2b"/><stop offset="1" stop-color="#20105b"/></linearGradient>
+ <radialGradient id="core" cx="30%" cy="22%" r="82%"><stop stop-color="#8bffff"/><stop offset=".28" stop-color="#19c9ff"/><stop offset=".68" stop-color="#1764f5"/><stop offset="1" stop-color="#4926c9"/></radialGradient>
+ <linearGradient id="arc" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#64fff1"/><stop offset=".45" stop-color="#087dff"/><stop offset="1" stop-color="#a044ff"/></linearGradient>
+ <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#087bff"/><stop offset=".45" stop-color="#57fff0"/><stop offset="1" stop-color="#c2a4ff"/></linearGradient>
+ <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<path d="M256 117c-79 0-143 64-143 143s64 143 143 143 143-64 143-143" fill="none" stroke="url(#ring)" stroke-width="48" stroke-linecap="round" filter="url(#glow)"/>
-<path d="M92 320c48 56 181 39 286-16 42-22 66-48 54-68" fill="none" stroke="url(#orbit)" stroke-width="23" stroke-linecap="round" filter="url(#glow)"/>
-<path d="M390 106l10 27 27 10-27 10-10 27-10-27-27-10 27-10z" fill="#f4ffff" filter="url(#glow)"/>
+<circle cx="256" cy="256" r="48" fill="url(#core)" filter="url(#glow)"/>
+<path d="M366 145C310 92 216 87 148 139 79 192 62 290 109 361" fill="none" stroke="url(#arc)" stroke-width="38" stroke-linecap="round" filter="url(#glow)"/>
+<path d="M105 355C176 420 291 422 373 355c43-35 65-78 62-120" fill="none" stroke="url(#sweep)" stroke-width="29" stroke-linecap="round" filter="url(#glow)"/>
+<path d="M395 116l12 31 31 12-31 12-12 31-12-31-31-12 31-12z" fill="#eaffff" filter="url(#glow)"/>
 </svg>
