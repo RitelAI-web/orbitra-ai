@@ -78,15 +78,22 @@ function App() {
         console.error("Invalid ORBITRA deep link:", error);
       }
     };
+    let disposed = false;
     void CapacitorApp.addListener("appUrlOpen", ({ url }) => {
       void handleOAuthCallback(url);
-    }).then(listener => { deepLinkListener = listener; });
+    }).then(listener => {
+      if (disposed) void listener.remove();
+      else deepLinkListener = listener;
+    });
     void CapacitorApp.getLaunchUrl().then(launch => {
       if (launch?.url) void handleOAuthCallback(launch.url);
     });
     if (!client) {
       setAuthReady(true);
-      return;
+      return () => {
+        disposed = true;
+        void deepLinkListener?.remove();
+      };
     }
     let mounted = true;
     const syncProfile = async (user: User | null) => {
@@ -118,6 +125,7 @@ function App() {
     });
     return () => {
       mounted = false;
+      disposed = true;
       listener.subscription.unsubscribe();
       void deepLinkListener?.remove();
     };

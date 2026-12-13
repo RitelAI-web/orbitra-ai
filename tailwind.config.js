@@ -14,7 +14,7 @@ export default {
       },
       fontFamily: {
         display: ["Space Grotesk", "sans-serif"],
-        sans: ["DM Sans", "sans-serif"]
+        sans: ["Inter", "Space Grotesk", "sans-serif"]
       }
     }
   },
