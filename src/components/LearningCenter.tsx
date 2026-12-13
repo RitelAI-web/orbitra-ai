@@ -152,6 +152,7 @@ function ChapterFlashcards({chapter,userId}:{chapter:Chapter;userId:string}){
  <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><div className="flex gap-2"><button type="button" onClick={()=>{setIndex(v=>(v-1+cards.length)%cards.length);setFlipped(false)}} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold">← Sebelumnya</button><button type="button" onClick={()=>{setIndex(v=>(v+1)%cards.length);setFlipped(false)}} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold">Berikutnya →</button></div><div className="flex gap-2"><button type="button" onClick={()=>mark("review")} className="rounded-lg bg-amber-100 px-3 py-2 text-[11px] font-bold text-amber-900">↻ Ulangi</button><button type="button" onClick={()=>mark("known")} className="rounded-lg bg-emerald-600 px-3 py-2 text-[11px] font-bold text-white">✓ Sudah hafal</button></div></div>
  <div className="mt-3 flex gap-3 text-[10px] font-semibold"><span className="text-emerald-700">✓ {known} dikuasai</span><span className="text-amber-700">↻ {review} perlu diulang</span><span className="text-slate-500">{cards.length-known-review} belum dinilai</span></div></section>;
 }
+// Chapter-specific visual learning, case practice, and recall tools.
 function ChapterDeepDive({chapter,userId}:{chapter:Chapter;userId:string}){
  const topic=chapter.title.toLowerCase();
  const objectives=chapter.learning_objectives??[];
