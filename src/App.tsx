@@ -91,7 +91,7 @@ function App() {
   );
 
   if (!authReady) {
-    return <div className="flex min-h-screen items-center justify-center bg-[#f7f9fc] text-sm text-slate-500">Menyiapkan ORBITRA AI…</div>;
+    return <div className="flex min-h-screen items-center justify-center bg-[#f7f9fc] text-sm text-slate-500">Menyiapkan ORBITRA…</div>;
   }
   if (!authUser) {
     return <AuthPanel supabase={supabase} configured={isSupabaseConfigured} />;
@@ -121,10 +121,10 @@ function App() {
             <button className="rounded-xl border border-slate-200 p-2 md:hidden" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Buka menu">
               {mobileMenu ? <X size={19}/> : <Menu size={19}/>}
             </button>
-            <div className="h-10 w-10 overflow-hidden rounded-xl shadow-lg shadow-blue-900/20"><img src="/icon.svg" alt="ORBITRA AI" className="h-full w-full object-cover"/></div>
+            <div className="h-10 w-10 overflow-hidden rounded-xl shadow-lg shadow-blue-900/20"><img src="/icon.svg" alt="ORBITRA" className="h-full w-full object-cover"/></div>
             <div>
               <div className="font-display text-[17px] font-bold tracking-[.12em]">ORBITRA <span className="text-blue-500">AI</span></div>
-              <div className="hidden text-[9px] tracking-[.2em] text-slate-500 sm:block">UNIFIED RETAIL INTELLIGENCE</div>
+              <div className="hidden text-[9px] tracking-[.2em] text-slate-500 sm:block">RETAIL INTELLIGENCE</div>
             </div>
           </div>
           <div className="hidden items-center gap-2 sm:flex">
@@ -142,7 +142,7 @@ function App() {
         <aside className={`fixed inset-y-[68px] left-0 z-20 w-[260px] border-r border-slate-200 bg-white p-4 transition-transform md:sticky md:top-[68px] md:block md:h-[calc(100vh-68px)] md:translate-x-0 ${mobileMenu ? "translate-x-0" : "-translate-x-full"}`}>
           <div className="mb-5 rounded-2xl border border-blue-100 bg-blue-50 p-3">
             <div className="mb-1 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.16em] text-blue-600"><Building2 size={13}/> Platform</div>
-            <div className="font-display text-sm font-semibold">ORBITRA AI</div>
+            <div className="font-display text-sm font-semibold">ORBITRA</div>
             <div className="mt-1 text-[11px] text-slate-500">Satu platform untuk semua kebutuhan ritel</div>
           </div>
           <div className="mb-2 px-2 text-[9px] font-bold uppercase tracking-[.2em] text-slate-400">Workspace</div>
@@ -184,7 +184,7 @@ function App() {
               <div className="panel soft-glow rounded-2xl p-5 sm:p-7">
                 <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-[10px] font-semibold text-blue-700"><GraduationCap size={13}/> KNOWLEDGE COVERAGE</div>
                 <h2 className="font-display text-2xl font-bold">Kurikulum Manajemen Bisnis Ritel</h2>
-                <p className="mt-2 max-w-3xl text-xs leading-6 text-slate-500 sm:text-sm">Daftar mata kuliah Semester I–VII sudah dimasukkan sebagai kerangka cakupan ORBITRA AI. Materi per bab, RPS, referensi, rumus, dan evaluasi akan diisi dari sumber akademik yang disetujui.</p>
+                <p className="mt-2 max-w-3xl text-xs leading-6 text-slate-500 sm:text-sm">Daftar mata kuliah Semester I–VII sudah dimasukkan sebagai kerangka cakupan ORBITRA. Materi per bab, RPS, referensi, rumus, dan evaluasi akan diisi dari sumber akademik yang disetujui.</p>
                 <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
                   <div className="glass rounded-xl p-4"><div className="text-[10px] text-slate-500">Semester</div><div className="mt-1 font-display text-2xl font-bold">7</div></div>
                   <div className="glass rounded-xl p-4"><div className="text-[10px] text-slate-500">Mata kuliah terdaftar</div><div className="mt-1 font-display text-2xl font-bold">54</div></div>
@@ -209,7 +209,7 @@ function App() {
           ) : active === "AI Assistant" ? (
             <section className="panel soft-glow mx-auto max-w-3xl rounded-2xl p-5 sm:p-8">
               <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-100 to-violet-100 text-blue-700"><BrainCircuit size={25}/></div>
-              <h2 className="font-display text-xl font-bold">ORBITRA AI Assistant</h2>
+              <h2 className="font-display text-xl font-bold">ORBITRA Assistant</h2>
               <p className="mt-2 text-sm text-slate-500">Tanyakan kebutuhan ritel: materi dan konsep Semester I–VII, riset, strategi, operasional, keuangan, stok, pelanggan, pemasaran, atau pengembangan bisnis.</p>
               <div className="mt-6 flex gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2">
                 <input value={prompt} onChange={e => setPrompt(e.target.value)} placeholder="Contoh: Jelaskan metode menghitung reorder point..." className="min-w-0 flex-1 bg-transparent px-2 text-sm outline-none placeholder:text-slate-400"/>
@@ -243,7 +243,7 @@ function App() {
               </section>
             </>
           )}
-          <footer className="mt-10 border-t border-slate-200 py-5 text-center text-[10px] text-slate-500">ORBITRA AI · Unified Retail Intelligence Platform · Early foundation build</footer>
+          <footer className="mt-10 border-t border-slate-200 py-5 text-center text-[10px] text-slate-500">ORBITRA · Unified Retail Intelligence Platform · Early foundation build</footer>
         </main>
       </div>
       {mobileMenu && <button aria-label="Tutup menu" onClick={() => setMobileMenu(false)} className="fixed inset-0 z-10 bg-black/30 md:hidden"/>}
