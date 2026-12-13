@@ -2,10 +2,7 @@ import { useState } from "react";
 import { Chrome, Orbit, ShieldCheck } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-type Props = {
-  supabase: SupabaseClient | null;
-  configured: boolean;
-};
+type Props = { supabase: SupabaseClient | null; configured: boolean };
 
 export default function AuthPanel({ supabase, configured }: Props) {
   const [busy, setBusy] = useState(false);
@@ -20,7 +17,10 @@ export default function AuthPanel({ supabase, configured }: Props) {
     setBusy(true);
     const { error: authError } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: "https://orbitra-ai-six.vercel.app" }
+      options: {
+        redirectTo: "com.orbitra.ai://login-callback",
+        skipBrowserRedirect: false
+      }
     });
     if (authError) {
       setError(authError.message);
