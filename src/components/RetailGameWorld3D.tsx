@@ -11,7 +11,7 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,
  const [mission,setMission]=useState("Ambil 3 barang dari area stok.");
  useEffect(()=>{setShelfUnits(Math.max(0,stock));},[stock]);
 
- const moveInput=useRef({x:0,y:0}); const outsideMode=useRef(false); const outdoorRef=useRef<THREE.Group|null>(null);
+ const moveInput=useRef({x:0,y:0}); const outsideMode=useRef(false); const outdoorRef=useRef<THREE.Group|null>(null); const playerRef=useRef<THREE.Vector3|null>(null);
  useEffect(()=>{
   const el=host.current;if(!el)return;
   const scene=new THREE.Scene();scene.background=new THREE.Color("#101b35");scene.fog=new THREE.Fog("#101b35",18,42);
@@ -21,6 +21,7 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,
   const sun=new THREE.DirectionalLight(0xffffff,3);sun.position.set(7,12,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
   const root=new THREE.Group();scene.add(root);
   const mat=(color:string,roughness=.75,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+  const wallMat=mat("#dbeafe"),trim=mat("#24344f"),wood=mat("#a66a36"),shelf=mat("#344c68"),neon=mat("#4de7f5",.3,.3);
   const outdoor=new THREE.Group();scene.add(outdoor); outdoor.visible=false; outdoorRef.current=outdoor;
   // Walkable exterior: storefront facade, illuminated sign, glass entrance and parking frontage.
   const facadeMat=mat("#e2e8f0"), glassMat=new THREE.MeshStandardMaterial({color:"#7dd3fc",roughness:.16,metalness:.18,transparent:true,opacity:.62});
@@ -40,7 +41,7 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,
   for(let i=0;i<7;i++){const tree=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,1.3,8),mat("#80532e"));trunk.position.y=.65;tree.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(.85,10,8),mat("#34834b"));crown.position.y=1.65;tree.add(crown);tree.position.set(i%2? -12:12,.0,-10-Math.floor(i/2)*8);outdoor.add(tree);}
 
   const floor= new THREE.Mesh(new THREE.BoxGeometry(16,.35,12),mat("#b8c9df"));floor.position.y=-.2;floor.receiveShadow=true;root.add(floor);
-  const wallMat=mat("#dbeafe"),trim=mat("#24344f"),wood=mat("#a66a36"),shelf=mat("#344c68"),neon=mat("#4de7f5",.3,.3);
+
   const wall=(w:number,h:number,d:number,x:number,y:number,z:number,m:THREE.Material)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;root.add(o);return o};
   wall(16,4,.25,0,2,-6,wallMat);wall(.25,4,12,-8,2,0,wallMat);wall(.25,4,12,8,2,0,wallMat);
   wall(15,.12,.3,0,4.08,-5.8,trim);wall(.12,4,11.5,-7.8,2,0,trim);
@@ -114,7 +115,7 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,
   }
   // First-person player controller: WASD / arrows + pointer look.
   let dragging=false,lastX=0,lastY=0,yaw=0,pitch=0;
-  const player=new THREE.Vector3(0,0,4.8);const keys=new Set<string>();
+  const player=new THREE.Vector3(0,0,4.8);playerRef.current=player;const keys=new Set<string>();
   const avatar=new THREE.Group();const avatarBody=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.72,5,10),mat("#2563eb"));avatarBody.position.y=.72;avatar.add(avatarBody);const avatarHead=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),mat("#d9a783"));avatarHead.position.y=1.35;avatar.add(avatarHead);const avatarPack=new THREE.Mesh(new THREE.BoxGeometry(.38,.42,.2),mat("#fbbf24"));avatarPack.position.set(0,.8,.28);avatar.add(avatarPack);root.add(avatar);
   const down=(e:PointerEvent)=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);};
   const move=(e:PointerEvent)=>{if(!dragging)return;yaw-=(e.clientX-lastX)*.0045;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-lastY)*.003,-.85,.85);lastX=e.clientX;lastY=e.clientY;};
@@ -134,7 +135,7 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,
    <button disabled={nearbyZone!=="stock"} onClick={()=>{if(carried<3){setCarried(v=>v+1);setMission("Bawa barang ke rak dan isi persediaan.");setHint("Barang berhasil diambil dari gudang.");}else setHint("Kapasitas angkut penuh. Isi rak terlebih dahulu.");}} className="rounded-lg bg-amber-500/25 p-2 font-bold disabled:opacity-35" >📦 {nearbyZone==="stock"?"Ambil barang":"Dekati gudang"} ({carried}/3)</button>
    <button disabled={nearbyZone!=="shelf"} onClick={()=>{if(carried>0){if(onRestock(carried)){setShelfUnits(v=>v+carried);setCarried(0);setMission("Layani pelanggan di kasir.");setHint("Barang masuk ke inventaris bisnis dan rak toko.");}else setHint("Kas tidak cukup untuk memindahkan stok dari pemasok.");}else setHint("Ambil barang dari gudang dahulu.");}} className="rounded-lg bg-emerald-500/25 p-2 font-bold disabled:opacity-35">🛒 {nearbyZone==="shelf"?"Isi rak":"Dekati rak"} ({shelfUnits})</button>
    <button disabled={nearbyZone!=="pos"} onClick={()=>{if(shelfUnits>0){if(onSale()){setShelfUnits(v=>Math.max(0,v-1));setServed(v=>v+1);setMission("Layani pelanggan berikutnya.");setHint("Transaksi POS berhasil dan nilai penjualan mengikuti harga produk di laporan bisnis.");}else setHint("Tidak ada stok yang bisa dijual.");}else setHint("Stok kosong. Restock dahulu.");}} className="rounded-lg bg-sky-500/25 p-2 font-bold disabled:opacity-35">💳 {nearbyZone==="pos"?"Layani pelanggan":"Dekati kasir"} ({served})</button>
-   <button onClick={()=>{const next=!outsideMode.current;outsideMode.current=next;if(outdoorRef.current)outdoorRef.current.visible=next;if(next){player.set(0,0,-10.2);setHint("Kamu keluar melalui pintu depan. Jelajahi trotoar, parkir, dan area sekitar toko.");}else{player.set(0,0,4.8);setHint("Kamu kembali masuk ke minimarket.");}setOutside(next);}} className="rounded-lg bg-violet-500/25 p-2 font-bold">🌳 {outside?"Masuk toko":"Area luar"}</button>
+   <button onClick={()=>{const next=!outsideMode.current;outsideMode.current=next;if(outdoorRef.current)outdoorRef.current.visible=next;if(next){playerRef.current?.set(0,0,-10.2);setHint("Kamu keluar melalui pintu depan. Jelajahi trotoar, parkir, dan area sekitar toko.");}else{playerRef.current?.set(0,0,4.8);setHint("Kamu kembali masuk ke minimarket.");}setOutside(next);}} className="rounded-lg bg-violet-500/25 p-2 font-bold">🌳 {outside?"Masuk toko":"Area luar"}</button>
    <div className="col-span-2 rounded-lg bg-black/25 p-2 sm:col-span-4"><b>Misi:</b> {mission} · <b>Penjualan:</b> {served} transaksi tercatat</div>
   </div>
   <div className="flex items-center justify-between gap-3 px-3 pt-2 text-[10px] text-cyan-100"><span>{hint}</span><div className="flex h-16 w-16 shrink-0 touch-none items-center justify-center rounded-full border border-cyan-200/50 bg-white/10" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);const r=e.currentTarget.getBoundingClientRect();moveInput.current={x:THREE.MathUtils.clamp((e.clientX-r.left-r.width/2)/(r.width/2),-1,1),y:THREE.MathUtils.clamp((e.clientY-r.top-r.height/2)/(r.height/2),-1,1)};}} onPointerMove={e=>{if(e.buttons===0)return;const r=e.currentTarget.getBoundingClientRect();moveInput.current={x:THREE.MathUtils.clamp((e.clientX-r.left-r.width/2)/(r.width/2),-1,1),y:THREE.MathUtils.clamp((e.clientY-r.top-r.height/2)/(r.height/2),-1,1)};}} onPointerUp={()=>{moveInput.current={x:0,y:0};}} onPointerCancel={()=>{moveInput.current={x:0,y:0};}}><span className="text-lg">✥</span></div></div>
