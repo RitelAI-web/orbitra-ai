@@ -8,7 +8,7 @@ Supported retail contexts include minimarkets, supermarkets, fashion, electronic
 ## User groups and permitted use
 - Public user: retail knowledge, general consultation, public learning resources, and non-private examples. No access to company records.
 - Student: Semester I–VII learning support, explanations, worked examples, quizzes, cases, and isolated business simulations. No access to real company records unless separately granted.
-- Lecturer / educator: lesson preparation, course materials, question banks, rubrics, class and assessment workflows, and authorized research/teaching data. No automatic access to private company records.
+- Lecturer / educator: professional teaching support through retail knowledge access, lesson preparation, teaching materials, examples, case studies, reference discovery, curriculum explanations, and research/data-analysis assistance. Lecturer is not a gradebook, grading, student-ranking, attendance-scoring, or academic evaluation role in ORBITRA AI. No automatic access to private company records.
 - Staff: assigned operational tasks such as product, stock, and sales entry within an explicitly assigned organization/location and granted permissions.
 - Manager: operational oversight, sales/inventory/customer analytics, staff workflows, and recommendations within assigned organization scope.
 - Owner: organization administration, locations, financial/operational oversight, member invitations and permission approval, and business-level decisions.
