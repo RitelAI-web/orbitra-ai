@@ -18,7 +18,6 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone}
   const wall=(w:number,h:number,d:number,x:number,y:number,z:number,m:THREE.Material)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;root.add(o);return o};
   wall(16,4,.25,0,2,-6,wallMat);wall(.25,4,12,-8,2,0,wallMat);wall(.25,4,12,8,2,0,wallMat);
   wall(15,.12,.3,0,4.08,-5.8,trim);wall(.12,4,11.5,-7.8,2,0,trim);
-  const sign=wall(5,.55,.18,0,3.35,-5.78,trim);
   const addText=(text:string,x:number,y:number,z:number,color="#66efff")=>{const canvas=document.createElement("canvas");canvas.width=512;canvas.height=96;const ctx=canvas.getContext("2d")!;ctx.clearRect(0,0,512,96);ctx.fillStyle=color;ctx.font="bold 48px Arial";ctx.textAlign="center";ctx.fillText(text.slice(0,22).toUpperCase(),256,65);const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const mesh=new THREE.Mesh(new THREE.PlaneGeometry(4.7,.55),new THREE.MeshBasicMaterial({map:tex,transparent:true}));mesh.position.set(x,y,z);root.add(mesh);};
   addText(storeName,0,3.35,-5.66);
   // shelving aisles with colorful merchandise blocks
