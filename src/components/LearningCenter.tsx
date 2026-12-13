@@ -174,33 +174,10 @@ function ChapterMedia({title,keyTerms=[]}:{title:string;keyTerms?:string[]}) {
 
 
 function ChapterFlashcards({chapter}:{chapter:Chapter}){
+ const plain=chapter.content.replace(/#{1,6}\\s*/g,"").replace(/\\*\\*/g,"").replace(/\\s+/g," ").trim();
  const cards=(chapter.key_terms??[]).slice(0,12).map(term=>{
-  const plain=chapter.content
-   .replace(/^#{1,6}\\s*/gm,"")
-   .replace(/\\*\\*|__|\\*|_/g,"")
-   .replace(/\\s+/g," ")
-   .trim();
-  const escaped=term.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\function ChapterFlashcards({chapter}:{chapter:Chapter}){
- const cards=(chapter.key_terms??[]).slice(0,12).map(term=>{
-  const source=chapter.content.split(/(?<=[.!?])\\s+/).find(sentence=>sentence.toLowerCase().includes(term.toLowerCase()));
-  return {term,definition:source??("Pahami istilah "+term+" melalui uraian dan contoh pada bab ini.")};
- });
- const [index,setIndex]=useState(0),[revealed,setRevealed]=useState(false);
- if(!cards.length)return null;
- const card=cards[index];
- return <section className="mt-5 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-white p-4">
-  <div className="flex items-center justify-between gap-2"><div><p className="text-[10px] font-black tracking-[.16em] text-violet-700">ORBITRA FLASHCARDS</p><h4 className="mt-1 text-sm font-bold text-slate-900">Ingat konsep penting bab ini</h4></div><span className="rounded-full bg-white px-3 py-1 text-[10px] font-bold text-violet-800">{index+1}/{cards.length}</span></div>
-  <button type="button" onClick={()=>setRevealed(v=>!v)} className="mt-3 min-h-40 w-full rounded-2xl border border-violet-200 bg-white p-5 text-left shadow-sm transition hover:border-violet-400">
-   <span className="text-[10px] font-bold tracking-wider text-violet-600">{revealed?"PENJELASAN":"KONSEP · KETUK UNTUK MEMBALIK"}</span>
-   <span className="mt-3 block text-xl font-black text-slate-900">{card.term}</span>
-   {revealed&&<span className="mt-3 block text-sm leading-6 text-slate-700">{card.definition}</span>}
-   {!revealed&&<span className="mt-3 block text-xs text-slate-500">Coba jelaskan dengan kata-katamu sendiri sebelum melihat jawabannya.</span>}
-  </button>
-  <div className="mt-3 flex items-center justify-between gap-2"><button type="button" onClick={()=>{setIndex(v=>(v-1+cards.length)%cards.length);setRevealed(false)}} className="rounded-lg border border-violet-200 bg-white px-4 py-2 text-xs font-semibold text-violet-800">Sebelumnya</button><button type="button" onClick={()=>setRevealed(v=>!v)} className="rounded-lg bg-violet-700 px-4 py-2 text-xs font-bold text-white">{revealed?"Sembunyikan":"Balik kartu"}</button><button type="button" onClick={()=>{setIndex(v=>(v+1)%cards.length);setRevealed(false)}} className="rounded-lg border border-violet-200 bg-white px-4 py-2 text-xs font-semibold text-violet-800">Berikutnya</button></div>
- </section>;
-}");
-  const match=plain.match(new RegExp("([^.!?]{0,150}\\\\b"+escaped+"\\\\b[^.!?]{0,180}[.!?])","i"));
-  const definition=(match?.[1]??("Konsep yang perlu dipahami dalam konteks "+chapter.title+".")).trim();
+  const sentence=plain.split(/(?<=[.!?])\\s+/).find(part=>part.toLowerCase().includes(term.toLowerCase()));
+  const definition=(sentence??("Konsep yang digunakan dalam pembahasan "+chapter.title+".")).trim();
   return {term,definition:definition.length>260?definition.slice(0,257).trimEnd()+"…":definition};
  });
  const [index,setIndex]=useState(0),[revealed,setRevealed]=useState(false);
