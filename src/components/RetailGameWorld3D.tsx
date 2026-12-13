@@ -33,8 +33,42 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,
   wall(15,.12,.3,0,4.08,-5.8,trim);wall(.12,4,11.5,-7.8,2,0,trim);
   const addText=(text:string,x:number,y:number,z:number,color="#66efff")=>{const canvas=document.createElement("canvas");canvas.width=512;canvas.height=96;const ctx=canvas.getContext("2d")!;ctx.clearRect(0,0,512,96);ctx.fillStyle=color;ctx.font="bold 48px Arial";ctx.textAlign="center";ctx.fillText(text.slice(0,22).toUpperCase(),256,65);const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const mesh=new THREE.Mesh(new THREE.PlaneGeometry(4.7,.55),new THREE.MeshBasicMaterial({map:tex,transparent:true}));mesh.position.set(x,y,z);root.add(mesh);};
   addText(storeName,0,3.35,-5.66);
-  // shelving aisles with colorful merchandise blocks
-  for(let row=0;row<3;row++){const z=-3.8+row*2.2;for(let col=0;col<2;col++){const x=-5.5+col*3.5;wall(2.6,1.8,.75,x,.95,z,shelf);for(let level=0;level<3;level++){wall(2.55,.08,.82,x,.35+level*.58,z,trim);for(let k=0;k<5;k++){const colors=["#ffca58","#fb7185","#43c6e8","#9b8af5","#50d6a0"];const box=new THREE.Mesh(new THREE.BoxGeometry(.32,.34,.36),mat(colors[(k+level+row)%5],.4));box.position.set(x-1+k*.5,.57+level*.58,z-.05);box.castShadow=true;root.add(box);}}}}
+  // Commercial gondola shelving with framed uprights, shelves, price rails and varied packaged products.
+  const productMats=["#f97316","#ef4444","#0ea5e9","#8b5cf6","#16a34a","#eab308","#ec4899"].map(color=>mat(color,.38,.04));
+  const labelMat=mat("#f8fafc",.45);
+  for(let row=0;row<3;row++){
+   const z=-3.9+row*2.25;
+   for(let col=0;col<2;col++){
+    const x=-5.35+col*3.35;
+    wall(2.8,2.15,.78,x,1.12,z,shelf);
+    for(const side of [-1,1])for(const postX of [-1.32,1.32]){
+     const upright=new THREE.Mesh(new THREE.BoxGeometry(.09,2.25,.12),trim);upright.position.set(x+postX,1.15,z+side*.42);upright.castShadow=true;root.add(upright);
+    }
+    for(let level=0;level<4;level++){
+     const y=.28+level*.55;
+     wall(2.72,.075,.9,x,y,z,trim);
+     wall(2.7,.13,.045,x,y-.09,z-.47,mat("#dbeafe"));
+     for(let k=0;k<7;k++){
+      const px=x-1.12+k*.37,py=y+.16,pz=z-.08;
+      const kind=(k+level+row+col)%4,material=productMats[(k*2+level+row)%productMats.length];
+      let product:THREE.Mesh;
+      if(kind===0){product=new THREE.Mesh(new THREE.CylinderGeometry(.105,.11,.34,12),material);product.position.set(px,py,pz);}
+      else if(kind===1){product=new THREE.Mesh(new THREE.BoxGeometry(.23,.32,.2),material);product.position.set(px,py,pz);}
+      else if(kind===2){product=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,.38,10),material);product.position.set(px,py,pz);}
+      else{product=new THREE.Mesh(new THREE.BoxGeometry(.2,.28,.18),material);product.position.set(px,py,pz);}
+      product.castShadow=true;root.add(product);
+      if(kind===0||kind===2){const cap=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.035,10),labelMat);cap.position.set(px,py+.19,pz);root.add(cap);}
+      const stripe=new THREE.Mesh(new THREE.BoxGeometry(.17,.045,.012),labelMat);stripe.position.set(px,py,pz-.105);root.add(stripe);
+     }
+    }
+   }
+  }
+  // Bright tiled floor and large front windows make the shop read as a real retail interior.
+  const tileMat=mat("#dbe6f2",.82);
+  for(let x=-7;x<=7;x+=1.4){const line=new THREE.Mesh(new THREE.BoxGeometry(.012,.006,10.8),mat("#b9c9dc"));line.position.set(x,.0,0);root.add(line);}
+  for(let z=-5;z<=5;z+=1.35){const line=new THREE.Mesh(new THREE.BoxGeometry(15.4,.006,.012),mat("#b9c9dc"));line.position.set(0,.0,z);root.add(line);}
+  for(const x of [-6.5,-3.2,0,3.2,6.5]){const window=new THREE.Mesh(new THREE.PlaneGeometry(2.5,2.6),new THREE.MeshStandardMaterial({color:"#9bdcf5",roughness:.2,metalness:.1,transparent:true,opacity:.38}));window.position.set(x,2.1,-5.82);root.add(window);}
+  for(const x of [-6,-2,2,6]){const light=new THREE.Mesh(new THREE.BoxGeometry(1.5,.07,.45),new THREE.MeshBasicMaterial({color:"#fef3c7"}));light.position.set(x,3.88,-.4);root.add(light);}
   // central gondola
   wall(2.7,1.25,.95,0,.68,0,wood);for(let i=0;i<4;i++){const crate=wall(.48,.38,.7,-.9+i*.6,1.48,0,[ "#fbbf24","#fb7185","#38bdf8","#4ade80"].map(c=>mat(c))[i]);crate.rotation.y=.08;}
   // checkout counters and screen
@@ -44,10 +78,18 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,
   const path= new THREE.Mesh(new THREE.PlaneGeometry(3,5),mat("#d5e8ff"));path.rotation.x=-Math.PI/2;path.position.set(0,.0,3.1);root.add(path);
   // decorative lamps
   for(const x of [-5,0,5]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,2.6,10),trim);pole.position.set(x,3.1,-4.8);root.add(pole);const lamp=new THREE.PointLight(0x8beeff,14,6);lamp.position.set(x,3.8,-4.6);root.add(lamp);}
-  // animated customers with shopping baskets
-  const stockCrates:THREE.Mesh[]=[]; for(let i=0;i<5;i++){const crate=new THREE.Mesh(new THREE.BoxGeometry(.42,.42,.42),mat("#fbbf24"));crate.position.set(-6.6+i*.5,.25,4.5);crate.castShadow=true;root.add(crate);stockCrates.push(crate);}
-  const people:THREE.Group[]=[];const count=Math.max(2,Math.min(12,Math.ceil(customers/8)||3));
-  for(let i=0;i<count;i++){const g=new THREE.Group();const shirt=mat(["#2563eb","#e11d48","#059669","#8b5cf6","#ea580c"][i%5]);const skin=mat("#d9a783");const body=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.55,4,8),shirt);body.position.y=.65;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),skin);head.position.y=1.18;g.add(head);const basket=new THREE.Mesh(new THREE.BoxGeometry(.35,.22,.3),mat("#fbbf24"));basket.position.set(.25,.55,.08);g.add(basket);g.position.set(-5+(i%4)*3.1,.05,1+(Math.floor(i/4))*1.1);root.add(g);people.push(g);}
+  // Shoppers follow aisle-to-checkout waypoints, pause at displays, then return to the queue.
+  const people:THREE.Group[]=[];const count=Math.max(3,Math.min(10,Math.ceil(customers/7)||3));
+  const shopperPaths=[[-6,2,-3.5],[-2,2,-1.5],[2,2,-3.5],[5,2,-1.5],[-5,2,.8],[1,2,.8],[4,2,2]];
+  for(let i=0;i<count;i++){
+   const g=new THREE.Group();const shirt=mat(["#2563eb","#e11d48","#059669","#8b5cf6","#ea580c"][i%5]);const skin=mat("#d9a783");
+   const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.2,.48,5,10),shirt);torso.position.y=.76;g.add(torso);
+   const head=new THREE.Mesh(new THREE.SphereGeometry(.19,16,12),skin);head.position.y=1.25;g.add(head);
+   const hair=new THREE.Mesh(new THREE.SphereGeometry(.195,12,8,0,Math.PI*2,0,Math.PI*.55),mat(["#34251e","#171717","#5b3425"][i%3]));hair.position.y=1.31;g.add(hair);
+   for(const side of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.32,4,8),mat("#263449"));leg.position.set(side*.105,.27,0);g.add(leg);}
+   const basket=new THREE.Mesh(new THREE.BoxGeometry(.3,.18,.24),mat("#eab308"));basket.position.set(.28,.57,.02);g.add(basket);
+   g.position.set(shopperPaths[i%shopperPaths.length][0],.05,shopperPaths[i%shopperPaths.length][2]);root.add(g);people.push(g);
+  }
   // First-person player controller: WASD / arrows + pointer look.
   let dragging=false,lastX=0,lastY=0,yaw=0,pitch=0;
   const player=new THREE.Vector3(0,0,4.8);const keys=new Set<string>();
@@ -60,7 +102,7 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,
   window.addEventListener("keydown",keydown);window.addEventListener("keyup",keyup);
   renderer.domElement.addEventListener("pointerdown",down);renderer.domElement.addEventListener("pointermove",move);renderer.domElement.addEventListener("pointerup",up);renderer.domElement.addEventListener("pointercancel",up);
   const resize=()=>{const w=el.clientWidth,h=Math.max(360,Math.min(620,el.clientWidth*.78));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};const observer=new ResizeObserver(resize);observer.observe(el);resize();
-  let frame=0;let alive=true;const animate=()=>{if(!alive)return;frame++;const forward=(keys.has("w")||keys.has("arrowup")?-1:0)+(keys.has("s")||keys.has("arrowdown")?1:0)-moveInput.current.y;const side=(keys.has("d")||keys.has("arrowright")?1:0)-(keys.has("a")||keys.has("arrowleft")?1:0)+moveInput.current.x;const dir=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));player.addScaledVector(dir,forward*.075);player.addScaledVector(right,side*.075);player.x=THREE.MathUtils.clamp(player.x,-(outsideMode.current?17:7.1),outsideMode.current?17:7.1);player.z=THREE.MathUtils.clamp(player.z,outsideMode.current?-38:-5.1,outsideMode.current?-7:5.2);avatar.position.copy(player);avatar.rotation.y=yaw;avatarBody.position.y=.72+Math.sin(frame*.18)*(Math.abs(forward)+Math.abs(side)>.05?.035:0);const stockDistance=Math.hypot(player.x+5.6,player.z-4.5);const shelfDistance=Math.min(...[-3.8,-1.6,.6].flatMap(z=>[-5.5,-2].map(x=>Math.hypot(player.x-x,player.z-z))));const posDistance=Math.hypot(player.x-5,player.z+2);const zone=stockDistance<1.8?"stock":shelfDistance<1.8?"shelf":posDistance<2?"pos":"none";if(zone!==nearbyRef.current){nearbyRef.current=zone;setNearbyZone(zone);}const camOffset=new THREE.Vector3(Math.sin(yaw)*7,5,Math.cos(yaw)*7);camera.position.lerp(new THREE.Vector3(player.x+camOffset.x,player.y+camOffset.y,player.z+camOffset.z),.12);camera.lookAt(player.x,1.0+pitch,player.z);people.forEach((p,i)=>{p.position.x=-5+(i%4)*3.1+Math.sin(frame*.018+i)*.45;p.position.z=1+Math.floor(i/4)*1.1+Math.cos(frame*.014+i)*.3;p.rotation.y=Math.sin(frame*.02+i)*.35;});renderer.render(scene,camera);requestAnimationFrame(animate);};const raf=requestAnimationFrame(animate);
+  let frame=0;let alive=true;const animate=()=>{if(!alive)return;frame++;const forward=(keys.has("w")||keys.has("arrowup")?-1:0)+(keys.has("s")||keys.has("arrowdown")?1:0)-moveInput.current.y;const side=(keys.has("d")||keys.has("arrowright")?1:0)-(keys.has("a")||keys.has("arrowleft")?1:0)+moveInput.current.x;const dir=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));player.addScaledVector(dir,forward*.075);player.addScaledVector(right,side*.075);player.x=THREE.MathUtils.clamp(player.x,-(outsideMode.current?17:7.1),outsideMode.current?17:7.1);player.z=THREE.MathUtils.clamp(player.z,outsideMode.current?-38:-5.1,outsideMode.current?-7:5.2);avatar.position.copy(player);avatar.rotation.y=yaw;avatarBody.position.y=.72+Math.sin(frame*.18)*(Math.abs(forward)+Math.abs(side)>.05?.035:0);const stockDistance=Math.hypot(player.x+5.6,player.z-4.5);const shelfDistance=Math.min(...[-3.8,-1.6,.6].flatMap(z=>[-5.5,-2].map(x=>Math.hypot(player.x-x,player.z-z))));const posDistance=Math.hypot(player.x-5,player.z+2);const zone=stockDistance<1.8?"stock":shelfDistance<1.8?"shelf":posDistance<2?"pos":"none";if(zone!==nearbyRef.current){nearbyRef.current=zone;setNearbyZone(zone);}const camOffset=new THREE.Vector3(Math.sin(yaw)*7,5,Math.cos(yaw)*7);camera.position.lerp(new THREE.Vector3(player.x+camOffset.x,player.y+camOffset.y,player.z+camOffset.z),.12);camera.lookAt(player.x,1.0+pitch,player.z);people.forEach((p,i)=>{const phase=(frame*.0035+i*.31)%1;const a=shopperPaths[i%shopperPaths.length],b=shopperPaths[(i+1)%shopperPaths.length];p.position.x=THREE.MathUtils.lerp(a[0],b[0],phase);p.position.z=THREE.MathUtils.lerp(a[2],b[2],phase);p.rotation.y=Math.atan2(b[0]-a[0],b[2]-a[2]);p.children[1].position.y=1.25+Math.sin(frame*.12+i)*.018;});renderer.render(scene,camera);requestAnimationFrame(animate);};const raf=requestAnimationFrame(animate);
   return()=>{alive=false;outdoorRef.current=null;cancelAnimationFrame(raf);observer.disconnect();renderer.domElement.removeEventListener("pointerdown",down);renderer.domElement.removeEventListener("pointermove",move);renderer.domElement.removeEventListener("pointerup",up);renderer.domElement.removeEventListener("pointercancel",up);window.removeEventListener("keydown",keydown);window.removeEventListener("keyup",keyup);renderer.dispose();scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material;if(Array.isArray(m))m.forEach(v=>v.dispose());else m.dispose();}});el.removeChild(renderer.domElement);};
  },[storeName,customers]);
  return <div className="overflow-hidden rounded-xl border border-cyan-900/60 bg-[#101b35]">
