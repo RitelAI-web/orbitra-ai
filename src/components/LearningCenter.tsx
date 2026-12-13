@@ -30,8 +30,15 @@ function RetailVisualLab({title}:{title:string}){
 }
 
 function renderInline(text:string){
+ const cleaned=text
+  .replace(/\\([*_#])/g,"$1")
+  .replace(/\s+#+\s*$/g,"")
+  .replace(/(^|\s)\*{1,3}(?=\S)/g,"$1")
+  .replace(/(?<=\S)\*{1,3}(?=\s|$)/g,"")
+  .replace(/(^|\s)_{1,2}(?=\S)/g,"$1")
+  .replace(/(?<=\S)_{1,2}(?=\s|$)/g,"");
  const tokenPattern=/(\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_)/g;
- return text.split(tokenPattern).map((part,i)=>{
+ return cleaned.split(tokenPattern).map((part,i)=>{
   if((part.startsWith("**")&&part.endsWith("**"))||(part.startsWith("__")&&part.endsWith("__"))) return <strong key={i} className="font-semibold text-slate-900">{part.slice(2,-2)}</strong>;
   if((part.startsWith("*")&&part.endsWith("*"))||(part.startsWith("_")&&part.endsWith("_"))) return <em key={i} className="italic text-slate-700">{part.slice(1,-1)}</em>;
   return part;
