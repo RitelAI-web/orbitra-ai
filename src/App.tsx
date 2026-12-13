@@ -133,7 +133,6 @@ function App() {
 
   const [active, setActive] = useState("Beranda");
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [prompt, setPrompt] = useState("");
 
   if (!authReady) {
     return <div className="flex min-h-screen items-center justify-center bg-[#f7f9fc] text-sm text-slate-500">Menyiapkan ORBITRA…</div>;
@@ -250,16 +249,7 @@ function App() {
           ) : active === "AI Workspace" ? (
             <WorkspaceHub client={supabase} userId={authUser.id} />
           ) : active === "AI Assistant" ? (
-            <section className="panel soft-glow mx-auto max-w-3xl rounded-2xl p-5 sm:p-8">
-              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-100 to-violet-100 text-blue-700"><BrainCircuit size={25}/></div>
-              <h2 className="font-display text-xl font-bold">ORBITRA Assistant</h2>
-              <p className="mt-2 text-sm text-slate-500">Tanyakan kebutuhan ritel: materi dan konsep Semester I–VII, riset, strategi, operasional, keuangan, stok, pelanggan, pemasaran, atau pengembangan bisnis.</p>
-              <div className="mt-6 flex gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2">
-                <input value={prompt} onChange={e => setPrompt(e.target.value)} placeholder="Contoh: Jelaskan metode menghitung reorder point..." className="min-w-0 flex-1 bg-transparent px-2 text-sm outline-none placeholder:text-slate-400"/>
-                <button onClick={() => setPrompt("")} className="rounded-lg bg-blue-500 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-600">Kirim</button>
-              </div>
-              <p className="mt-3 text-[10px] text-slate-500">AI belum dihubungkan. Pesan belum dikirim atau diproses karena koneksi AI belum tersedia.</p>
-            </section>
+            <WorkspaceHub client={supabase} userId={authUser.id} />
           ) : (
             <>
               <section className="panel soft-glow relative overflow-hidden rounded-2xl p-5 sm:p-7">
