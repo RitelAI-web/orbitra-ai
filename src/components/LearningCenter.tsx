@@ -23,6 +23,19 @@ function RetailVisualLab({title}:{title:string}){
  </div><p className="mt-2 text-[10px] leading-5 text-slate-500">Angka pada lab adalah contoh latihan yang dapat diubah, bukan data aktual toko. Diagram merupakan ilustrasi konsep, bukan foto produk atau bukti lapangan.</p></div>;
 }
 
+function renderInline(text:string){
+ const parts=text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+ return parts.map((part,i)=>part.startsWith("**")&&part.endsWith("**")?<strong key={i} className="font-semibold text-slate-900">{part.slice(2,-2)}</strong>:part.startsWith("`")&&part.endsWith("`")?<code key={i} className="rounded bg-slate-100 px-1 py-0.5 text-[0.92em] text-violet-700">{part.slice(1,-1)}</code>:part);
+}
+function FormattedLesson({content}:{content:string}){
+ const lines=content.replace(/\r/g,"").split("\n");
+ const blocks:JSX.Element[]=[];let list:string[]=[];let listType:"ul"|"ol"="ul";
+ const flush=()=>{if(!list.length)return;const Tag=listType;blocks.push(<Tag key={blocks.length} className={Tag==="ul"?"my-2 list-disc space-y-1 pl-5":"my-2 list-decimal space-y-1 pl-5"}>{list.map((item,i)=><li key={i} className="pl-1">{renderInline(item)}</li>)}</Tag>);list=[];};
+ lines.forEach((raw,i)=>{const line=raw.trim();if(!line){flush();return;}if(/^[-*_]{3,}$/.test(line)){flush();blocks.push(<hr key={i} className="my-4 border-slate-200"/>);return;}
+ const h=line.match(/^(#{1,3})\s+(.+)$/);if(h){flush();const level=h[1].length;const cls=level===1?"mb-3 mt-5 text-lg font-bold tracking-tight text-slate-900":level===2?"mb-2 mt-4 text-sm font-bold text-slate-800":"mb-2 mt-3 text-xs font-bold text-slate-800";blocks.push(level===1?<h3 key={i} className={cls}>{renderInline(h[2])}</h3>:level===2?<h4 key={i} className={cls}>{renderInline(h[2])}</h4>:<h5 key={i} className={cls}>{renderInline(h[2])}</h5>);return;}
+ const bullet=line.match(/^[-*+]\s+(.+)$/);const numbered=line.match(/^\d+[.)]\s+(.+)$/);if(bullet||numbered){const type=numbered?"ol":"ul";if(list.length&&listType!==type)flush();listType=type;list.push((bullet??numbered)![1]);return;}flush();blocks.push(<p key={i} className="my-2 text-[13px] leading-7 text-slate-700">{renderInline(line)}</p>);});
+ flush();return <article className="lesson-content">{blocks}</article>;
+}
 export default function LearningCenter({client, userId}:{client:SupabaseClient|null;userId:string}) {
  const [semester,setSemester]=useState(1);
  const [courses,setCourses]=useState<Course[]>([]);
@@ -76,9 +89,9 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
    <div className="glass min-w-0 rounded-2xl p-4 sm:p-5">
     {!selected?<div className="py-10 text-center text-sm text-slate-500"><BookOpen size={28} className="mx-auto mb-3 text-blue-500"/>Pilih mata kuliah untuk membuka materi dan tantangan.</div>:<>
      <h3 className="font-display text-lg font-bold">{selected.title}</h3><p className="mt-2 text-xs leading-5 text-slate-500">{selected.summary}</p>
-     <div className="my-4 whitespace-pre-wrap rounded-xl border border-slate-200 bg-white p-4 text-xs leading-6 text-slate-700">{selected.content}</div><RetailVisualLab title={selected.title}/>
+     <div className="my-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-6"><FormattedLesson content={selected.content}/></div><RetailVisualLab title={selected.title}/>
      {missionByDoc.has(selected.id)&&(()=>{const m=missionByDoc.get(selected.id)!;return <div className="rounded-xl border border-violet-100 bg-violet-50/60 p-4"><div className="mb-2 flex items-center gap-2 text-xs font-bold text-violet-800"><Gamepad2 size={16}/> Misi Simulator · +{m.reward_xp} XP</div><p className="text-xs leading-5">{m.briefing}</p><p className="mt-3 text-xs font-semibold">{m.decision_prompt}</p><div className="mt-3 space-y-2">{m.choices.map(c=><label key={c.id} className="flex cursor-pointer gap-2 rounded-lg border border-violet-100 bg-white p-3 text-xs"><input type="radio" name={m.id} checked={answer===c.id} onChange={()=>{setAnswer(c.id);setFeedback("");setScore(null)}}/>{c.label}</label>)}</div><button disabled={!answer} onClick={()=>void submit(m)} className="mt-3 rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white disabled:opacity-40">Kirim keputusan</button>{score!==null&&<div className="mt-3 rounded-lg bg-white p-3 text-xs"><b>Skor: {score}/100</b><p className="mt-1">{feedback}</p></div>}</div>})()}
-     <p className="mt-3 text-[10px] text-amber-700">Status editorial: draft pembelajaran. Materi perlu dilengkapi dan ditinjau dengan referensi akademik sebelum dinyatakan sebagai modul final.</p>
+     <p className="mt-3 rounded-lg bg-amber-50 p-3 text-[10px] leading-5 text-amber-800">Catatan akademik: materi ini merupakan bahan pembelajaran yang masih perlu proses peninjauan dan pencantuman referensi sebelum dipublikasikan sebagai kurikulum final.</p>
     </>}
    </div>
   </div>}
