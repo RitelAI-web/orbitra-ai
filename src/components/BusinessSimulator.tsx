@@ -11,7 +11,7 @@ const money = (n:number) => new Intl.NumberFormat("id-ID",{style:"currency",curr
 export default function BusinessSimulator({client,userId}:{client:SupabaseClient|null;userId:string}) {
  const [sims,setSims]=useState<Sim[]>([]),[active,setActive]=useState<Sim|null>(null),[products,setProducts]=useState<Product[]>([]),[txs,setTxs]=useState<Tx[]>([]);
  const [title,setTitle]=useState("Toko Ritel Pertamaku"),[capital,setCapital]=useState("100000000"),[retailType,setRetailType]=useState("minimarket");
- const [name,setName]=useState("Air Mineral 600ml"),[category,setCategory]=useState("Minuman"),[cost,setCost]=useState("2500"),[price,setPrice]=useState("4000"),[stock,setStock]=useState("0");
+ const [name,setName]=useState("Air Mineral 600ml"),[category,setCategory]=useState("Minuman"),[cost,setCost]=useState("2500"),[price,setPrice]=useState("4000");
  const [chosen,setChosen]=useState(""),[qty,setQty]=useState("10"),[expense,setExpense]=useState(""),[expenseAmount,setExpenseAmount]=useState("");
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[notice,setNotice]=useState("");
  async function loadSims(){if(!client)return;const {data,error}=await client.from("simulations").select("id,title,retail_type,initial_capital,cash_balance,status").order("created_at",{ascending:false});if(error){setNotice("Gagal memuat simulasi: "+error.message);return;}setSims((data??[]) as Sim[]);}
@@ -20,7 +20,6 @@ export default function BusinessSimulator({client,userId}:{client:SupabaseClient
  useEffect(()=>{if(active)void loadDetails(active.id)},[active?.id]);
  const selectedProduct=products.find(p=>p.id===chosen);
  const sales=txs.filter(t=>t.transaction_type==="sale").reduce((a,t)=>a+Number(t.amount),0);
- const purchases=txs.filter(t=>t.transaction_type==="purchase").reduce((a,t)=>a+Number(t.amount),0);
  const expenses=txs.filter(t=>t.transaction_type==="expense").reduce((a,t)=>a+Number(t.amount),0);
  const inventoryValue=useMemo(()=>products.reduce((a,p)=>a+Number(p.stock)*Number(p.cost_price),0),[products]);
  async function createSimulation(){if(!client||!title.trim()||Number(capital)<=0)return;setBusy(true);setNotice("");const {data,error}=await client.from("simulations").insert({owner_id:userId,title:title.trim(),retail_type:retailType,initial_capital:Number(capital),cash_balance:Number(capital),status:"active"}).select("id,title,retail_type,initial_capital,cash_balance,status").single();if(error)setNotice(error.message);else{const sim=data as Sim;setActive(sim);setSims(v=>[sim,...v]);setProducts([]);setTxs([]);setNotice("Simulasi berhasil dibuat. Modal awal tercatat.");}setBusy(false);}
