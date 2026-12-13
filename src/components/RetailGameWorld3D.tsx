@@ -48,7 +48,6 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,
   for(let i=0;i<7;i++){const tree=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,1.3,8),mat("#80532e"));trunk.position.y=.65;tree.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(.85,10,8),mat("#34834b"));crown.position.y=1.65;tree.add(crown);tree.position.set(i%2? -12:12,.0,-10-Math.floor(i/2)*8);outdoor.add(tree);}
 
   const floor= new THREE.Mesh(new THREE.BoxGeometry(16,.35,12),mat("#b8c9df",.32,.08));floor.position.y=-.2;floor.receiveShadow=true;root.add(floor);
-  const entranceMat=new THREE.MeshStandardMaterial({color:"#b9d7e8",roughness:.18,metalness:.22,transparent:true,opacity:.28});
   const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(15.8,11.8),mat("#f4f7fb",.88));ceiling.rotation.x=Math.PI/2;ceiling.position.set(0,4.05,0);root.add(ceiling);
   for(const x of [-7,-3.5,0,3.5,7]){const beam=new THREE.Mesh(new RoundedBoxGeometry(.08,.12,11.4,3,.025),trim);beam.position.set(x,3.88,0);root.add(beam);}
 
@@ -135,7 +134,7 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,
   // decorative lamps
   for(const x of [-5,0,5]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,2.6,10),trim);pole.position.set(x,3.1,-4.8);root.add(pole);const lamp=new THREE.PointLight(0x8beeff,14,6);lamp.position.set(x,3.8,-4.6);root.add(lamp);}
   // Shoppers follow aisle-to-checkout waypoints, pause at displays, then return to the queue.
-  type ShopperAgent={group:THREE.Group;legs:THREE.Mesh[];arms:THREE.Mesh[];route:THREE.Vector3[];target:number;wait:number;phase:"browsing"|"queue"|"checkout"|"leaving";basket:THREE.Mesh};
+  type ShopperAgent={group:THREE.Group;legs:THREE.Mesh[];arms:THREE.Mesh[];route:THREE.Vector3[];target:number;wait:number;phase:"browsing"|"queue"|"checkout"|"leaving";basket:THREE.Object3D};
   const shoppers:ShopperAgent[]=[];const queueLine:ShopperAgent[]=[];const count=Math.max(3,Math.min(10,Math.ceil(customers/7)||3));
   const routes=[[new THREE.Vector3(-6,0,3.8),new THREE.Vector3(-5.5,0,-3.4),new THREE.Vector3(-1.8,0,-.2),new THREE.Vector3(3.4,0,-1.7),new THREE.Vector3(0,0,4.4)],[new THREE.Vector3(0,0,4.4),new THREE.Vector3(-2,0,-1.8),new THREE.Vector3(1.5,0,-3.3),new THREE.Vector3(4.1,0,-1.7),new THREE.Vector3(0,0,4.4)],[new THREE.Vector3(6,0,3.8),new THREE.Vector3(5.5,0,-3.3),new THREE.Vector3(1,0,.3),new THREE.Vector3(4.8,0,-1.7),new THREE.Vector3(0,0,4.4)]];
   for(let i=0;i<count;i++){
