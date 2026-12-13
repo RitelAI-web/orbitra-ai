@@ -37,6 +37,28 @@ jobs:
         run: npm run build
       - name: Generate Android project
         run: npx cap add android
+      - name: Register Android OAuth deep link
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          intent = '''
+                  <intent-filter>
+                      <action android:name="android.intent.action.VIEW" />
+                      <category android:name="android.intent.category.DEFAULT" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="com.orbitra.ai" android:host="login-callback" />
+                  </intent-filter>'''
+          if 'android:host="login-callback"' not in s:
+              pattern = r'(<activity\\b[^>]*android:name="[^"]*MainActivity"[^>]*>)'
+              s, count = re.subn(pattern, r'\\1' + intent, s, count=1)
+              if count != 1:
+                  raise SystemExit("Could not find MainActivity in generated AndroidManifest.xml")
+              p.write_text(s)
+          print("OAuth deep-link intent filter registered.")
+          PY
       - name: Sync Capacitor
         run: npx cap sync android
       - name: Build debug APK
