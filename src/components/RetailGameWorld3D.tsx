@@ -64,7 +64,6 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,
    }
   }
   // Bright tiled floor and large front windows make the shop read as a real retail interior.
-  const tileMat=mat("#dbe6f2",.82);
   for(let x=-7;x<=7;x+=1.4){const line=new THREE.Mesh(new THREE.BoxGeometry(.012,.006,10.8),mat("#b9c9dc"));line.position.set(x,.0,0);root.add(line);}
   for(let z=-5;z<=5;z+=1.35){const line=new THREE.Mesh(new THREE.BoxGeometry(15.4,.006,.012),mat("#b9c9dc"));line.position.set(0,.0,z);root.add(line);}
   for(const x of [-6.5,-3.2,0,3.2,6.5]){const window=new THREE.Mesh(new THREE.PlaneGeometry(2.5,2.6),new THREE.MeshStandardMaterial({color:"#9bdcf5",roughness:.2,metalness:.1,transparent:true,opacity:.38}));window.position.set(x,2.1,-5.82);root.add(window);}
