@@ -17,12 +17,13 @@ export default function AuthPanel({ supabase, configured }: Props) {
       return;
     }
     setBusy(true);
-    const native = Capacitor.getPlatform() === "android" || Capacitor.isNativePlatform();
+    const native = Capacitor.isNativePlatform();
     const { data, error: authError } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
         redirectTo: native ? "com.orbitra.ai://login-callback" : window.location.origin + "/",
-        skipBrowserRedirect: native
+        skipBrowserRedirect: native,
+        queryParams: { prompt: "select_account" }
       }
     });
     if (authError) {
