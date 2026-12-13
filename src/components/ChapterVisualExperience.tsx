@@ -79,7 +79,7 @@ export default function ChapterVisualExperience({ title, keyTerms = [], objectiv
           </svg>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
-          {labels.map((term) => <span key={term} className="rounded-full border border-white/10 bg-white/10 px-2.5 py-1 text-[10px] text-slate-200">{term}</span>)}
+          {terms.map((term) => <span key={term} className="rounded-full border border-white/10 bg-white/10 px-2.5 py-1 text-[10px] text-slate-200">{term}</span>)}
         </div>
       </div>
 
