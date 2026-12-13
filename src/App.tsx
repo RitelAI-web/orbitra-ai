@@ -12,12 +12,13 @@ import AccountSettings from "./components/AccountSettings";
 import RetailPOS from "./components/RetailPOS";
 import FinanceAnalytics from "./components/FinanceAnalytics";
 import Procurement from "./components/Procurement";
+import StaffOperations from "./components/StaffOperations";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import {
   Activity, ArrowUpRight, BookOpen, Boxes, BrainCircuit, Building2, Receipt,
   ChevronRight, CircleHelp, LayoutDashboard, Menu,
   Package, Settings2, ShieldCheck, Sparkles, Store,
-  Users, Wallet, X, Truck
+  Users, Wallet, X, Truck, ClipboardList
 } from "lucide-react";
 
 type ModuleItem = { label: string; icon: typeof LayoutDashboard };
@@ -33,6 +34,7 @@ const modules: ModuleItem[] = [
   { label: "Produk & Merchandise", icon: Package },
   { label: "Kasir & Penjualan", icon: Receipt },
   { label: "Pemasok & Pembelian", icon: Truck },
+  { label: "Tim & Tugas", icon: ClipboardList },
   { label: "Pelanggan & Marketing", icon: Users },
   { label: "Pengaturan", icon: Settings2 }
 ];
@@ -213,6 +215,8 @@ function App() {
             <RetailPOS client={supabase} userId={authUser.id} />
           ) : active === "Keuangan" || active === "Analitik Ritel" ? (
             <FinanceAnalytics client={supabase} userId={authUser.id} />
+           ) : active === "Tim & Tugas" ? (
+            <StaffOperations client={supabase} userId={authUser.id} />
           ) : active === "Pengaturan" ? (
             <AccountSettings client={supabase} user={authUser} />
           ) : active === "Pelanggan & Marketing" ? (
