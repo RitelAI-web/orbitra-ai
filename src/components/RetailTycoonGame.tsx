@@ -24,7 +24,7 @@ const events=[
  {name:"Hari normal",traffic:1,cost:0,text:"Aktivitas pasar berjalan normal."}
 ];
 function RetailStoreScene({storeName,day,customers,stock,onZone}:{storeName:string;day:number;customers:number;stock:number;onZone:(zone:string)=>void}){
- const [view,setView]=useState<"2D"|"3D">("2D");
+ const [view,setView]=useState<"2D"|"3D">("3D");
  const shoppers=Math.min(8,Math.max(2,Math.ceil(customers/12)));
  const zones=[{name:"Rak & persediaan",label:"Rak toko"},{name:"Kasir & penjualan",label:"Area kasir"},{name:"Promosi toko",label:"Area promosi"}];
  return <div className="overflow-hidden rounded-2xl border border-slate-700 bg-[#101b2e] p-3 text-white sm:p-4">
