@@ -1,19 +1,19 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { App as CapacitorApp } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
 import type { User } from "@supabase/supabase-js";
 import AuthPanel from "./components/AuthPanel";
-import KnowledgeBase from "./components/KnowledgeBase";
-import LearningCenter from "./components/LearningCenter";
-import BusinessSimulator from "./components/BusinessSimulator";
-import RetailOperations from "./components/RetailOperations";
-import CustomerMarketing from "./components/CustomerMarketing";
-import AccountSettings from "./components/AccountSettings";
-import RetailPOS from "./components/RetailPOS";
-import FinanceAnalytics from "./components/FinanceAnalytics";
-import Procurement from "./components/Procurement";
-import StaffOperations from "./components/StaffOperations";
-import RetailDashboard from "./components/RetailDashboard";
+const KnowledgeBase = lazy(() => import("./components/KnowledgeBase"));
+const LearningCenter = lazy(() => import("./components/LearningCenter"));
+const BusinessSimulator = lazy(() => import("./components/BusinessSimulator"));
+const RetailOperations = lazy(() => import("./components/RetailOperations"));
+const CustomerMarketing = lazy(() => import("./components/CustomerMarketing"));
+const AccountSettings = lazy(() => import("./components/AccountSettings"));
+const RetailPOS = lazy(() => import("./components/RetailPOS"));
+const FinanceAnalytics = lazy(() => import("./components/FinanceAnalytics"));
+const Procurement = lazy(() => import("./components/Procurement"));
+const StaffOperations = lazy(() => import("./components/StaffOperations"));
+const RetailDashboard = lazy(() => import("./components/RetailDashboard"));
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import {
   Activity, ArrowUpRight, BookOpen, Boxes, BrainCircuit, Building2, Receipt,
@@ -192,6 +192,7 @@ function App() {
             <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[10px] text-amber-800">Operasional & database terhubung · AI tahap akhir</div>
           </div>
 
+          <Suspense fallback={<div className="panel rounded-2xl p-6 text-sm text-slate-500">Memuat modul ORBITRA…</div>}>
           {active === "Beranda" && (
             <section className="mb-5 rounded-2xl border border-blue-100 bg-blue-50/70 p-4">
               <div className="text-[10px] font-bold tracking-[.16em] text-blue-600">Workspace sesuai peran</div>
@@ -261,6 +262,7 @@ function App() {
               </section>
             </>
           )}
+          </Suspense>
           <footer className="mt-10 border-t border-slate-200 py-5 text-center text-[10px] text-slate-500">ORBITRA · Unified Retail Intelligence Platform · Operational beta build</footer>
         </main>
       </div>
