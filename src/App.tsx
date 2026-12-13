@@ -5,6 +5,7 @@ import type { User } from "@supabase/supabase-js";
 import AuthPanel from "./components/AuthPanel";
 const LearningCenter = lazy(() => import("./components/LearningCenter"));
 const BusinessSimulator = lazy(() => import("./components/BusinessSimulator"));
+const RetailTycoonGame = lazy(() => import("./components/RetailTycoonGame"));
 const RetailOperations = lazy(() => import("./components/RetailOperations"));
 const CustomerMarketing = lazy(() => import("./components/CustomerMarketing"));
 const AccountSettings = lazy(() => import("./components/AccountSettings"));
@@ -28,6 +29,7 @@ const modules: ModuleItem[] = [
   { label: "AI Workspace", icon: BrainCircuit },
   { label: "Kurikulum S1–S7", icon: BookOpen },
   { label: "Simulator Bisnis", icon: Store },
+  { label: "Manajemen Bisnis", icon: Building2 },
   { label: "Analitik Ritel", icon: Activity },
   { label: "Keuangan", icon: Wallet },
   { label: "Persediaan", icon: Boxes },
@@ -203,7 +205,9 @@ function App() {
 
           {active === "Beranda" ? (
             <RetailDashboard client={supabase} userId={authUser.id} roleTitle={currentRoleGuidance.title} roleDescription={currentRoleGuidance.description} />
-          ) : active === "Simulator Bisnis" ? (
+           ) : active === "Simulator Bisnis" ? (
+            <RetailTycoonGame userId={authUser.id} />
+          ) : active === "Manajemen Bisnis" ? (
             <BusinessSimulator client={supabase} userId={authUser.id} />
           ) : active === "Kurikulum S1–S7" ? (
             <LearningCenter client={supabase} userId={authUser.id} />
