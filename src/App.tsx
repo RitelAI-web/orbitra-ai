@@ -207,10 +207,12 @@ function App() {
             <RetailOperations client={supabase} userId={authUser.id} mode="inventory" />
           ) : active === "Produk & Merchandise" ? (
             <RetailOperations client={supabase} userId={authUser.id} mode="products" />
-          ) : active === "Keuangan" ? (
-            <RetailOperations client={supabase} userId={authUser.id} mode="finance" />
-          ) : active === "Analitik Ritel" ? (
-            <RetailOperations client={supabase} userId={authUser.id} mode="analytics" />
+          ) : active === "Pemasok & Pembelian" ? (
+            <Procurement client={supabase} userId={authUser.id} />
+          ) : active === "Kasir & Penjualan" ? (
+            <RetailPOS client={supabase} userId={authUser.id} />
+          ) : active === "Keuangan" || active === "Analitik Ritel" ? (
+            <FinanceAnalytics client={supabase} userId={authUser.id} />
           ) : active === "Pengaturan" ? (
             <AccountSettings client={supabase} user={authUser} />
           ) : active === "Pelanggan & Marketing" ? (
