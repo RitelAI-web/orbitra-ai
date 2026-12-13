@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { MessageCircle, Megaphone, Plus, Users, Wallet } from "lucide-react";
+import { MessageCircle, Megaphone, Users, Wallet } from "lucide-react";
 
 type Org = { id: string; name: string };
 type Customer = { id: string; full_name: string; email: string|null; phone: string|null; segment: string; lifecycle_stage: string; marketing_consent: boolean };
