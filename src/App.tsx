@@ -148,7 +148,7 @@ function App() {
             </button>
             <div className="h-10 w-10 overflow-hidden rounded-xl shadow-lg shadow-blue-900/20"><img src="/icon.svg" alt="ORBITRA" className="h-full w-full object-cover"/></div>
             <div>
-              <div className="font-display text-[22px] font-semibold tracking-[-.075em] text-slate-900">orbitra<span className="ml-0.5 inline-block h-1.5 w-1.5 rounded-full bg-gradient-to-r from-cyan-400 to-violet-500 align-middle shadow-[0_0_9px_#60a5fa]"></span></div>
+              <div className="leading-none"><div className="brand-wordmark font-display text-[21px] font-bold tracking-[-.045em]">ORBITRA<span className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-gradient-to-r from-cyan-400 to-violet-500 align-middle shadow-[0_0_9px_#60a5fa]"></span></div><div className="mt-1 text-[8px] font-semibold uppercase tracking-[.16em] text-slate-400">Retail Intelligence Platform</div></div>
             </div>
           </div>
           <div className="hidden items-center gap-2 sm:flex">
@@ -166,8 +166,9 @@ function App() {
         <aside className={`fixed inset-y-[68px] left-0 z-20 w-[260px] border-r border-slate-200 bg-white p-4 transition-transform md:sticky md:top-[68px] md:block md:h-[calc(100vh-68px)] md:translate-x-0 ${mobileMenu ? "translate-x-0" : "-translate-x-full"}`}>
           <div className="mb-5 rounded-2xl border border-blue-100 bg-blue-50 p-3">
             <div className="mb-1 flex items-center gap-2 text-[10px] font-bold tracking-[.16em] text-blue-600"><Building2 size={13}/> Platform</div>
-            <div className="font-display text-sm font-semibold">ORBITRA</div>
-            <div className="mt-1 text-[11px] text-slate-500">Satu platform untuk semua kebutuhan ritel</div>
+            <div className="brand-wordmark font-display text-base font-bold tracking-[-.035em]">ORBITRA</div>
+            <div className="mt-1 text-[9px] font-semibold uppercase tracking-[.12em] text-blue-500">Retail Intelligence Platform</div>
+            <div className="mt-2 text-[11px] text-slate-500">Satu platform untuk semua kebutuhan ritel</div>
           </div>
           <div className="mb-2 px-2 text-[9px] font-bold tracking-[.2em] text-slate-400">Workspace</div>
           <nav className="space-y-1">
