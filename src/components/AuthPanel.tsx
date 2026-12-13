@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Browser } from "@capacitor/browser";
+import { Capacitor } from "@capacitor/core";
 import { Chrome, Orbit, ShieldCheck } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -15,16 +17,26 @@ export default function AuthPanel({ supabase, configured }: Props) {
       return;
     }
     setBusy(true);
-    const { error: authError } = await supabase.auth.signInWithOAuth({
+    const native = Capacitor.isNativePlatform();
+    const { data, error: authError } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: "com.orbitra.ai://login-callback",
-        skipBrowserRedirect: false
+        redirectTo: native ? "com.orbitra.ai://login-callback" : window.location.origin + "/",
+        skipBrowserRedirect: native
       }
     });
     if (authError) {
       setError(authError.message);
       setBusy(false);
+      return;
+    }
+    if (native && data.url) {
+      try {
+        await Browser.open({ url: data.url });
+      } catch (browserError) {
+        setError(browserError instanceof Error ? browserError.message : "Tidak dapat membuka browser login.");
+        setBusy(false);
+      }
     }
   }
 
