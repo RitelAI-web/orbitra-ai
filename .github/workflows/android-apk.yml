@@ -58,6 +58,8 @@ jobs:
           content = manifest.read_text()
           content = re.sub(r' android:(icon|roundIcon|label)="[^"]*"', "", content)
           content = content.replace("<application", '<application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:label="ORBITRA"', 1)
+          content = re.sub(r' android:launchMode="[^"]*"', "", content)
+          content = content.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:launchMode="singleTask"', 1)
           marker = "</activity>"
           intent = """
                   <intent-filter>
