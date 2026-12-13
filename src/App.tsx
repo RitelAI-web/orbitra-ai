@@ -140,11 +140,11 @@ function App() {
       <div className="mx-auto flex max-w-[1500px]">
         <aside className={`fixed inset-y-[68px] left-0 z-20 w-[260px] border-r border-slate-200 bg-white p-4 transition-transform md:sticky md:top-[68px] md:block md:h-[calc(100vh-68px)] md:translate-x-0 ${mobileMenu ? "translate-x-0" : "-translate-x-full"}`}>
           <div className="mb-5 rounded-2xl border border-blue-100 bg-blue-50 p-3">
-            <div className="mb-1 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.16em] text-blue-600"><Building2 size={13}/> Platform</div>
+            <div className="mb-1 flex items-center gap-2 text-[10px] font-bold tracking-[.16em] text-blue-600"><Building2 size={13}/> Platform</div>
             <div className="font-display text-sm font-semibold">ORBITRA</div>
             <div className="mt-1 text-[11px] text-slate-500">Satu platform untuk semua kebutuhan ritel</div>
           </div>
-          <div className="mb-2 px-2 text-[9px] font-bold uppercase tracking-[.2em] text-slate-400">Workspace</div>
+          <div className="mb-2 px-2 text-[9px] font-bold tracking-[.2em] text-slate-400">Workspace</div>
           <nav className="space-y-1">
             {modules.map(({label, icon: Icon}) => (
               <button key={label} onClick={() => {setActive(label); setMobileMenu(false);}} className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] transition ${active === label ? "bg-blue-50 font-semibold text-blue-700 ring-1 ring-blue-100" : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"}`}>
@@ -161,7 +161,7 @@ function App() {
         <main className="min-w-0 flex-1 px-4 py-6 sm:px-7 lg:px-9">
           <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <div className="mb-2 text-[10px] font-semibold uppercase tracking-[.2em] text-blue-500">ORBITRA intelligence / unified platform</div>
+              <div className="mb-2 text-[10px] font-semibold tracking-[.2em] text-blue-500">ORBITRA intelligence / unified platform</div>
               <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{active}</h1>
               <p className="mt-1 text-xs text-slate-500">Satu AI untuk seluruh ekosistem dan industri ritel.</p>
             </div>
@@ -170,7 +170,7 @@ function App() {
 
           {active === "Beranda" && (
             <section className="mb-5 rounded-2xl border border-blue-100 bg-blue-50/70 p-4">
-              <div className="text-[10px] font-bold uppercase tracking-[.16em] text-blue-600">Workspace sesuai peran</div>
+              <div className="text-[10px] font-bold tracking-[.16em] text-blue-600">Workspace sesuai peran</div>
               <h2 className="mt-1 font-display text-base font-bold text-slate-800">{currentRoleGuidance.title}</h2>
               <p className="mt-1 text-xs leading-5 text-slate-600">{currentRoleGuidance.description}</p>
             </section>
