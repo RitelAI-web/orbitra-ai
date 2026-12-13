@@ -1,10 +1,9 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { BookOpen, CheckCircle2, Gamepad2, GraduationCap, Search, Trophy } from "lucide-react";
+import { BookOpen, GraduationCap, Search } from "lucide-react";
 
 type Course = { id: string; title: string; summary: string; content: string; publication_status: string };
-type Mission = { id: string; document_id: string; semester: number; title: string; briefing: string; decision_prompt: string; choices: {id:string;label:string;feedback:string;score:number}[]; reward_xp: number; difficulty: string };
 type AssessmentOption = {id:string;label:string;correct:boolean;explanation:string};
 type AssessmentQuestion = {id:string;prompt:string;options:AssessmentOption[]};
 type Assessment = {id:string;document_id:string;title:string;questions:AssessmentQuestion[];passing_score:number};
@@ -178,7 +177,6 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
  const [semester,setSemester]=useState(1);
  const [audience,setAudience]=useState("owner");
  const [courses,setCourses]=useState<Course[]>([]);
- const [missions,setMissions]=useState<Mission[]>([]);
  const [assessments,setAssessments]=useState<Assessment[]>([]);
  const [selected,setSelected]=useState<Course|null>(null);
  const [chapters,setChapters]=useState<Chapter[]>([]);
@@ -187,26 +185,19 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
  const [chapterProgress,setChapterProgress]=useState<string[]>([]);
  const [chapterSaving,setChapterSaving]=useState(false);
  const [chapterNotice,setChapterNotice]=useState("");
- const [answer,setAnswer]=useState("");
- const [feedback,setFeedback]=useState("");
- const [score,setScore]=useState<number|null>(null);
- const [done,setDone]=useState<string[]>([]);
- const [earnedByMission,setEarnedByMission]=useState<Record<string,number>>({});
  const [query,setQuery]=useState("");
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
  useEffect(()=>{let alive=true; async function load(){
   if(!client){setError("Database belum dikonfigurasi.");setLoading(false);return;}
   setLoading(true);
-  const [{data:docs,error:de},{data:ms,error:me},{data:pr},{data:asData,error:ae}] = await Promise.all([
+  const [{data:docs,error:de},{data:asData,error:ae}] = await Promise.all([
    client.from("retail_knowledge_documents").select("id,title,summary,content,publication_status").eq("content_kind","course_material").like("title",`Semester ${semester} —%`).order("title"),
-   client.from("retail_learning_missions").select("id,document_id,semester,title,briefing,decision_prompt,choices,reward_xp,difficulty").eq("semester",semester).order("title"),
-   client.from("retail_learning_progress").select("mission_id,status,xp_earned").eq("user_id",userId),
    client.from("retail_learning_assessments").select("id,document_id,title,questions,passing_score")
   ]);
   if(!alive)return;
-  if(de||me||ae)setError("Materi, misi, atau evaluasi belum dapat dimuat. Periksa izin tabel dan koneksi.");
-  else {setCourses((docs??[]) as Course[]);setMissions((ms??[]) as Mission[]);setAssessments((asData??[]) as Assessment[]);setDone((pr??[]).filter((x:any)=>x.status==="completed").map((x:any)=>x.mission_id));setEarnedByMission(Object.fromEntries((pr??[]).map((x:any)=>[x.mission_id,x.xp_earned??0])));setSelected(null);setError("");}
+  if(de||ae)setError("Materi atau evaluasi belum dapat dimuat. Periksa izin tabel dan koneksi.");
+  else {setCourses((docs??[]) as Course[]);setAssessments((asData??[]) as Assessment[]);setSelected(null);setError("");}
   setLoading(false);
  } void load();return()=>{alive=false}},[client,semester,userId]);
  useEffect(()=>{let alive=true;async function loadChapters(){
@@ -221,17 +212,7 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
   if(alive)setChapterProgress((progress??[]).filter((x:any)=>x.status==="completed").map((x:any)=>x.chapter_id));
  }void loadChapters();return()=>{alive=false}},[client,selected?.id,userId]);
  const filtered=useMemo(()=>courses.filter(c=>!query||c.title.toLowerCase().includes(query.toLowerCase())),[courses,query]);
- const missionByDoc=new Map(missions.map(m=>[m.document_id,m]));
  const assessmentByDoc=new Map(assessments.map(a=>[a.document_id,a]));
- async function submit(m:Mission){
-  const choice=m.choices.find(c=>c.id===answer);if(!choice||!client)return;
-  const passed=choice.score>=70;
-  const earned=passed?Math.round(m.reward_xp*choice.score/100):0;
-  setScore(choice.score);setFeedback(choice.feedback+(passed?" Lulus. XP berhasil diperoleh.":" Belum lulus: nilai minimum 70. Tinjau pembahasan, lalu coba keputusan lagi."));
-  const {error:saveError}=await client.from("retail_learning_progress").upsert({user_id:userId,mission_id:m.id,status:passed?"completed":"in_progress",score:choice.score,xp_earned:earned,answers:{choice:choice.id,reflection:choice.feedback},completed_at:new Date().toISOString()},{onConflict:"user_id,mission_id"});
-  if(!saveError){setDone(prev=>passed?(prev.includes(m.id)?prev:[...prev,m.id]):prev.filter(id=>id!==m.id));setEarnedByMission(prev=>({...prev,[m.id]:earned}));}else setFeedback(choice.feedback+" Progres belum tersimpan ke akun; coba lagi.");
- }
- const xp=Object.values(earnedByMission).reduce((n,value)=>n+value,0);
  async function completeChapter(chapter:Chapter){
   if(!client)return;
   setChapterSaving(true);setChapterNotice("");
@@ -245,21 +226,19 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
   <div className="panel soft-glow rounded-2xl p-5 sm:p-7">
    <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-[10px] font-semibold text-blue-700"><GraduationCap size={13}/> ORBITRA LEARNING QUEST</div>
    <h2 className="font-display text-2xl font-bold">Akademi Manajemen Bisnis Ritel</h2>
-   <p className="mt-2 text-xs leading-6 text-slate-500">Materi kurikulum Semester I–VII dan misi praktik terhubung. Pilih mata kuliah untuk membaca materi, lalu selesaikan tantangan untuk mengumpulkan XP.</p>
-   <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+   <p className="mt-2 text-xs leading-6 text-slate-500">Materi kurikulum Semester I–VII, studi kasus, latihan, dan evaluasi per mata kuliah. Pilih mata kuliah untuk belajar dan kerjakan soal evaluasi yang tersedia.</p>
+   <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
     <div className="glass rounded-xl p-4"><div className="text-[10px] text-slate-500">Mata kuliah semester ini</div><div className="mt-1 font-display text-2xl font-bold">{courses.length}</div></div>
-    <div className="glass rounded-xl p-4"><div className="text-[10px] text-slate-500">Misi selesai</div><div className="mt-1 font-display text-2xl font-bold">{missions.filter(m=>done.includes(m.id)).length}/{missions.length}</div></div>
-    <div className="glass col-span-2 rounded-xl p-4 sm:col-span-1"><div className="text-[10px] text-slate-500">XP terkumpul</div><div className="mt-1 flex items-center gap-2 font-display text-2xl font-bold"><Trophy size={18} className="text-amber-500"/>{xp}</div></div>
-   </div>
-  </div>
+    <div className="glass rounded-xl p-4"><div className="text-[10px] text-slate-500">Evaluasi tersedia</div><div className="mt-1 font-display text-2xl font-bold">{assessments.length}</div></div>
+   </div>  </div>
   <div className="rounded-2xl border border-blue-100 bg-white p-4"><p className="text-[10px] font-bold tracking-wider text-blue-700">PILIH JALUR BELAJAR</p><h3 className="mt-1 text-sm font-bold text-slate-900">ORBITRA untuk setiap peran</h3><div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">{[{id:"student",label:"Mahasiswa",desc:"Belajar konsep, tugas, dan praktik."},{id:"lecturer",label:"Dosen / Pengajar",desc:"Mengajar, memberi studi kasus, dan evaluasi."},{id:"entrepreneur",label:"Pengusaha",desc:"Menguji ide, pasar, dan model bisnis."},{id:"owner",label:"Owner / Manajer",desc:"Mengelola cabang, tim, KPI, dan profit."}].map(p=><button key={p.id} onClick={()=>setAudience(p.id)} className={"rounded-xl border p-3 text-left "+(audience===p.id?"border-blue-500 bg-blue-50":"border-slate-200 bg-white")}><span className="block text-xs font-bold text-slate-800">{p.label}</span><span className="mt-1 block text-[10px] leading-4 text-slate-500">{p.desc}</span></button>)}</div><p className="mt-3 text-[11px] leading-5 text-slate-600">{audience==="student"?"Fokus: literasi dasar, materi kuliah, latihan, kuis, proyek, dan portofolio.":audience==="lecturer"?"Fokus: bahan ajar, diskusi kelas, studi kasus, rubrik, dan evaluasi pembelajaran.":audience==="entrepreneur"?"Fokus: validasi ide, riset pasar, unit economics, model bisnis, dan eksperimen.":"Fokus: dashboard operasional, arus kas, stok, SDM, pelanggan, KPI, dan ekspansi."}</p></div>
   <div className="flex flex-wrap gap-2">{semesterNames.map((n,i)=><button key={n} onClick={()=>setSemester(i+1)} className={`rounded-xl border px-3 py-2 text-xs font-semibold ${semester===i+1?"border-blue-500 bg-blue-500 text-white":"border-slate-200 bg-white text-slate-600"}`}>{n}</button>)}</div>
   <div className="relative"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cari mata kuliah..." className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-9 pr-4 text-sm outline-none"/></div>
   {loading&&<p className="text-sm text-slate-500">Memuat materi dan misi…</p>}{error&&<p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-800">{error}</p>}
   {!loading&&!error&&<div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-   <div className="space-y-2">{filtered.map(c=>{const m=missionByDoc.get(c.id);return <button key={c.id} onClick={()=>{setSelected(c);setAnswer("");setFeedback("");setScore(null)}} className={`w-full rounded-xl border p-3 text-left ${selected?.id===c.id?"border-blue-400 bg-blue-50":"border-slate-200 bg-white"}`}><div className="flex items-start gap-2"><BookOpen size={16} className="mt-0.5 shrink-0 text-blue-600"/><span className="min-w-0 flex-1"><span className="block text-xs font-semibold">{c.title.replace(/^Semester [1-7] — /,"")}</span><span className="mt-1 block text-[10px] text-slate-500">{m?(done.includes(m.id)?"Misi selesai":"Materi + misi praktik"):"Materi tersedia"}</span></span>{m&&done.includes(m.id)&&<CheckCircle2 size={16} className="text-emerald-600"/>}</div></button>})}</div>
+   <div className="space-y-2">{filtered.map(c=><button key={c.id} onClick={()=>{setSelected(c)}} className={`w-full rounded-xl border p-3 text-left ${selected?.id===c.id?"border-blue-400 bg-blue-50":"border-slate-200 bg-white"}`}><div className="flex items-start gap-2"><BookOpen size={16} className="mt-0.5 shrink-0 text-blue-600"/><span className="min-w-0 flex-1"><span className="block text-xs font-semibold">{c.title.replace(/^Semester [1-7] — /,"")}</span><span className="mt-1 block text-[10px] text-slate-500">{assessmentByDoc.has(c.id)?"Materi + evaluasi tersedia":"Materi tersedia"}</span></span></div></button>)}</div>
    <div className="glass min-w-0 rounded-2xl p-4 sm:p-5">
-    {!selected?<div className="py-10 text-center text-sm text-slate-500"><BookOpen size={28} className="mx-auto mb-3 text-blue-500"/>Pilih mata kuliah untuk membuka materi dan tantangan.</div>:<>
+    {!selected?<div className="py-10 text-center text-sm text-slate-500"><BookOpen size={28} className="mx-auto mb-3 text-blue-500"/>Pilih mata kuliah untuk membuka materi dan evaluasi.</div>:<>
      <h3 className="font-display text-lg font-bold">{selected.title}</h3><p className="mt-2 text-xs leading-5 text-slate-500">{selected.summary}</p>
      <div className="my-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-6"><FormattedLesson content={selected.content}/></div>
      <section className="my-5 rounded-2xl border border-blue-100 bg-white p-4">
@@ -274,7 +253,6 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3"><span className="text-[10px] text-slate-500">{chapterProgress.includes(activeChapter.id)?"Progres bab tersimpan":"Selesaikan materi dan latihan untuk mencatat progres."}</span><button onClick={()=>void completeChapter(activeChapter)} disabled={chapterSaving||chapterProgress.includes(activeChapter.id)||!activeChapter.content.trim()} className="rounded-lg bg-emerald-700 px-3 py-2 text-[11px] font-semibold text-white disabled:opacity-40">{chapterSaving?"Menyimpan…":chapterProgress.includes(activeChapter.id)?"Bab selesai ✓":"Tandai bab selesai"}</button></div>{chapterNotice&&<p className="mt-2 text-[11px] text-slate-600">{chapterNotice}</p>}
       </div>}
      </section>
-     {missionByDoc.has(selected.id)&&(()=>{const m=missionByDoc.get(selected.id)!;return <div className="rounded-xl border border-violet-100 bg-violet-50/60 p-4"><div className="mb-2 flex items-center gap-2 text-xs font-bold text-violet-800"><Gamepad2 size={16}/> Misi Simulator · +{m.reward_xp} XP</div><p className="text-xs leading-5">{m.briefing}</p><p className="mt-3 text-xs font-semibold">{m.decision_prompt}</p><div className="mt-3 space-y-2">{m.choices.map(c=><label key={c.id} className="flex cursor-pointer gap-2 rounded-lg border border-violet-100 bg-white p-3 text-xs"><input type="radio" name={m.id} checked={answer===c.id} onChange={()=>{setAnswer(c.id);setFeedback("");setScore(null)}}/>{c.label}</label>)}</div><button disabled={!answer} onClick={()=>void submit(m)} className="mt-3 rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white disabled:opacity-40">Kirim keputusan</button>{score!==null&&<div className="mt-3 rounded-lg bg-white p-3 text-xs"><b>Skor: {score}/100</b><p className="mt-1">{feedback}</p></div>}</div>})()}
      {assessmentByDoc.has(selected.id)&&<CourseAssessment client={client} userId={userId} assessment={assessmentByDoc.get(selected.id)!}/>}
      <p className="mt-3 rounded-lg bg-amber-50 p-3 text-[10px] leading-5 text-amber-800">Catatan akademik: materi ini merupakan bahan pembelajaran yang masih perlu proses peninjauan dan pencantuman referensi sebelum dipublikasikan sebagai kurikulum final.</p>
     </>}
