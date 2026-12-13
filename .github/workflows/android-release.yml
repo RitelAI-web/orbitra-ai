@@ -1,4 +1,4 @@
-name: Android release bundle
+name: Android APK download
 
 on:
   workflow_dispatch:
@@ -9,12 +9,11 @@ on:
       - "public/**"
       - "index.html"
       - "package.json"
-      - "package-lock.json"
       - "capacitor.config.ts"
       - ".github/workflows/android-release.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-android:
@@ -39,15 +38,17 @@ jobs:
         run: npx cap add android
       - name: Sync Capacitor
         run: npx cap sync android
-      - name: Build Android App Bundle
+      - name: Build installable Android APK
         working-directory: android
         run: |
           chmod +x ./gradlew
-          ./gradlew bundleRelease
-      - name: Upload unsigned AAB for signing
-        uses: actions/upload-artifact@v4
+          ./gradlew assembleDebug
+      - name: Publish direct APK download
+        uses: softprops/action-gh-release@v2
         with:
-          name: orbitra-android-unsigned-aab
-          path: android/app/build/outputs/bundle/release/app-release.aab
-          if-no-files-found: error
-          retention-days: 14
+          tag_name: android-beta
+          name: ORBITRA Android Beta
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          files: android/app/build/outputs/apk/debug/app-debug.apk
