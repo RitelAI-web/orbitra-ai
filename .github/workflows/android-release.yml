@@ -39,6 +39,25 @@ jobs:
         run: npm run build
       - name: Generate Android project
         run: npx cap add android
+      - name: Register ORBITRA OAuth deep link
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          marker = "</activity>"
+          intent = """
+                  <intent-filter>
+                      <action android:name="android.intent.action.VIEW" />
+                      <category android:name="android.intent.category.DEFAULT" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="com.orbitra.ai" android:host="login-callback" />
+                  </intent-filter>
+          """
+          if 'android:host="login-callback"' not in s:
+              s = s.replace(marker, intent + "\\n        " + marker, 1)
+          p.write_text(s)
+          PY
       - name: Sync Capacitor
         run: npx cap sync android
       - name: Build installable Android APK
