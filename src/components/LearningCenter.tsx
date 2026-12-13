@@ -51,6 +51,67 @@ function FormattedLesson({content}:{content:string}){
  }
  flush();return <article className="lesson-content max-w-none">{blocks}</article>;
 }
+const capstoneStages=[
+ {title:"Konsep & model bisnis",prompt:"Tentukan format ritel, proposisi nilai, masalah pelanggan yang diselesaikan, produk utama, keunggulan, dan model pendapatan. Jelaskan asumsi awal."},
+ {title:"Riset pasar & pelanggan",prompt:"Tentukan target segmen, kebutuhan, ukuran pasar yang dapat dijangkau, kompetitor, metode riset, dan bukti yang perlu dikumpulkan."},
+ {title:"Lokasi & pengalaman toko",prompt:"Pilih lokasi/kanal, jelaskan trade area, akses, layout, alur pelanggan, kapasitas, dan alasan pemilihan berdasarkan kriteria."},
+ {title:"Produk, pemasok & stok",prompt:"Susun kategori dan assortment awal, kriteria pemasok, kebijakan pembelian, lead time, safety stock, dan proses penerimaan."},
+ {title:"Operasi, SDM & layanan",prompt:"Buat alur buka-tutup toko, SOP kasir dan layanan, struktur tim, roster, pelatihan, kontrol mutu, dan penanganan keluhan."},
+ {title:"Harga, modal & keuangan",prompt:"Buat asumsi modal awal, HPP, harga, margin kontribusi, biaya tetap/variabel, proyeksi arus kas, BEP, dan skenario risiko."},
+ {title:"Rencana peluncuran & KPI",prompt:"Susun timeline 90 hari, anggaran peluncuran, dashboard KPI, risiko utama, pemilik tindakan, kriteria go/no-go, dan rencana evaluasi."}
+];
+function RetailCapstone({client,userId}:{client:SupabaseClient|null;userId:string}){
+ const [projectId,setProjectId]=useState("");
+ const [projectTitle,setProjectTitle]=useState("Rencana Bisnis Ritel Saya");
+ const [stageWork,setStageWork]=useState<Record<string,string>>({});
+ const [stage,setStage]=useState(0);
+ const [loading,setLoading]=useState(true);
+ const [saving,setSaving]=useState(false);
+ const [notice,setNotice]=useState("");
+ useEffect(()=>{let alive=true;(async()=>{
+  if(!client){setLoading(false);return;}
+  const {data,error}=await client.from("retail_learning_capstone_projects").select("id,title,current_stage,stage_work,status").eq("user_id",userId).order("updated_at",{ascending:false}).limit(1).maybeSingle();
+  if(!alive)return;
+  if(error)setNotice("Proyek akhir belum dapat dimuat.");
+  else if(data){setProjectId(data.id);setProjectTitle(data.title);setStageWork((data.stage_work??{}) as Record<string,string>);setStage(Math.max(0,Math.min(6,(data.current_stage??1)-1)));if(data.status==="submitted")setNotice("Proyek akhir sudah dikirim. Anda tetap dapat memperbarui rancangan.");}
+  setLoading(false);
+ })();return()=>{alive=false}},[client,userId]);
+ const completed=capstoneStages.filter((_,i)=>(stageWork[String(i)]??"").trim().length>=80).length;
+ async function save(submit=false){
+  if(!client)return;
+  if(submit&&completed!==7){setNotice("Lengkapi seluruh 7 tahap (minimal 80 karakter per tahap) sebelum mengirim proyek akhir.");return;}
+  setSaving(true);setNotice("");
+  const payload={user_id:userId,title:projectTitle.trim()||"Rencana Bisnis Ritel Saya",current_stage:stage+1,stage_work:stageWork,status:submit?"submitted":"in_progress",updated_at:new Date().toISOString()};
+  const result=projectId
+   ? await client.from("retail_learning_capstone_projects").update(payload).eq("id",projectId).eq("user_id",userId).select("id").single()
+   : await client.from("retail_learning_capstone_projects").insert(payload).select("id").single();
+  setSaving(false);
+  if(result.error){setNotice("Gagal menyimpan proyek: "+result.error.message);return;}
+  if(!projectId)setProjectId(result.data.id);
+  setNotice(submit?"Proyek akhir berhasil dikirim dan tersimpan.":"Tahap proyek berhasil disimpan ke akun.");
+ }
+ const current=capstoneStages[stage];
+ return <section className="panel soft-glow rounded-2xl p-5 sm:p-7">
+  <div className="flex flex-wrap items-start justify-between gap-3">
+   <div><div className="text-[10px] font-bold tracking-[.18em] text-violet-700">FINAL CAPSTONE · RETAIL BUSINESS BUILDER</div><h2 className="mt-1 font-display text-xl font-bold">Bangun bisnis ritel dari nol</h2><p className="mt-2 max-w-2xl text-xs leading-6 text-slate-500">Proyek akhir lintas Semester I–VII. Rancang bisnis, uji asumsi, susun operasi, hitung kelayakan, lalu siapkan rencana peluncuran. Pekerjaan tersimpan ke akun.</p></div>
+   <div className="rounded-xl bg-violet-50 px-3 py-2 text-right"><div className="text-[10px] text-violet-700">Tahap lengkap</div><div className="font-display text-xl font-bold text-violet-900">{completed}/7</div></div>
+  </div>
+  <label className="mt-5 block text-[11px] font-semibold text-slate-600">Nama proyek<input value={projectTitle} onChange={e=>setProjectTitle(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal outline-none focus:border-violet-400"/></label>
+  <div className="mt-4 grid grid-cols-7 gap-1.5">{capstoneStages.map((s,i)=><button key={s.title} onClick={()=>setStage(i)} title={s.title} className={"h-2.5 rounded-full "+((stageWork[String(i)]??"").trim().length>=80?"bg-emerald-500":stage===i?"bg-violet-500":"bg-slate-200")}/>)}</div>
+  <div className="mt-4 flex flex-wrap gap-2">{capstoneStages.map((s,i)=><button key={s.title} onClick={()=>setStage(i)} className={"rounded-lg border px-2.5 py-2 text-[10px] font-semibold "+(stage===i?"border-violet-500 bg-violet-50 text-violet-800":"border-slate-200 bg-white text-slate-500")}>{i+1}. {s.title}</button>)}</div>
+  <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
+   <div className="text-[10px] font-bold tracking-wider text-violet-700">TAHAP {stage+1} DARI 7</div>
+   <h3 className="mt-1 text-base font-bold text-slate-900">{current.title}</h3>
+   <p className="mt-2 text-xs leading-6 text-slate-600">{current.prompt}</p>
+   <textarea rows={7} value={stageWork[String(stage)]??""} onChange={e=>setStageWork(prev=>({...prev,[String(stage)]:e.target.value}))} placeholder="Tulis analisis, data/asumsi, keputusan, alasan, risiko, dan langkah tindak lanjut..." className="mt-3 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-6 outline-none focus:border-violet-400"/>
+   <div className="mt-2 flex flex-wrap items-center justify-between gap-2"><span className="text-[10px] text-slate-500">{(stageWork[String(stage)]??"").trim().length} karakter · target minimal 80 karakter</span><div className="flex gap-2"><button onClick={()=>setStage(Math.max(0,stage-1))} disabled={stage===0} className="rounded-lg border border-slate-200 px-3 py-2 text-[11px] font-semibold disabled:opacity-40">Sebelumnya</button><button onClick={()=>setStage(Math.min(6,stage+1))} disabled={stage===6} className="rounded-lg bg-slate-800 px-3 py-2 text-[11px] font-semibold text-white disabled:opacity-40">Tahap berikutnya</button></div></div>
+  </div>
+  <div className="mt-4 flex flex-wrap gap-2"><button onClick={()=>void save(false)} disabled={saving||loading} className="rounded-xl bg-violet-600 px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-50">{saving?"Menyimpan…":"Simpan progres proyek"}</button><button onClick={()=>void save(true)} disabled={saving||loading||completed!==7} className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-800 disabled:opacity-40">Kirim proyek akhir</button></div>
+  {notice&&<p className="mt-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-600">{notice}</p>}
+  <p className="mt-3 text-[10px] leading-5 text-slate-500">Rubrik evaluasi: kelayakan pasar 20%, konsistensi operasi 20%, kelayakan keuangan 25%, pengalaman pelanggan 15%, mitigasi risiko 10%, dan kualitas rencana eksekusi 10%. Pengiriman tersimpan sebagai status submitted; penilaian akademik final tetap memerlukan reviewer.</p>
+ </section>;
+}
+
 export default function LearningCenter({client, userId}:{client:SupabaseClient|null;userId:string}) {
  const [semester,setSemester]=useState(1);
  const [courses,setCourses]=useState<Course[]>([]);
@@ -113,5 +174,4 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
     </>}
    </div>
   </div>}
- </section>;
-}
+  <RetailCapstone client={client} userId={userId}/>\n </section>;\n}
