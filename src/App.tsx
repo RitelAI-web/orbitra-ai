@@ -3,11 +3,12 @@ import type { User } from "@supabase/supabase-js";
 import AuthPanel from "./components/AuthPanel";
 import KnowledgeBase from "./components/KnowledgeBase";
 import LearningCenter from "./components/LearningCenter";
+import BusinessSimulator from "./components/BusinessSimulator";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import {
   Activity, ArrowUpRight, BookOpen, Boxes, BrainCircuit, Building2,
-  ChevronRight, CircleHelp, GraduationCap, LayoutDashboard, Menu,
-  Package, Search, Settings2, ShieldCheck, Sparkles, Store,
+  ChevronRight, CircleHelp, LayoutDashboard, Menu,
+  Package, Settings2, ShieldCheck, Sparkles, Store,
   Users, Wallet, X
 } from "lucide-react";
 
@@ -25,16 +26,6 @@ const modules: ModuleItem[] = [
   { label: "Pelanggan & Marketing", icon: Users },
   { label: "Pengaturan", icon: Settings2 }
 ];
-
-const curriculum: Record<string, string[]> = {
-  "Semester I": ["Pendidikan Agama", "Bahasa Inggris", "Pancasila", "Pengantar Manajemen", "Bahasa Indonesia", "Masalah dan Inovasi Ritel", "Ilmu Kealaman Dasar", "Komunikasi Bisnis Ritel"],
-  "Semester II": ["Kewarganegaraan", "Komputer Terapan", "Bahasa Inggris Bisnis", "Pengantar Akuntansi", "Manajemen Pemasaran", "Akhlak dan Etika", "Manajemen SDM", "Filsafat Ilmu"],
-  "Semester III": ["Manajemen Keuangan", "Hukum Bisnis Ritel", "Manajemen Pemasaran Ritel", "Manajemen Operasi Ritel", "Perencanaan Merchandise", "Akuntansi Ritel", "Sistem Informasi Manajemen"],
-  "Semester IV": ["Pengantar Ekonomi Mikro", "Manajemen Pelayanan Ritel", "Analisis Lokasi Ritel", "Metode Riset Bisnis Ritel", "Aplikasi Statistik Bisnis Ritel", "Penulisan Ilmiah", "Sejarah Pendidikan dan PGRI"],
-  "Semester V": ["Pengantar Ekonomi Makro", "Manajemen Ekspor Impor", "Pengantar Logistik", "Periklanan dan Promosi Sosial", "Pembelian Ritel dan Merchandise", "Manajemen Hubungan Pelanggan", "Kewirausahaan"],
-  "Semester VI": ["Retail Consumer Insight", "Visual Merchandising", "Manajemen Rantai Pasok", "Ritel SIG dan Geodemografi", "Aplikasi Kewirausahaan", "Studi Kelayakan Bisnis Ritel", "Matematika Bisnis Ritel"],
-  "Semester VII": ["Strategi Ritel", "Strategi Karir Ritel", "Manajemen Penjualan Ritel", "Seminar Proposal", "Ritel Omnichannel", "Praktek Kerja Lapangan", "Manajemen Inovasi dan Teknologi", "Riset Ritel Terapan", "Periklanan Digital", "Visualisasi Data"]
-};
 
 function App() {
   const [authUser, setAuthUser] = useState<User | null>(null);
@@ -84,12 +75,6 @@ function App() {
   const [active, setActive] = useState("Beranda");
   const [mobileMenu, setMobileMenu] = useState(false);
   const [prompt, setPrompt] = useState("");
-  const [semester, setSemester] = useState("Semester I");
-  const [courseSearch, setCourseSearch] = useState("");
-  const filteredCourses = useMemo(
-    () => curriculum[semester].filter(course => course.toLowerCase().includes(courseSearch.toLowerCase())),
-    [semester, courseSearch]
-  );
 
   if (!authReady) {
     return <div className="flex min-h-screen items-center justify-center bg-[#f7f9fc] text-sm text-slate-500">Menyiapkan ORBITRA…</div>;
@@ -179,35 +164,10 @@ function App() {
 
           {active === "Basis Pengetahuan" ? (
             <KnowledgeBase client={supabase} />
-          ) : active === "Kurikulum S1–S7" || active === "Simulator Bisnis" ? (
-            <LearningCenter client={supabase} userId={authUser.id} />
+          ) : active === "Simulator Bisnis" ? (
+            <BusinessSimulator client={supabase} userId={authUser.id} />
           ) : active === "Kurikulum S1–S7" ? (
-            <section className="space-y-5">
-              <div className="panel soft-glow rounded-2xl p-5 sm:p-7">
-                <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-[10px] font-semibold text-blue-700"><GraduationCap size={13}/> KNOWLEDGE COVERAGE</div>
-                <h2 className="font-display text-2xl font-bold">Kurikulum Manajemen Bisnis Ritel</h2>
-                <p className="mt-2 max-w-3xl text-xs leading-6 text-slate-500 sm:text-sm">Daftar mata kuliah Semester I–VII sudah dimasukkan sebagai kerangka cakupan ORBITRA. Materi per bab, RPS, referensi, rumus, dan evaluasi akan diisi dari sumber akademik yang disetujui.</p>
-                <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  <div className="glass rounded-xl p-4"><div className="text-[10px] text-slate-500">Semester</div><div className="mt-1 font-display text-2xl font-bold">7</div></div>
-                  <div className="glass rounded-xl p-4"><div className="text-[10px] text-slate-500">Mata kuliah terdaftar</div><div className="mt-1 font-display text-2xl font-bold">54</div></div>
-                  <div className="glass col-span-2 rounded-xl p-4 sm:col-span-1"><div className="text-[10px] text-slate-500">Status materi</div><div className="mt-1 text-sm font-semibold text-amber-600">Menunggu sumber RPS</div></div>
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {Object.keys(curriculum).map((name) => <button key={name} onClick={() => setSemester(name)} className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${semester === name ? "border-blue-500 bg-blue-500 text-white" : "border-slate-200 bg-white text-slate-600 hover:border-blue-300"}`}>{name}</button>)}
-              </div>
-              <div className="glass rounded-2xl p-4 sm:p-6">
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                  <div><h3 className="font-display text-lg font-bold">{semester}</h3><p className="text-[11px] text-slate-500">{curriculum[semester].length} mata kuliah dalam daftar cakupan</p></div>
-                  <div className="relative w-full sm:w-64"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/><input value={courseSearch} onChange={e => setCourseSearch(e.target.value)} placeholder="Cari mata kuliah..." className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs outline-none focus:border-blue-400"/></div>
-                </div>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {filteredCourses.map((course, i) => <div key={course} className="flex items-center gap-3 rounded-xl border border-slate-100 bg-white p-3"><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-xs font-bold text-blue-700">{i + 1}</div><div className="min-w-0"><div className="text-xs font-semibold text-slate-800">{course}</div><div className="mt-1 text-[10px] text-amber-600">Kerangka terdaftar · Materi detail belum diverifikasi</div></div></div>)}
-                  {filteredCourses.length === 0 && <p className="py-6 text-center text-xs text-slate-500 sm:col-span-2">Mata kuliah tidak ditemukan.</p>}
-                </div>
-              </div>
-              <p className="text-[10px] leading-5 text-slate-500">Catatan: Semester VIII/Skripsi tidak termasuk cakupan inti ini. Metodologi riset dan penulisan ilmiah tetap tersedia sebagai kemampuan pendukung lintas semester.</p>
-            </section>
+            <LearningCenter client={supabase} userId={authUser.id} />
           ) : active === "AI Assistant" ? (
             <section className="panel soft-glow mx-auto max-w-3xl rounded-2xl p-5 sm:p-8">
               <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-100 to-violet-100 text-blue-700"><BrainCircuit size={25}/></div>
