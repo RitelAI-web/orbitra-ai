@@ -70,12 +70,15 @@ jobs:
           if 'android:host="login-callback"' not in content:
               content = content.replace(marker, intent + "\\n        " + marker, 1)
           manifest.write_text(content)
+          drawable = root / "drawable-nodpi"
+          drawable.mkdir(parents=True, exist_ok=True)
+          cairosvg.svg2png(bytestring=svg.encode(), write_to=str(drawable / "ic_orbitra_foreground.png"), output_width=432, output_height=432)
           adaptive = root / "mipmap-anydpi-v26"
           adaptive.mkdir(parents=True, exist_ok=True)
           adaptive_xml = """<?xml version="1.0" encoding="utf-8"?>
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
               <background android:drawable="@color/orbitra_launcher_background"/>
-              <foreground android:drawable="@mipmap/ic_launcher"/>
+              <foreground android:drawable="@drawable/ic_orbitra_foreground"/>
           </adaptive-icon>"""
           (adaptive / "ic_launcher.xml").write_text(adaptive_xml)
           (adaptive / "ic_launcher_round.xml").write_text(adaptive_xml)
