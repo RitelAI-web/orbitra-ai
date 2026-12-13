@@ -86,3 +86,8 @@ p, li, label, input, textarea { letter-spacing: -0.012em; }
 :root { --orbitra-font: "Space Grotesk", "Inter", sans-serif; }
 body, button, input, textarea, select { font-family: var(--orbitra-font); }
 h1, h2, h3, h4, h5, h6, .font-display, .brand-wordmark { font-family: var(--orbitra-font); }
+
+/* ORBITRA typography refresh: consistent bundled geometric type on web and Android. */
+:root { --orbitra-font: "Space Grotesk", "Inter", sans-serif; }
+body, button, input, textarea, select { font-family: var(--orbitra-font); }
+h1, h2, h3, h4, h5, h6, .font-display, .brand-wordmark { font-family: var(--orbitra-font); }
