@@ -146,7 +146,7 @@ function App() {
             <button className="rounded-xl border border-slate-200 p-2 md:hidden" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Buka menu">
               {mobileMenu ? <X size={19}/> : <Menu size={19}/>}
             </button>
-            <div className="h-10 w-10 overflow-hidden rounded-xl shadow-lg shadow-blue-900/20"><img src="/icon.svg" alt="ORBITRA" className="h-full w-full object-cover"/></div>
+            <div className="h-10 w-10 overflow-hidden rounded-xl shadow-lg shadow-blue-900/20"><img src="/icon.svg?v=2" alt="ORBITRA" className="h-full w-full object-cover"/></div>
             <div>
               <div className="leading-none"><div className="brand-wordmark font-display text-[21px] font-bold tracking-[-.045em]">ORBITRA<span className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-gradient-to-r from-cyan-400 to-violet-500 align-middle shadow-[0_0_9px_#60a5fa]"></span></div><div className="mt-1 text-[8px] font-semibold uppercase tracking-[.16em] text-slate-400">Retail Intelligence Platform</div></div>
             </div>
