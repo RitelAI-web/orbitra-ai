@@ -58,6 +58,17 @@ jobs:
           content = manifest.read_text()
           content = re.sub(r' android:(icon|roundIcon|label)="[^"]*"', "", content)
           content = content.replace("<application", '<application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:label="ORBITRA"', 1)
+          marker = "</activity>"
+          intent = """
+                  <intent-filter>
+                      <action android:name="android.intent.action.VIEW" />
+                      <category android:name="android.intent.category.DEFAULT" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="com.orbitra.ai" android:host="login-callback" />
+                  </intent-filter>
+          """
+          if 'android:host="login-callback"' not in content:
+              content = content.replace(marker, intent + "\\n        " + marker, 1)
           manifest.write_text(content)
           PY
       - name: Sync Capacitor
