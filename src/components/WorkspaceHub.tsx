@@ -37,8 +37,9 @@ export default function WorkspaceHub({client,userId}:{client:SupabaseClient|null
   if(!file)return;
   if(kind==="image"&&!file.type.startsWith("image/")){setNotice("Pilih berkas gambar.");return;}
   if(kind==="dataset"&&!file.name.toLowerCase().endsWith(".csv")){setNotice("Dataset saat ini menerima CSV agar kolom dan baris bisa dipratinjau dengan benar.");return;}
-  if(kind==="dataset"){const text=await file.text();const parsed=parseCsv(text);if(parsed.length<2){setNotice("CSV harus memiliki header dan minimal satu baris data.");return;}setDataset({name:file.name,headers:parsed[0],rows:parsed.slice(1)});}
-  await uploadFile(file,kind);
+  let datasetMeta:Record<string,unknown>|undefined;
+  if(kind==="dataset"){const text=await file.text();const parsed=parseCsv(text);if(parsed.length<2){setNotice("CSV harus memiliki header dan minimal satu baris data.");return;}const preview={name:file.name,headers:parsed[0],rows:parsed.slice(1)};setDataset(preview);datasetMeta={rows:preview.rows.length,columns:preview.headers.length,headers:preview.headers,preview:preview.rows.slice(0,5)};}
+  await uploadFile(file,kind,datasetMeta);
  }
  async function removeItem(item:Item){if(!client)return;setBusy(true);if(item.storage_path){const {error}=await client.storage.from("orbitra-workspace").remove([item.storage_path]);if(error){setBusy(false);setNotice("File tidak dapat dihapus: "+error.message);return;}}const {error}=await client.from("retail_workspace_items").delete().eq("id",item.id).eq("user_id",userId);setBusy(false);if(error){setNotice(error.message);return;}setItems(prev=>prev.filter(x=>x.id!==item.id));setNotice("Item dihapus dari Library.");}
  async function saveSimulation(){if(!client)return;setBusy(true);const payload={visitors,conversion,average_basket:basket,variable_cost:variable,fixed_cost:fixed,projected_revenue:revenue,contribution_per_transaction:contribution,break_even_transactions:bep};const {data,error}=await client.from("retail_workspace_items").insert({user_id:userId,item_type:"simulation",name:"Simulasi kelayakan "+new Date().toLocaleDateString("id-ID"),description:"Simulasi pendapatan, kontribusi, dan titik impas.",metadata:payload}).select("*").single();setBusy(false);if(error){setNotice("Skenario gagal disimpan: "+error.message);return;}setItems(prev=>[data as Item,...prev]);setNotice("Skenario tersimpan di Library.");}
