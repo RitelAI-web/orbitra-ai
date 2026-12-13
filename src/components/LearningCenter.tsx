@@ -156,7 +156,8 @@ function ChapterMedia({title,keyTerms=[]}:{title:string;keyTerms?:string[]}) {
   : /lokasi|layout|tata letak|merchandise|display|visual/.test(topic)
   ? {name:"Desain pengalaman toko",steps:["Zona masuk","Area display","Jalur belanja","Kasir"],note:"Tata letak mengarahkan alur pengunjung dan visibilitas produk."}
   : {name:"Kerangka keputusan ritel",steps:["Analisis","Perencanaan","Eksekusi","Evaluasi"],note:"Gunakan data, tetapkan keputusan, jalankan tindakan, lalu ukur hasilnya."};
- const diagramSteps=keyTerms.length>=4?keyTerms.slice(0,4):config.steps;\n const videoQuery=encodeURIComponent("retail management "+title+" tutorial case study");
+ const diagramSteps=keyTerms.length>=4?keyTerms.slice(0,4):config.steps;
+ const videoQuery=encodeURIComponent("retail management "+title+" tutorial case study");
  return <section className="mt-4 rounded-xl border border-indigo-100 bg-white p-3">
   <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-[10px] font-bold tracking-wider text-indigo-700">VISUAL BAB · ILUSTRASI KONSEP</p><p className="mt-1 text-xs font-semibold text-slate-800">{config.name}</p></div><a href={"https://www.youtube.com/results?search_query="+videoQuery} target="_blank" rel="noreferrer" className="rounded-lg bg-indigo-600 px-3 py-2 text-[10px] font-semibold text-white">Cari video pembelajaran ↗</a></div>
   <div className="mt-3 overflow-hidden rounded-xl border border-slate-100 bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 p-3 sm:p-4">
