@@ -158,11 +158,12 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
   const [{data:docs,error:de},{data:ms,error:me},{data:pr},{data:asData,error:ae}] = await Promise.all([
    client.from("retail_knowledge_documents").select("id,title,summary,content,publication_status").eq("content_kind","course_material").like("title",`Semester ${semester} —%`).order("title"),
    client.from("retail_learning_missions").select("id,document_id,semester,title,briefing,decision_prompt,choices,reward_xp,difficulty").eq("semester",semester).order("title"),
-   client.from("retail_learning_progress").select("mission_id,status,xp_earned").eq("user_id",userId)
+   client.from("retail_learning_progress").select("mission_id,status,xp_earned").eq("user_id",userId),
+   client.from("retail_learning_assessments").select("id,document_id,title,questions,passing_score")
   ]);
   if(!alive)return;
-  if(de||me)setError("Materi atau misi belum dapat dimuat. Periksa izin tabel dan koneksi.");
-  else {setCourses((docs??[]) as Course[]);setMissions((ms??[]) as Mission[]);setDone((pr??[]).filter((x:any)=>x.status==="completed").map((x:any)=>x.mission_id));setEarnedByMission(Object.fromEntries((pr??[]).map((x:any)=>[x.mission_id,x.xp_earned??0])));setSelected(null);setError("");}
+  if(de||me||ae)setError("Materi, misi, atau evaluasi belum dapat dimuat. Periksa izin tabel dan koneksi.");
+  else {setCourses((docs??[]) as Course[]);setMissions((ms??[]) as Mission[]);setAssessments((asData??[]) as Assessment[]);setDone((pr??[]).filter((x:any)=>x.status==="completed").map((x:any)=>x.mission_id));setEarnedByMission(Object.fromEntries((pr??[]).map((x:any)=>[x.mission_id,x.xp_earned??0])));setSelected(null);setError("");}
   setLoading(false);
  } void load();return()=>{alive=false}},[client,semester,userId]);
  const filtered=useMemo(()=>courses.filter(c=>!query||c.title.toLowerCase().includes(query.toLowerCase())),[courses,query]);
