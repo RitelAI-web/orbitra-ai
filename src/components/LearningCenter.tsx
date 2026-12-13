@@ -190,24 +190,6 @@ function buildRetailRounds(courseTitle:string,chapterTitle:string){
  ];
 }
 
-function RetailDecisionGame({courseTitle,chapterTitle}:{courseTitle:string;chapterTitle:string}){
- const retailGameRounds=useMemo(()=>buildRetailRounds(courseTitle,chapterTitle),[courseTitle,chapterTitle]);
- const [round,setRound]=useState(0),[score,setScore]=useState(0),[choice,setChoice]=useState<number|null>(null),[finished,setFinished]=useState(false);
- const current=retailGameRounds[round];
- function next(){if(choice===null)return;setScore(v=>v+current.options[choice].score);if(round===retailGameRounds.length-1)setFinished(true);else{setRound(v=>v+1);setChoice(null);}}
- function reset(){setRound(0);setScore(0);setChoice(null);setFinished(false);}
- return <section className="mt-5 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 via-white to-cyan-50 p-4 sm:p-5">
-  <div className="flex items-center justify-between gap-2"><div><p className="text-[10px] font-bold tracking-[.16em] text-violet-700">ORBITRA RETAIL QUEST</p><h4 className="mt-1 text-base font-bold text-slate-900">Game keputusan manajer toko</h4></div><span className="rounded-full bg-white px-3 py-1 text-[10px] font-bold text-violet-700">3 ronde · skor 0–300</span></div>
-  {!finished?<><div className="mt-3 flex gap-1.5">{retailGameRounds.map((r,i)=><div key={r.title} className={"h-1.5 flex-1 rounded-full "+(i<=round?"bg-violet-500":"bg-slate-200")}/>)}</div>
-   <div className="mt-4 rounded-xl border border-violet-100 bg-white p-3"><div className="flex items-center justify-between"><span className="text-[10px] font-bold text-violet-700">RONDE {round+1}/3</span><span className="text-[10px] text-slate-500">Skor sementara {score}</span></div><h5 className="mt-2 text-sm font-bold text-slate-900">{current.title}</h5><p className="mt-2 text-xs leading-6 text-slate-700">{current.brief}</p><p className="mt-3 text-xs font-bold text-slate-800">{current.question}</p>
-    <div className="mt-2 space-y-2">{current.options.map((o,i)=><button key={o.label} disabled={choice!==null} onClick={()=>setChoice(i)} className={"w-full rounded-lg border p-3 text-left text-xs leading-5 "+(choice===i?"border-violet-400 bg-violet-50 font-semibold":"border-slate-200 bg-white hover:border-violet-200")}>{o.label}</button>)}</div>
-    {choice!==null&&<div className={"mt-3 rounded-lg p-3 text-xs leading-5 "+(current.options[choice].score===100?"bg-emerald-50 text-emerald-900":"bg-amber-50 text-amber-900")}><b>{current.options[choice].score===100?"Keputusan tepat":"Perlu diperbaiki"} · +{current.options[choice].score} poin</b><p className="mt-1">{current.options[choice].feedback}</p></div>}
-    <button disabled={choice===null} onClick={next} className="mt-3 w-full rounded-lg bg-violet-700 px-4 py-3 text-xs font-bold text-white disabled:opacity-40">{round===2?"Lihat hasil akhir":"Lanjut ronde berikutnya"}</button>
-   </div></>:<div className="mt-4 rounded-xl border border-violet-100 bg-white p-4 text-center"><p className="text-[10px] font-bold tracking-wider text-violet-700">HASIL MISI</p><p className="mt-2 text-3xl font-bold text-slate-900">{score+ (choice===null?0:current.options[choice].score)} / 300</p><p className="mt-2 text-xs text-slate-600">{score+(choice===null?0:current.options[choice].score)>=240?"Manajer andal! Keputusan Anda menjaga stok, margin, dan layanan.":score+(choice===null?0:current.options[choice].score)>=150?"Cukup baik. Tinjau lagi dampak keputusan terhadap modal dan pelanggan.":"Perlu latihan lagi. Pelajari arus stok, margin, dan kapasitas layanan."}</p><button onClick={reset} className="mt-4 rounded-lg bg-violet-700 px-4 py-2.5 text-xs font-bold text-white">Main lagi</button></div>}
- </section>;
-}
-
-
 const enterpriseGameDomains=[
  {name:"Operasional & Persediaan",key:"inventory"},
  {name:"Keuangan & Akuntansi",key:"finance"},
