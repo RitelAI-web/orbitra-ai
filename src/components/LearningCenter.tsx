@@ -141,6 +141,24 @@ function RetailCapstone({client,userId}:{client:SupabaseClient|null;userId:strin
  </section>;
 }
 
+
+function ChapterMedia({title}:{title:string}) {
+ const topic=title.toLowerCase();
+ const visuals = /stok|persediaan|gudang|supply|logistik|rantai pasok/.test(topic)
+  ? [{label:"Operasi gudang & stok",src:"https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80"},{label:"Pengelolaan produk",src:"https://images.unsplash.com/photo-1607082349566-187342175e2f?auto=format&fit=crop&w=900&q=80"}]
+  : /kasir|penjualan|pos|transaksi|pembayaran/.test(topic)
+  ? [{label:"Transaksi ritel",src:"https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80"},{label:"Pengalaman pelanggan",src:"https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=80"}]
+  : /merchandise|display|layout|tata letak|visual/.test(topic)
+  ? [{label:"Display dan merchandising",src:"https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=80"},{label:"Pengalaman toko",src:"https://images.unsplash.com/photo-1604719312566-8912e9c8a213?auto=format&fit=crop&w=900&q=80"}]
+  : [{label:"Lingkungan bisnis ritel",src:"https://images.unsplash.com/photo-1604719312566-8912e9c8a213?auto=format&fit=crop&w=900&q=80"},{label:"Operasi toko modern",src:"https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=80"}];
+ const videoQuery=encodeURIComponent("retail management "+title+" tutorial case study");
+ return <section className="mt-4 rounded-xl border border-indigo-100 bg-white p-3">
+  <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-[10px] font-bold tracking-wider text-indigo-700">MEDIA PEMBELAJARAN</p><p className="mt-1 text-xs text-slate-600">Visual konteks untuk menghubungkan teori dengan praktik toko.</p></div><a href={"https://www.youtube.com/results?search_query="+videoQuery} target="_blank" rel="noreferrer" className="rounded-lg bg-indigo-600 px-3 py-2 text-[10px] font-semibold text-white">Cari video pembelajaran ↗</a></div>
+  <div className="mt-3 grid grid-cols-2 gap-2">{visuals.map(item=><figure key={item.label} className="overflow-hidden rounded-lg border border-slate-100 bg-slate-50"><img src={item.src} alt={item.label} loading="lazy" className="h-28 w-full object-cover"/><figcaption className="p-2 text-[10px] font-medium text-slate-600">{item.label}</figcaption></figure>)}</div>
+  <p className="mt-2 text-[9px] leading-4 text-slate-400">Video dibuka melalui hasil pencarian YouTube berdasarkan judul bab; belum merupakan video yang dikurasi atau diverifikasi ORBITRA.</p>
+ </section>;
+}
+
 export default function LearningCenter({client, userId}:{client:SupabaseClient|null;userId:string}) {
  const [semester,setSemester]=useState(1);
  const [courses,setCourses]=useState<Course[]>([]);
@@ -235,6 +253,7 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
        {Object.keys(activeChapter.case_study??{}).length>0&&<div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/70 p-3"><p className="text-[10px] font-bold tracking-wider text-amber-800">STUDI KASUS</p><p className="mt-1 text-xs font-semibold text-slate-800">{String(activeChapter.case_study.title??"Kasus terapan")}</p><p className="mt-2 text-xs leading-6 text-slate-700">{String(activeChapter.case_study.brief??"")}</p>{Array.isArray(activeChapter.case_study.discussion_questions)&&<ol className="mt-2 list-decimal space-y-1 pl-4 text-xs leading-5 text-slate-700">{(activeChapter.case_study.discussion_questions as string[]).map((q,i)=><li key={i}>{q}</li>)}</ol>}</div>}
        {activeChapter.exercises?.length>0&&<div className="mt-4 rounded-xl border border-blue-100 bg-blue-50/60 p-3"><p className="text-[10px] font-bold tracking-wider text-blue-800">LATIHAN DAN TUGAS</p>{activeChapter.exercises.map((ex:any,i)=><div key={i} className="mt-2 rounded-lg bg-white p-3"><p className="text-[10px] font-semibold uppercase text-blue-700">{ex.type??"Latihan"}</p><p className="mt-1 text-xs leading-6 text-slate-700">{ex.prompt??String(ex)}</p></div>)}</div>}
        {Object.keys(activeChapter.simulation??{}).length>0&&<div className="mt-4 rounded-xl border border-cyan-100 bg-cyan-50/60 p-3"><p className="text-[10px] font-bold tracking-wider text-cyan-800">PRAKTIKUM / SIMULASI</p><p className="mt-1 text-xs font-semibold text-slate-800">{String(activeChapter.simulation.title??"Praktikum")}</p><p className="mt-1 text-xs leading-6 text-slate-700">{String(activeChapter.simulation.description??"")}</p></div>}
+       <ChapterMedia title={activeChapter.title}/>
        <div className="mt-4"><p className="text-[10px] font-bold text-slate-600">Sumber ilmiah dan referensi bab</p>{chapterSources.filter(s=>s.chapter_id===activeChapter.id).length?chapterSources.filter(s=>s.chapter_id===activeChapter.id).map(s=><div key={s.id} className="mt-2 rounded-lg bg-white p-3 text-[11px] leading-5"><p className="font-semibold text-slate-800">{s.citation}</p>{s.doi&&<a className="text-blue-700 underline" href={"https://doi.org/"+s.doi} target="_blank" rel="noreferrer">DOI: {s.doi}</a>}{s.url&&<a className="ml-2 text-blue-700 underline" href={s.url} target="_blank" rel="noreferrer">Buka sumber</a>}</div>):<p className="mt-2 text-xs text-slate-500">Referensi terverifikasi untuk bab ini belum dimasukkan.</p>}</div>
        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3"><span className="text-[10px] text-slate-500">{chapterProgress.includes(activeChapter.id)?"Progres bab tersimpan":"Selesaikan materi dan latihan untuk mencatat progres."}</span><button onClick={()=>void completeChapter(activeChapter)} disabled={chapterSaving||chapterProgress.includes(activeChapter.id)||!activeChapter.content.trim()} className="rounded-lg bg-emerald-700 px-3 py-2 text-[11px] font-semibold text-white disabled:opacity-40">{chapterSaving?"Menyimpan…":chapterProgress.includes(activeChapter.id)?"Bab selesai ✓":"Tandai bab selesai"}</button></div>{chapterNotice&&<p className="mt-2 text-[11px] text-slate-600">{chapterNotice}</p>}
       </div>}
