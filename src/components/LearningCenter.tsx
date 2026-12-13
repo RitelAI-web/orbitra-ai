@@ -174,9 +174,9 @@ function ChapterMedia({title,keyTerms=[]}:{title:string;keyTerms?:string[]}) {
 
 
 function ChapterFlashcards({chapter}:{chapter:Chapter}){
- const plain=chapter.content.replace(/#{1,6}\\s*/g,"").replace(/\\*\\*/g,"").replace(/\\s+/g," ").trim();
+ const plain=chapter.content.replace(/#{1,6}\s*/g,"").replace(/\*\*/g,"").replace(/\s+/g," ").trim();
  const cards=(chapter.key_terms??[]).slice(0,12).map(term=>{
-  const sentence=plain.split(/(?<=[.!?])\\s+/).find(part=>part.toLowerCase().includes(term.toLowerCase()));
+  const sentence=plain.split(/(?<=[.!?])\s+/).find(part=>part.toLowerCase().includes(term.toLowerCase()));
   const definition=(sentence??("Konsep yang digunakan dalam pembahasan "+chapter.title+".")).trim();
   return {term,definition:definition.length>260?definition.slice(0,257).trimEnd()+"…":definition};
  });
