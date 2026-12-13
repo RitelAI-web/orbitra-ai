@@ -35,7 +35,7 @@ jobs:
       - name: Build web app
         env:
           VITE_SUPABASE_URL: https://drkfrxudxepyyomlqmxh.supabase.co
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_wtdpzGjA3o3wBCKwzvHoLg_rKj3sorQ
         run: npm run build
       - name: Generate Android project
         run: npx cap add android
@@ -55,8 +55,8 @@ jobs:
                   </intent-filter>
           """
           if 'android:host="login-callback"' not in s:
-              pattern = r'(<activity\\b[^>]*android:name="[^"]*MainActivity"[^>]*>)'
-              s, count = re.subn(pattern, r'\\1' + intent, s, count=1)
+              pattern = r'(<activity\b[^>]*android:name="[^"]*MainActivity"[^>]*>)'
+              s, count = re.subn(pattern, r'\1' + intent, s, count=1)
               if count != 1:
                   raise SystemExit("Could not find MainActivity in generated AndroidManifest.xml")
               p.write_text(s)
