@@ -163,7 +163,6 @@ jobs:
           unzip -t "$APK" >/dev/null
           sha256sum "$APK"
       - name: Install and launch on Android emulator
-        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
