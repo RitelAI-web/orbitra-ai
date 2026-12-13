@@ -208,8 +208,33 @@ function RetailDecisionGame({courseTitle,chapterTitle}:{courseTitle:string;chapt
  </section>;
 }
 
+
+const enterpriseGameDomains=[
+ {name:"Operasional & Persediaan",key:"inventory"},
+ {name:"Keuangan & Akuntansi",key:"finance"},
+ {name:"Pemasaran & Pelanggan",key:"marketing"},
+ {name:"SDM & Kepemimpinan",key:"people"},
+ {name:"Strategi & Analisis",key:"strategy"},
+ {name:"Digital & E-commerce",key:"digital"},
+ {name:"Pengalaman Pelanggan",key:"service"}
+];
+function AllRetailGame(){
+ const rounds=useMemo(()=>enterpriseGameDomains.map(d=>({domain:d.name,scenario:buildRetailRounds(d.key,d.key)[0]})),[]);
+ const [round,setRound]=useState(0),[answers,setAnswers]=useState<Record<number,number>>({}),[submitted,setSubmitted]=useState(false);
+ const current=rounds[round],selected=answers[round];
+ const score=rounds.reduce((sum,r,i)=>sum+(answers[i]===undefined?0:r.scenario.options[answers[i]].score),0);
+ function reset(){setRound(0);setAnswers({});setSubmitted(false);}
+ return <section className="rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 via-white to-cyan-50 p-4 sm:p-5">
+  <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-[10px] font-bold tracking-[.16em] text-violet-700">ORBITRA GRAND SIMULATION</p><h3 className="mt-1 text-base font-bold text-slate-900">Bangun & kelola bisnis ritel</h3><p className="mt-1 text-xs text-slate-600">Satu perjalanan lintas 7 disiplin ilmu bisnis.</p></div><span className="rounded-full bg-white px-3 py-1 text-[10px] font-bold text-violet-700">7 tantangan</span></div>
+  {!submitted?<><div className="mt-4 flex gap-1">{rounds.map((r,i)=><div key={r.domain} className={"h-1.5 flex-1 rounded-full "+(answers[i]!==undefined?"bg-emerald-500":i===round?"bg-violet-500":"bg-slate-200")}/>)}</div>
+   <div className="mt-3 rounded-xl border border-violet-100 bg-white p-3"><div className="flex items-center justify-between gap-2"><span className="text-[10px] font-bold text-violet-700">TANTANGAN {round+1}/7</span><span className="text-[10px] text-slate-500">Skor {score}/700</span></div><p className="mt-2 text-[10px] font-bold uppercase tracking-wide text-slate-500">{current.domain}</p><h4 className="mt-1 text-sm font-bold text-slate-900">{current.scenario.title}</h4><p className="mt-2 text-xs leading-6 text-slate-700">{current.scenario.brief}</p><p className="mt-3 text-xs font-bold text-slate-800">{current.scenario.question}</p><div className="mt-2 space-y-2">{current.scenario.options.map((o,i)=><button key={o.label} onClick={()=>setAnswers(v=>({...v,[round]:i}))} className={"w-full rounded-lg border p-3 text-left text-xs leading-5 "+(selected===i?"border-violet-400 bg-violet-50 font-semibold":"border-slate-200 bg-white")}>{o.label}</button>)}</div>{selected!==undefined&&<div className={"mt-3 rounded-lg p-3 text-xs leading-5 "+(current.scenario.options[selected].score===100?"bg-emerald-50 text-emerald-900":"bg-amber-50 text-amber-900")}><b>{current.scenario.options[selected].score===100?"Analisis tepat":"Pelajari dampaknya"}</b><p className="mt-1">{current.scenario.options[selected].feedback}</p></div>}<div className="mt-3 flex gap-2"><button disabled={round===0} onClick={()=>setRound(v=>v-1)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs disabled:opacity-40">Sebelumnya</button><button disabled={selected===undefined} onClick={()=>round===6?setSubmitted(true):setRound(v=>v+1)} className="flex-1 rounded-lg bg-violet-700 px-3 py-2 text-xs font-bold text-white disabled:opacity-40">{round===6?"Lihat rapor akhir":"Tantangan berikutnya"}</button></div></div>
+  </>:<div className="mt-4 rounded-xl border border-violet-100 bg-white p-4 text-center"><p className="text-[10px] font-bold tracking-wider text-violet-700">RAPOR SIMULASI BISNIS RITEL</p><p className="mt-2 text-4xl font-bold text-slate-900">{score}<span className="text-base text-slate-400">/700</span></p><p className="mt-2 text-xs text-slate-600">{score>=600?"Siap memimpin simulasi bisnis lintas fungsi.":score>=400?"Fondasi cukup baik. Perkuat area dengan keputusan yang belum tepat.":"Lanjutkan belajar tiap disiplin dan ulangi simulasi untuk meningkatkan kemampuan."}</p><div className="mt-3 space-y-1 text-left">{rounds.map((r,i)=><div key={r.domain} className="flex justify-between gap-2 border-b border-slate-100 py-2 text-[11px]"><span>{r.domain}</span><b>{r.scenario.options[answers[i]].score}/100</b></div>)}</div><button onClick={reset} className="mt-4 rounded-lg bg-violet-700 px-4 py-2.5 text-xs font-bold text-white">Ulangi simulasi</button></div>}
+ </section>;
+}
+
 export default function LearningCenter({client, userId}:{client:SupabaseClient|null;userId:string}) {
  const [semester,setSemester]=useState(1);
+ const [audience,setAudience]=useState("owner");
  const [courses,setCourses]=useState<Course[]>([]);
  const [missions,setMissions]=useState<Mission[]>([]);
  const [assessments,setAssessments]=useState<Assessment[]>([]);
@@ -285,6 +310,8 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
     <div className="glass col-span-2 rounded-xl p-4 sm:col-span-1"><div className="text-[10px] text-slate-500">XP terkumpul</div><div className="mt-1 flex items-center gap-2 font-display text-2xl font-bold"><Trophy size={18} className="text-amber-500"/>{xp}</div></div>
    </div>
   </div>
+  <div className="rounded-2xl border border-blue-100 bg-white p-4"><p className="text-[10px] font-bold tracking-wider text-blue-700">PILIH JALUR BELAJAR</p><h3 className="mt-1 text-sm font-bold text-slate-900">ORBITRA untuk setiap peran</h3><div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">{[{id:"student",label:"Mahasiswa",desc:"Belajar konsep, tugas, dan praktik."},{id:"lecturer",label:"Dosen / Pengajar",desc:"Mengajar, memberi studi kasus, dan evaluasi."},{id:"entrepreneur",label:"Pengusaha",desc:"Menguji ide, pasar, dan model bisnis."},{id:"owner",label:"Owner / Manajer",desc:"Mengelola cabang, tim, KPI, dan profit."}].map(p=><button key={p.id} onClick={()=>setAudience(p.id)} className={"rounded-xl border p-3 text-left "+(audience===p.id?"border-blue-500 bg-blue-50":"border-slate-200 bg-white")}><span className="block text-xs font-bold text-slate-800">{p.label}</span><span className="mt-1 block text-[10px] leading-4 text-slate-500">{p.desc}</span></button>)}</div><p className="mt-3 text-[11px] leading-5 text-slate-600">{audience==="student"?"Fokus: literasi dasar, materi kuliah, latihan, kuis, proyek, dan portofolio.":audience==="lecturer"?"Fokus: bahan ajar, diskusi kelas, studi kasus, rubrik, dan evaluasi pembelajaran.":audience==="entrepreneur"?"Fokus: validasi ide, riset pasar, unit economics, model bisnis, dan eksperimen.":"Fokus: dashboard operasional, arus kas, stok, SDM, pelanggan, KPI, dan ekspansi."}</p></div>
+  <AllRetailGame/>
   <div className="flex flex-wrap gap-2">{semesterNames.map((n,i)=><button key={n} onClick={()=>setSemester(i+1)} className={`rounded-xl border px-3 py-2 text-xs font-semibold ${semester===i+1?"border-blue-500 bg-blue-500 text-white":"border-slate-200 bg-white text-slate-600"}`}>{n}</button>)}</div>
   <div className="relative"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cari mata kuliah..." className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-9 pr-4 text-sm outline-none"/></div>
   {loading&&<p className="text-sm text-slate-500">Memuat materi dan misi…</p>}{error&&<p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-800">{error}</p>}
