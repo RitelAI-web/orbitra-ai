@@ -206,7 +206,7 @@ function App() {
           {active === "Beranda" ? (
             <RetailDashboard client={supabase} userId={authUser.id} roleTitle={currentRoleGuidance.title} roleDescription={currentRoleGuidance.description} />
            ) : active === "Simulator Bisnis" ? (
-            <RetailTycoonGame userId={authUser.id} />
+            <RetailTycoonGame client={supabase} userId={authUser.id} />
           ) : active === "Manajemen Bisnis" ? (
             <BusinessSimulator client={supabase} userId={authUser.id} />
           ) : active === "Kurikulum S1–S7" ? (
