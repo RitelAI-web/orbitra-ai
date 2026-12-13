@@ -37,7 +37,7 @@ export default function AuthPanel({ supabase, configured }: Props) {
           <p className="mt-2 text-sm text-slate-500">The Intelligence Behind Every Retail Business.</p>
         </div>
         <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-8">
-          <p className="text-[10px] font-bold uppercase tracking-[.18em] text-blue-600">Unified Retail Intelligence</p>
+          <p className="text-[10px] font-bold tracking-[.18em] text-blue-600">Unified Retail Intelligence</p>
           <h1 className="mt-2 font-display text-2xl font-bold">Masuk ke ORBITRA AI</h1>
           <p className="mt-2 text-sm leading-6 text-slate-500">Gunakan akun Google Anda untuk masuk dengan aman. Tidak perlu membuat kata sandi ORBITRA baru.</p>
           <button onClick={() => void continueWithGoogle()} disabled={busy || !configured} className="mt-7 flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">
