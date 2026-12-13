@@ -53,14 +53,26 @@ function App() {
       try {
         const callback = new URL(url);
         if (callback.protocol !== "com.orbitra.ai:" || callback.hostname !== "login-callback") return;
+        const oauthError = callback.searchParams.get("error_description") ?? callback.searchParams.get("error");
+        if (oauthError) {
+          console.error("ORBITRA Google login was rejected:", oauthError);
+          await Browser.close().catch(() => undefined);
+          return;
+        }
         const code = callback.searchParams.get("code");
-        if (code && client) {
-          const { error } = await client.auth.exchangeCodeForSession(code);
-          if (error) {
-            console.error("ORBITRA OAuth callback failed:", error.message);
-          } else {
-            await Browser.close();
-          }
+        if (!code || !client) {
+          console.error("ORBITRA OAuth callback did not contain an authorization code.");
+          return;
+        }
+        const { data, error } = await client.auth.exchangeCodeForSession(code);
+        if (error) {
+          console.error("ORBITRA OAuth callback failed:", error.message);
+          return;
+        }
+        if (data.session) {
+          await Browser.close().catch(() => undefined);
+          // Supabase's auth listener below switches the native app to the signed-in workspace.
+          console.info("ORBITRA login completed inside the Android app.");
         }
       } catch (error) {
         console.error("Invalid ORBITRA deep link:", error);
