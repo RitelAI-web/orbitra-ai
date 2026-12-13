@@ -157,7 +157,7 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,
    makeAnimated(avatar,true);
    shoppers.forEach(agent=>makeAnimated(agent.group,false));
   },undefined,(error)=>{console.warn("Humanoid character asset could not load; keeping local fallback.",error);});
-  serveNextRef.current=()=>{const waiting=queueLine.shift();if(!waiting)return false;waiting.phase="leaving";waiting.target=4;waiting.wait=0;queueLine.forEach((agent,index)=>{agent.group.position.set(4.1,0,-1.7+(index+1)*.62);});queueRef.current=queueLine.length;setQueueCount(queueRef.current);return true;};
+  serveNextRef.current=()=>{const waiting=queueLine.shift();if(!waiting)return false;waiting.phase="leaving";waiting.target=4;waiting.wait=0;queueLine.forEach((agent,index)=>{agent.group.position.set(4.1,0,-1.7+index*.62);agent.phase=index===0?"checkout":"queue";agent.wait=Infinity;});queueRef.current=queueLine.length;setQueueCount(queueRef.current);return true;};
   const clock=new THREE.Clock();
   const down=(e:PointerEvent)=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);};
   const move=(e:PointerEvent)=>{if(!dragging)return;yaw-=(e.clientX-lastX)*.0045;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-lastY)*.003,-.85,.85);lastX=e.clientX;lastY=e.clientY;};
