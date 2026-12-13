@@ -44,7 +44,7 @@ export default function AuthPanel({ supabase, configured }: Props) {
     <main className="flex min-h-screen items-center justify-center bg-[#f7f9fc] px-4 py-10 text-slate-800">
       <section className="w-full max-w-md">
         <div className="mb-7 text-center">
-          <div className="mx-auto mb-4 h-16 w-16 overflow-hidden rounded-2xl shadow-lg shadow-blue-500/20"><img src="/icon.svg" alt="Logo ORBITRA" className="h-full w-full object-cover" /></div>
+          <div className="mx-auto mb-4 h-16 w-16 overflow-hidden rounded-2xl shadow-lg shadow-blue-500/20"><img src="/icon.svg?v=2" alt="Logo ORBITRA" className="h-full w-full object-cover" /></div>
           <div className="brand-wordmark text-xl">ORBITRA <span className="ai-accent">AI</span></div>
           <p className="mt-2 text-sm text-slate-500">The Intelligence Behind Every Retail Business.</p>
         </div>
