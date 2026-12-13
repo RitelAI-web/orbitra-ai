@@ -157,7 +157,15 @@ function App() {
             <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[10px] text-amber-800">Preview · Data dan AI belum terhubung</div>
           </div>
 
-          {active === "Beranda" && (\n            <section className="mb-5 rounded-2xl border border-blue-100 bg-blue-50/70 p-4">\n              <div className="text-[10px] font-bold uppercase tracking-[.16em] text-blue-600">Workspace sesuai peran</div>\n              <h2 className="mt-1 font-display text-base font-bold text-slate-800">{currentRoleGuidance.title}</h2>\n              <p className="mt-1 text-xs leading-5 text-slate-600">{currentRoleGuidance.description}</p>\n            </section>\n          )}\n\n          {active === "Kurikulum S1–S7" ? (
+          {active === "Beranda" && (
+            <section className="mb-5 rounded-2xl border border-blue-100 bg-blue-50/70 p-4">
+              <div className="text-[10px] font-bold uppercase tracking-[.16em] text-blue-600">Workspace sesuai peran</div>
+              <h2 className="mt-1 font-display text-base font-bold text-slate-800">{currentRoleGuidance.title}</h2>
+              <p className="mt-1 text-xs leading-5 text-slate-600">{currentRoleGuidance.description}</p>
+            </section>
+          )}
+
+          {active === "Kurikulum S1–S7" ? (
             <section className="space-y-5">
               <div className="panel soft-glow rounded-2xl p-5 sm:p-7">
                 <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-[10px] font-semibold text-blue-700"><GraduationCap size={13}/> KNOWLEDGE COVERAGE</div>
