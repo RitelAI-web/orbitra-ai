@@ -13,6 +13,7 @@ import RetailPOS from "./components/RetailPOS";
 import FinanceAnalytics from "./components/FinanceAnalytics";
 import Procurement from "./components/Procurement";
 import StaffOperations from "./components/StaffOperations";
+import RetailDashboard from "./components/RetailDashboard";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import {
   Activity, ArrowUpRight, BookOpen, Boxes, BrainCircuit, Building2, Receipt,
@@ -199,7 +200,9 @@ function App() {
             </section>
           )}
 
-          {active === "Basis Pengetahuan" ? (
+          {active === "Beranda" ? (
+            <RetailDashboard client={supabase} userId={authUser.id} roleTitle={currentRoleGuidance.title} roleDescription={currentRoleGuidance.description} />
+          ) : active === "Basis Pengetahuan" ? (
             <KnowledgeBase client={supabase} />
           ) : active === "Simulator Bisnis" ? (
             <BusinessSimulator client={supabase} userId={authUser.id} />
