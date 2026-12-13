@@ -3,7 +3,9 @@ import * as THREE from "three";
 
 type Props={storeName:string;day:number;customers:number;stock:number;onZone:(zone:string)=>void};
 export default function RetailGameWorld3D({storeName,day,customers,stock,onZone}:Props){
- const host=useRef<HTMLDivElement>(null);\n const [hint,setHint]=useState("WASD / joystick untuk bergerak · geser area 3D untuk melihat sekitar.");\n const moveInput=useRef({x:0,y:0});
+ const host=useRef<HTMLDivElement>(null);
+ const [hint,setHint]=useState("WASD / joystick untuk bergerak · geser area 3D untuk melihat sekitar.");
+ const moveInput=useRef({x:0,y:0});
  useEffect(()=>{
   const el=host.current;if(!el)return;
   const scene=new THREE.Scene();scene.background=new THREE.Color("#101b35");scene.fog=new THREE.Fog("#101b35",18,42);
@@ -51,6 +53,7 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone}
  return <div className="overflow-hidden rounded-xl border border-cyan-900/60 bg-[#101b35]">
   <div className="flex items-center justify-between px-3 py-2 text-[10px] font-semibold text-cyan-100"><span>FIRST-PERSON 3D · WASD / ARROW · GESER UNTUK LIHAT</span><span>HARI {day} · {stock} STOK</span></div>
   <div ref={host} className="w-full touch-none" />
-  <div className="flex items-center justify-between gap-3 px-3 pt-2 text-[10px] text-cyan-100"><span>{hint}</span><div className="flex h-16 w-16 shrink-0 touch-none items-center justify-center rounded-full border border-cyan-200/50 bg-white/10" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);const r=e.currentTarget.getBoundingClientRect();moveInput.current={x:THREE.MathUtils.clamp((e.clientX-r.left-r.width/2)/(r.width/2),-1,1),y:THREE.MathUtils.clamp((e.clientY-r.top-r.height/2)/(r.height/2),-1,1)};}} onPointerMove={e=>{if(e.buttons===0)return;const r=e.currentTarget.getBoundingClientRect();moveInput.current={x:THREE.MathUtils.clamp((e.clientX-r.left-r.width/2)/(r.width/2),-1,1),y:THREE.MathUtils.clamp((e.clientY-r.top-r.height/2)/(r.height/2),-1,1)};}} onPointerUp={()=>{moveInput.current={x:0,y:0};}} onPointerCancel={()=>{moveInput.current={x:0,y:0};}}><span className="text-lg">✥</span></div></div>\n  <div className="grid grid-cols-3 gap-2 p-3 pt-1">{["Rak & persediaan","Kasir & penjualan","Promosi toko"].map((z,i)=><button key={z} onClick={()=>{onZone(z);setHint("Area dipilih: "+z+". Lanjutkan aksi melalui panel operasional.");}} className="rounded-lg bg-white/10 px-2 py-2 text-[10px] font-semibold text-white hover:bg-cyan-900/60">{["🛒 Rak","💳 Kasir","🎯 Promo"][i]}</button>)}</div>
+  <div className="flex items-center justify-between gap-3 px-3 pt-2 text-[10px] text-cyan-100"><span>{hint}</span><div className="flex h-16 w-16 shrink-0 touch-none items-center justify-center rounded-full border border-cyan-200/50 bg-white/10" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);const r=e.currentTarget.getBoundingClientRect();moveInput.current={x:THREE.MathUtils.clamp((e.clientX-r.left-r.width/2)/(r.width/2),-1,1),y:THREE.MathUtils.clamp((e.clientY-r.top-r.height/2)/(r.height/2),-1,1)};}} onPointerMove={e=>{if(e.buttons===0)return;const r=e.currentTarget.getBoundingClientRect();moveInput.current={x:THREE.MathUtils.clamp((e.clientX-r.left-r.width/2)/(r.width/2),-1,1),y:THREE.MathUtils.clamp((e.clientY-r.top-r.height/2)/(r.height/2),-1,1)};}} onPointerUp={()=>{moveInput.current={x:0,y:0};}} onPointerCancel={()=>{moveInput.current={x:0,y:0};}}><span className="text-lg">✥</span></div></div>
+  <div className="grid grid-cols-3 gap-2 p-3 pt-1">{["Rak & persediaan","Kasir & penjualan","Promosi toko"].map((z,i)=><button key={z} onClick={()=>{onZone(z);setHint("Area dipilih: "+z+". Lanjutkan aksi melalui panel operasional.");}} className="rounded-lg bg-white/10 px-2 py-2 text-[10px] font-semibold text-white hover:bg-cyan-900/60">{["🛒 Rak","💳 Kasir","🎯 Promo"][i]}</button>)}</div>
  </div>;
 }
