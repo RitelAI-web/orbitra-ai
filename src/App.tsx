@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import AuthPanel from "./components/AuthPanel";
 import KnowledgeBase from "./components/KnowledgeBase";
+import LearningCenter from "./components/LearningCenter";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import {
   Activity, ArrowUpRight, BookOpen, Boxes, BrainCircuit, Building2,
@@ -178,6 +179,8 @@ function App() {
 
           {active === "Basis Pengetahuan" ? (
             <KnowledgeBase client={supabase} />
+          ) : active === "Kurikulum S1–S7" || active === "Simulator Bisnis" ? (
+            <LearningCenter client={supabase} userId={authUser.id} />
           ) : active === "Kurikulum S1–S7" ? (
             <section className="space-y-5">
               <div className="panel soft-glow rounded-2xl p-5 sm:p-7">
