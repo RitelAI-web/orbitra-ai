@@ -43,31 +43,49 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
-          p = Path("android/app/src/main/AndroidManifest.xml")
-          s = p.read_text()
-          intent = """
-                  <intent-filter>
-                      <action android:name="android.intent.action.VIEW" />
-                      <category android:name="android.intent.category.DEFAULT" />
-                      <category android:name="android.intent.category.BROWSABLE" />
-                      <data android:scheme="com.orbitra.ai" android:host="login-callback" />
-                  </intent-filter>
-          """
-          if 'android:host="login-callback"' not in s:
-              pattern = r'(<activity\b[^>]*android:name="[^"]*MainActivity"[^>]*>)'
-              s, count = re.subn(pattern, r'\1' + intent, s, count=1)
-              if count != 1:
-                  raise SystemExit("Could not find MainActivity in generated AndroidManifest.xml")
-              p.write_text(s)
+          import xml.etree.ElementTree as ET
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          ns = "{http://schemas.android.com/apk/res/android}"
+          tree = ET.parse(path)
+          root = tree.getroot()
+          app = root.find("application")
+          if app is None:
+              raise SystemExit("Android manifest has no application element")
+          launch = None
+          for activity in app.findall("activity"):
+              for filt in activity.findall("intent-filter"):
+                  actions = [x.get(ns + "name") for x in filt.findall("action")]
+                  cats = [x.get(ns + "name") for x in filt.findall("category")]
+                  if "android.intent.action.MAIN" in actions and "android.intent.category.LAUNCHER" in cats:
+                      launch = activity
+                      break
+              if launch is not None:
+                  break
+          if launch is None:
+              raise SystemExit("Could not find launcher activity")
+          launch.set(ns + "launchMode", "singleTask")
+          for filt in launch.findall("intent-filter"):
+              data = filt.find("data")
+              if data is not None and data.get(ns + "scheme") == "com.orbitra.ai" and data.get(ns + "host") == "login-callback":
+                  break
+          else:
+              filt = ET.SubElement(launch, "intent-filter")
+              ET.SubElement(filt, "action", {ns + "name": "android.intent.action.VIEW"})
+              ET.SubElement(filt, "category", {ns + "name": "android.intent.category.DEFAULT"})
+              ET.SubElement(filt, "category", {ns + "name": "android.intent.category.BROWSABLE"})
+              ET.SubElement(filt, "data", {ns + "scheme": "com.orbitra.ai", ns + "host": "login-callback"})
+          tree.write(path, encoding="utf-8", xml_declaration=True)
+          ET.parse(path)
+          print("Valid Android manifest; OAuth callback registered.")
           PY
       - name: Apply ORBITRA launcher branding
         run: |
           python3 -m pip install --quiet cairosvg
           python3 - <<'PY'
           from pathlib import Path
-          import re
           import cairosvg
+          import xml.etree.ElementTree as ET
           root = Path("android/app/src/main/res")
           svg_path = Path("public/icon.svg")
           if not svg_path.exists():
@@ -78,28 +96,29 @@ jobs:
               folder.mkdir(parents=True, exist_ok=True)
               for name in ("ic_launcher", "ic_launcher_round"):
                   cairosvg.svg2png(bytestring=svg.encode(), write_to=str(folder / f"{name}.png"), output_width=size, output_height=size)
-          foreground = re.sub(r'<rect[^>]*/>', '', svg, count=1)
+          foreground = svg.replace('<rect', '<rect', 1)
           drawable = root / "drawable-nodpi"
           drawable.mkdir(parents=True, exist_ok=True)
           cairosvg.svg2png(bytestring=foreground.encode(), write_to=str(drawable / "ic_orbitra_foreground.png"), output_width=432, output_height=432)
           adaptive = root / "mipmap-anydpi-v26"
           adaptive.mkdir(parents=True, exist_ok=True)
-          xml = '''<?xml version="1.0" encoding="utf-8"?>
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@color/orbitra_launcher_background"/>
-              <foreground android:drawable="@drawable/ic_orbitra_foreground"/>
-          </adaptive-icon>'''
-          (adaptive / "ic_launcher.xml").write_text(xml)
-          (adaptive / "ic_launcher_round.xml").write_text(xml)
+          (adaptive / "ic_launcher.xml").write_text('<?xml version="1.0" encoding="utf-8"?><adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/orbitra_launcher_background"/><foreground android:drawable="@drawable/ic_orbitra_foreground"/></adaptive-icon>')
+          (adaptive / "ic_launcher_round.xml").write_text((adaptive / "ic_launcher.xml").read_text())
           colors = root / "values"
           colors.mkdir(parents=True, exist_ok=True)
           (colors / "orbitra_colors.xml").write_text('<?xml version="1.0" encoding="utf-8"?><resources><color name="orbitra_launcher_background">#080D2B</color></resources>')
           manifest = Path("android/app/src/main/AndroidManifest.xml")
-          text = manifest.read_text()
-          text = re.sub(r' android:(icon|roundIcon|label)="[^"]*"', "", text)
-          text = text.replace("<application", '<application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:label="ORBITRA"', 1)
-          text = text.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:launchMode="singleTask"', 1)
-          manifest.write_text(text)
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          ns = "{http://schemas.android.com/apk/res/android}"
+          tree = ET.parse(manifest)
+          app = tree.getroot().find("application")
+          if app is None:
+              raise SystemExit("Android manifest has no application element")
+          app.set(ns + "icon", "@mipmap/ic_launcher")
+          app.set(ns + "roundIcon", "@mipmap/ic_launcher_round")
+          app.set(ns + "label", "ORBITRA")
+          tree.write(manifest, encoding="utf-8", xml_declaration=True)
+          ET.parse(manifest)
           PY
       - name: Sync Capacitor
         run: npx cap sync android
