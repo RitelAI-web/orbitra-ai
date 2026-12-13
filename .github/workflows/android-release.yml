@@ -35,7 +35,7 @@ jobs:
       - name: Build web app
         env:
           VITE_SUPABASE_URL: https://drkfrxudxepyyomlqmxh.supabase.co
-          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_wtdpzGjA3o3wBCKwzvHoLg_rKj3sorQ
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: npm run build
       - name: Generate Android project
         run: npx cap add android
@@ -43,9 +43,9 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
-          marker = "</activity>"
           intent = """
                   <intent-filter>
                       <action android:name="android.intent.action.VIEW" />
@@ -55,8 +55,11 @@ jobs:
                   </intent-filter>
           """
           if 'android:host="login-callback"' not in s:
-              s = s.replace(marker, intent + "\n        " + marker, 1)
-          p.write_text(s)
+              pattern = r'(<activity\\b[^>]*android:name="[^"]*MainActivity"[^>]*>)'
+              s, count = re.subn(pattern, r'\\1' + intent, s, count=1)
+              if count != 1:
+                  raise SystemExit("Could not find MainActivity in generated AndroidManifest.xml")
+              p.write_text(s)
           PY
       - name: Apply ORBITRA launcher branding
         run: |
@@ -66,9 +69,11 @@ jobs:
           import re
           import cairosvg
           root = Path("android/app/src/main/res")
-          svg = Path("public/icon.svg").read_text()
-          sizes = {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}
-          for density, size in sizes.items():
+          svg_path = Path("public/icon.svg")
+          if not svg_path.exists():
+              raise SystemExit("public/icon.svg is missing")
+          svg = svg_path.read_text()
+          for density, size in {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}.items():
               folder = root / f"mipmap-{density}"
               folder.mkdir(parents=True, exist_ok=True)
               for name in ("ic_launcher", "ic_launcher_round"):
@@ -88,13 +93,10 @@ jobs:
           (adaptive / "ic_launcher_round.xml").write_text(xml)
           colors = root / "values"
           colors.mkdir(parents=True, exist_ok=True)
-          color_file = colors / "orbitra_colors.xml"
-          color_file.write_text('''<?xml version="1.0" encoding="utf-8"?>
-          <resources><color name="orbitra_launcher_background">#080D2B</color></resources>''')
+          (colors / "orbitra_colors.xml").write_text('<?xml version="1.0" encoding="utf-8"?><resources><color name="orbitra_launcher_background">#080D2B</color></resources>')
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           text = manifest.read_text()
           text = re.sub(r' android:(icon|roundIcon|label)="[^"]*"', "", text)
-          text = re.sub(r' android:launchMode="[^"]*"', "", text)
           text = text.replace("<application", '<application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:label="ORBITRA"', 1)
           text = text.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:launchMode="singleTask"', 1)
           manifest.write_text(text)
@@ -103,24 +105,34 @@ jobs:
         run: npx cap sync android
       - name: Build installable Android APK
         working-directory: android
+        run: chmod +x ./gradlew && ./gradlew assembleDebug
+      - name: Verify APK package, app label, icon and OAuth callback
+        shell: bash
         run: |
-          chmod +x ./gradlew
-          ./gradlew assembleDebug
-      - name: Verify APK package and OAuth deep link
-        run: |
+          set -euo pipefail
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           APKANALYZER="$(find "$ANDROID_HOME" -type f -name apkanalyzer | head -n 1)"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -n "$APKANALYZER"
-          "$APKANALYZER" manifest application-id "$APK" | grep -Fx "com.orbitra.ai"
+          test -n "$AAPT"
+          test "$("$APKANALYZER" manifest application-id "$APK")" = "com.orbitra.ai"
+          "$AAPT" dump badging "$APK" | grep -F "application-label:'ORBITRA'"
           "$APKANALYZER" manifest print "$APK" | grep -F 'android:host="login-callback"'
-      - name: Verify APK can be opened and contains app resources
-        run: |
-          APK="android/app/build/outputs/apk/debug/app-debug.apk"
-          test -s "$APK"
-          test "$(stat -c%s "$APK")" -gt 1000000
+          "$AAPT" dump badging "$APK" | grep -F "application-icon-"
           unzip -t "$APK" >/dev/null
-          echo "APK archive is valid and contains packaged app resources."
+          sha256sum "$APK"
+      - name: Install and launch on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          script: |
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell monkey -p com.orbitra.ai 1
+            adb shell am start -W -a android.intent.action.VIEW -d 'com.orbitra.ai://login-callback?code=smoke-test' com.orbitra.ai
+            sleep 5
+            adb shell pidof com.orbitra.ai
       - name: Archive verified APK artifact
         uses: actions/upload-artifact@v4
         with:
