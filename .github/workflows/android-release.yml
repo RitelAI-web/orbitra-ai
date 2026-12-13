@@ -106,12 +106,14 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew assembleDebug
-      - name: Verify APK package and launcher metadata
+      - name: Verify APK package and OAuth deep link
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest application-id "$APK" | grep -Fx "com.orbitra.ai"
-          aapt dump badging "$APK" | grep -F "application-label:'ORBITRA'"
+          APKANALYZER="$(find "$ANDROID_HOME" -type f -name apkanalyzer | head -n 1)"
+          test -n "$APKANALYZER"
+          "$APKANALYZER" manifest application-id "$APK" | grep -Fx "com.orbitra.ai"
+          "$APKANALYZER" manifest print "$APK" | grep -F 'android:host="login-callback"'
       - name: Install and launch on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
