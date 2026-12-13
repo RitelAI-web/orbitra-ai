@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Activity, Banknote, Boxes, Building2, CalendarDays, Megaphone, PackagePlus, Play, ShoppingBag, Sparkles, Store, Users, Wrench } from "lucide-react";
+import { Activity, Banknote, Building2, CalendarDays, Megaphone, PackagePlus, Play, ShoppingBag, Sparkles, Store, Users, Wrench } from "lucide-react";
 
 type Item = { id:string; name:string; category:string; cost:number; price:number; stock:number; demand:number };
 type Game = { storeName:string; format:string; location:string; day:number; level:number; xp:number; cash:number; reputation:number; satisfaction:number; staff:number; marketing:number; capacity:number; products:Item[]; history:{day:number;revenue:number;profit:number;customers:number;event:string}[]; log:string[] };
