@@ -25,17 +25,33 @@ function RetailVisualLab({title}:{title:string}){
 }
 
 function renderInline(text:string){
- const parts=text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
- return parts.map((part,i)=>part.startsWith("**")&&part.endsWith("**")?<strong key={i} className="font-semibold text-slate-900">{part.slice(2,-2)}</strong>:part.startsWith("`")&&part.endsWith("`")?<code key={i} className="rounded bg-slate-100 px-1 py-0.5 text-[0.92em] text-violet-700">{part.slice(1,-1)}</code>:part);
+ const tokenPattern=/(\\*\\*[^*]+\\*\\*|__[^_]+__|\\*[^*]+\\*|_[^_]+_|\x60[^\x60]+\x60)/g;
+ return text.split(tokenPattern).map((part,i)=>{
+  if((part.startsWith("**")&&part.endsWith("**"))||(part.startsWith("__")&&part.endsWith("__"))) return <strong key={i} className="font-semibold text-slate-900">{part.slice(2,-2)}</strong>;
+  if((part.startsWith("*")&&part.endsWith("*"))||(part.startsWith("_")&&part.endsWith("_"))) return <em key={i} className="italic text-slate-700">{part.slice(1,-1)}</em>;
+  if(part.startsWith("`")&&part.endsWith("`")) return <code key={i} className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[.9em] text-violet-700">{part.slice(1,-1)}</code>;
+  return part;
+ });
 }
 function FormattedLesson({content}:{content:string}){
- const lines=content.replace(/\r/g,"").split("\n");
- const blocks:ReactNode[]=[];let list:string[]=[];let listType:"ul"|"ol"="ul";
- const flush=()=>{if(!list.length)return;const Tag=listType;blocks.push(<Tag key={blocks.length} className={Tag==="ul"?"my-2 list-disc space-y-1 pl-5":"my-2 list-decimal space-y-1 pl-5"}>{list.map((item,i)=><li key={i} className="pl-1">{renderInline(item)}</li>)}</Tag>);list=[];};
- lines.forEach((raw,i)=>{const line=raw.trim();if(!line){flush();return;}if(/^[-*_]{3,}$/.test(line)){flush();blocks.push(<hr key={i} className="my-4 border-slate-200"/>);return;}
- const h=line.match(/^(#{1,3})\s+(.+)$/);if(h){flush();const level=h[1].length;const cls=level===1?"mb-3 mt-5 text-lg font-bold tracking-tight text-slate-900":level===2?"mb-2 mt-4 text-sm font-bold text-slate-800":"mb-2 mt-3 text-xs font-bold text-slate-800";blocks.push(level===1?<h3 key={i} className={cls}>{renderInline(h[2])}</h3>:level===2?<h4 key={i} className={cls}>{renderInline(h[2])}</h4>:<h5 key={i} className={cls}>{renderInline(h[2])}</h5>);return;}
- const bullet=line.match(/^[-*+]\s+(.+)$/);const numbered=line.match(/^\d+[.)]\s+(.+)$/);if(bullet||numbered){const type=numbered?"ol":"ul";if(list.length&&listType!==type)flush();listType=type;list.push((bullet??numbered)![1]);return;}flush();blocks.push(<p key={i} className="my-2 text-[13px] leading-7 text-slate-700">{renderInline(line)}</p>);});
- flush();return <article className="lesson-content">{blocks}</article>;
+ const lines=content.replace(/\\r/g,"").split("\\n");
+ const blocks:ReactNode[]=[];let list:string[]=[];let listType:"ul"|"ol"="ul";let paragraph:string[]=[];
+ const flushList=()=>{if(!list.length)return;const Tag=listType;blocks.push(<Tag key={blocks.length} className={Tag==="ul"?"my-3 list-disc space-y-1.5 pl-6 marker:text-cyan-600":"my-3 list-decimal space-y-1.5 pl-6 marker:font-semibold marker:text-cyan-700"}>{list.map((item,i)=><li key={i} className="pl-1 text-[13px] leading-7 text-slate-700">{renderInline(item)}</li>)}</Tag>);list=[];};
+ const flushParagraph=()=>{if(!paragraph.length)return;blocks.push(<p key={blocks.length} className="my-3 text-[13px] leading-7 text-slate-700">{paragraph.map((line,i)=><React.Fragment key={i}>{i>0&&" "}{renderInline(line)}</React.Fragment>)}</p>);paragraph=[];};
+ const flush=()=>{flushParagraph();flushList();};
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i].trim();
+  if(!line){flush();continue;}
+  if(/^[-*_]{3,}$/.test(line)){flush();blocks.push(<hr key={i} className="my-5 border-slate-200"/>);continue;}
+  const heading=line.match(/^(#{1,4})\\s+(.+)$/);
+  if(heading){flush();const level=heading[1].length;const cls=level===1?"mb-3 mt-6 text-xl font-bold tracking-tight text-slate-950":level===2?"mb-2 mt-5 text-base font-bold text-slate-900":level===3?"mb-2 mt-4 text-sm font-bold text-slate-800":"mb-2 mt-3 text-[13px] font-bold text-slate-800";blocks.push(level===1?<h2 key={i} className={cls}>{renderInline(heading[2])}</h2>:level===2?<h3 key={i} className={cls}>{renderInline(heading[2])}</h3>:level===3?<h4 key={i} className={cls}>{renderInline(heading[2])}</h4>:<h5 key={i} className={cls}>{renderInline(heading[2])}</h5>);continue;}
+  const bullet=line.match(/^\\s*[-*+]\\s+(.+)$/),numbered=line.match(/^\\s*\\d+[.)]\\s+(.+)$/);
+  if(bullet||numbered){flushParagraph();const type=numbered?"ol":"ul";if(list.length&&listType!==type)flushList();listType=type;list.push((bullet??numbered)![1]);continue;}
+  if(line.startsWith(">")){flush();blocks.push(<blockquote key={i} className="my-3 border-l-4 border-cyan-300 bg-cyan-50/70 px-4 py-3 text-[13px] italic leading-7 text-slate-700">{renderInline(line.replace(/^>\\s?/,""))}</blockquote>);continue;}
+  if(line.includes("|")&&i+1<lines.length&&/^\\s*\\|?\\s*:?-{3,}/.test(lines[i+1])){flush();const cells=(v:string)=>v.trim().replace(/^\\|/,"").replace(/\\|$/,"").split("|").map(x=>x.trim());const headers=cells(line);i+=2;const rows:string[][]=[];while(i<lines.length&&lines[i].includes("|")&&lines[i].trim()){rows.push(cells(lines[i]));i++;}i--;blocks.push(<div key={blocks.length} className="my-4 overflow-x-auto rounded-xl border border-slate-200"><table className="min-w-full border-collapse text-left text-xs"><thead className="bg-slate-50"><tr>{headers.map((h,j)=><th key={j} className="border-b border-slate-200 px-3 py-2 font-bold text-slate-800">{renderInline(h)}</th>)}</tr></thead><tbody>{rows.map((row,j)=><tr key={j} className="even:bg-slate-50/70">{headers.map((_,k)=><td key={k} className="border-b border-slate-100 px-3 py-2 leading-6 text-slate-700">{renderInline(row[k]??"")}</td>)}</tr>)}</tbody></table></div>);continue;}
+  paragraph.push(line);
+ }
+ flush();return <article className="lesson-content max-w-none">{blocks}</article>;
 }
 export default function LearningCenter({client, userId}:{client:SupabaseClient|null;userId:string}) {
  const [semester,setSemester]=useState(1);
