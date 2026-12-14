@@ -63,6 +63,9 @@ function App() {
       try {
         const callback = new URL(url);
         if (callback.protocol !== "com.orbitra.ai:" || callback.hostname !== "login-callback") return;
+        // The native app has received the callback; close the external auth tab immediately,
+        // before token exchange, so a failed/slow exchange cannot strand the user in Chrome.
+        await Browser.close().catch(() => undefined);
         const oauthError = callback.searchParams.get("error_description") ?? callback.searchParams.get("error");
         if (oauthError) {
           console.error("ORBITRA Google login was rejected:", oauthError);
