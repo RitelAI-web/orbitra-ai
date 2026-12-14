@@ -5,7 +5,6 @@ import type { User } from "@supabase/supabase-js";
 import AuthPanel from "./components/AuthPanel";
 const LearningCenter = lazy(() => import("./components/LearningCenter"));
 const BusinessSimulator = lazy(() => import("./components/BusinessSimulator"));
-const RetailTycoonGame = lazy(() => import("./components/RetailTycoonGame"));
 const RetailOperations = lazy(() => import("./components/RetailOperations"));
 const CustomerMarketing = lazy(() => import("./components/CustomerMarketing"));
 const AccountSettings = lazy(() => import("./components/AccountSettings"));
@@ -253,7 +252,7 @@ function App() {
           {active === "Beranda" ? (
             <RetailDashboard client={supabase} userId={authUser.id} roleTitle={currentRoleGuidance.title} roleDescription={currentRoleGuidance.description} />
            ) : active === "Simulator Bisnis" ? (
-            <RetailTycoonGame client={supabase} userId={authUser.id} />
+            <BusinessSimulator client={supabase} userId={authUser.id} />
           ) : active === "Manajemen Bisnis" ? (
             <BusinessSimulator client={supabase} userId={authUser.id} />
           ) : active === "Kurikulum S1–S7" ? (
