@@ -193,7 +193,7 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
   const byId=new Map(nodes.map(node=>[node.id,node.label]));
   return <figure className="mt-4 rounded-2xl border border-amber-200 bg-white p-3 sm:p-4">
    <figcaption className="text-xs font-bold text-slate-900">{String(data.title??"Peta alur argumentasi")}</figcaption>
-   <div className="mt-3 space-y-2">{edges.map((edge,i)=><div key={edge.from+"-"+edge.to} className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+   <div className="mt-3 space-y-2">{edges.map(edge=><div key={edge.from+"-"+edge.to} className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
     <div className="rounded-xl border border-amber-100 bg-amber-50 p-2.5 text-center text-[11px] font-semibold leading-5 text-amber-950">{byId.get(edge.from)??edge.from}</div>
     <span className="text-amber-600">→</span>
     <div className="rounded-xl border border-orange-100 bg-orange-50 p-2.5 text-center text-[11px] font-semibold leading-5 text-orange-950">{byId.get(edge.to)??edge.to}</div>
