@@ -278,13 +278,35 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
  const filtered=useMemo(()=>courses.filter(c=>!query||c.title.toLowerCase().includes(query.toLowerCase())),[courses,query]);
  const assessmentByDoc=new Map(assessments.map(a=>[a.document_id,a]));
  function chapterMeetsCompletionGate(chapter:Chapter){
+  const caseStudy=chapter.case_study??{};
+  const simulation=chapter.simulation??{};
+  const visual=chapter.visualization??{};
+  const exercises=(chapter.exercises??[]) as Array<Record<string,unknown>>;
+  const visualKind=String(visual.kind??visual.type??"");
+  const visualHasPayload=
+   (visualKind==="process_flow"||visualKind==="editing_checklist")&&Array.isArray(visual.steps)&&visual.steps.length>=3
+   || visualKind==="dashboard"&&Array.isArray(visual.sections)&&visual.sections.length>=2
+   || visualKind==="audience_matrix"&&Array.isArray(visual.columns)&&visual.columns.length>=2&&Array.isArray(visual.rows)&&visual.rows.length>=2
+   || visualKind==="argument_map"&&Array.isArray(visual.nodes)&&visual.nodes.length>=3&&Array.isArray(visual.edges)&&visual.edges.length>=2
+   || visualKind==="fishbone"&&Array.isArray(visual.branches)&&visual.branches.length>=3&&Boolean(visual.problem);
+  const caseHasEvidence=Boolean(caseStudy.title)&&String(caseStudy.brief??"").trim().length>=80
+   &&Array.isArray(caseStudy.discussion_questions)&&caseStudy.discussion_questions.length>=2;
+  const practiceIsReviewable=exercises.length>=3&&exercises.every(task=>
+   String(task.prompt??"").trim().length>=20
+   &&Boolean(task.answer??task.answer_key??task.expected_answer??task.model_answer)
+   &&Boolean(task.explanation??task.rationale??task.discussion));
+  const hasLearningSections=(chapter.content.match(/^#{2,3}\\s+/gm)??[]).length>=4;
   return chapterTextMatchesTitle(chapter)
    && chapter.content.trim().length >= 900
+   && hasLearningSections
    && chapter.learning_objectives.length >= 2
-   && Object.keys(chapter.case_study??{}).length >= 2
-   && (chapter.exercises??[]).length >= 2
-   && Object.keys(chapter.simulation??{}).length >= 2
-   && Object.keys(chapter.visualization??{}).length >= 2;
+   && chapter.learning_objectives.length <= 6
+   && caseHasEvidence
+   && practiceIsReviewable
+   && Boolean(simulation.title)
+   && String(simulation.description??"").trim().length>=60
+   && visualHasPayload
+   && chapterSources.some(source=>source.chapter_id===chapter.id&&Boolean(source.citation?.trim())&&(Boolean(source.url)||Boolean(source.doi)));
  }
  async function completeChapter(chapter:Chapter){
   if(!client)return;
