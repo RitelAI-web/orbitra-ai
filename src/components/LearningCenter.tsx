@@ -295,7 +295,7 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
    String(task.prompt??"").trim().length>=20
    &&Boolean(task.answer??task.answer_key??task.expected_answer??task.model_answer)
    &&Boolean(task.explanation??task.rationale??task.discussion));
-  const hasLearningSections=(chapter.content.match(/^#{2,3}\\s+/gm)??[]).length>=4;
+  const hasLearningSections=(chapter.content.match(/^#{2,3}\s+/gm)??[]).length>=4;
   return chapterTextMatchesTitle(chapter)
    && chapter.content.trim().length >= 900
    && hasLearningSections
@@ -311,7 +311,7 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
  async function completeChapter(chapter:Chapter){
   if(!client)return;
   if(!chapterMeetsCompletionGate(chapter)){
-   setChapterNotice("Bab belum memenuhi syarat penyelesaian: cek kecocokan judul, materi, tujuan, studi kasus, latihan, simulasi, dan visualisasi. Progres tidak diubah.");
+   setChapterNotice("Bab belum memenuhi syarat penyelesaian: cek kecocokan judul, minimal empat bagian materi, 2–6 tujuan, studi kasus dengan pertanyaan analisis, 3 latihan berpembahasan, simulasi, visual terstruktur, dan minimal satu referensi bertaut/DOI. Progres tidak diubah.");
    return;
   }
   setChapterSaving(true);setChapterNotice("");
