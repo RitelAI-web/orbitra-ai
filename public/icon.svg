@@ -1,15 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071126"/><stop offset=".55" stop-color="#101b42"/><stop offset="1" stop-color="#24115d"/></linearGradient>
- <linearGradient id="orbit" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6fffe9"/><stop offset=".48" stop-color="#27a9ff"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
- <linearGradient id="core" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e0ffff"/><stop offset=".45" stop-color="#45d9ff"/><stop offset="1" stop-color="#526bff"/></linearGradient>
- <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="13" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-</defs>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#60a5fa"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>
 <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<circle cx="256" cy="256" r="145" fill="none" stroke="#263b72" stroke-width="2"/>
-<ellipse cx="256" cy="256" rx="166" ry="84" transform="rotate(-38 256 256)" fill="none" stroke="url(#orbit)" stroke-width="25" stroke-linecap="round" filter="url(#glow)"/>
-<path d="M180 300a92 92 0 1 1 137 21" fill="none" stroke="url(#core)" stroke-width="31" stroke-linecap="round"/>
-<circle cx="256" cy="256" r="31" fill="url(#core)" filter="url(#glow)"/>
-<path d="M375 105l16 41 41 16-41 16-16 41-16-41-41-16 41-16z" fill="#dfffff" filter="url(#glow)"/>
-<circle cx="126" cy="365" r="12" fill="#67e8f9"/>
-</svg>
+<g fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+<path d="M181 337c-30-23-48-59-48-99 0-68 55-123 123-123 22 0 43 6 61 17"/>
+<path d="M331 175c30 23 48 59 48 99 0 68-55 123-123 123-22 0-43-6-61-17"/>
+<path d="M198 300c-8-43 17-86 58-100 24-8 49-5 69 8"/>
+<path d="M314 213c8 43-17 86-58 100-24 8-49 5-69-8"/>
+</g><g fill="#fff"><circle cx="181" cy="337" r="19"/><circle cx="379" cy="274" r="19"/><circle cx="325" cy="155" r="19"/><circle cx="198" cy="300" r="16"/></g><circle cx="256" cy="256" r="24" fill="#fff"/></svg>
