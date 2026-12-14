@@ -7,7 +7,7 @@ type Course = { id: string; title: string; summary: string; content: string; pub
 type AssessmentOption = {id:string;label:string;correct:boolean;explanation:string};
 type AssessmentQuestion = {id:string;prompt:string;options:AssessmentOption[]};
 type Assessment = {id:string;document_id:string;title:string;questions:AssessmentQuestion[];passing_score:number};
-type Chapter = {id:string;document_id:string;chapter_number:number;title:string;learning_objectives:string[];content:string;key_terms:string[];case_study:Record<string,unknown>;exercises:unknown[];simulation:Record<string,unknown>;publication_status:string};
+type Chapter = {id:string;document_id:string;chapter_number:number;title:string;learning_objectives:string[];content:string;key_terms:string[];case_study:Record<string,unknown>;exercises:unknown[];simulation:Record<string,unknown>;visualization:Record<string,unknown>|null;publication_status:string};
 type ChapterSource = {id:string;chapter_id:string;source_type:string;title:string;authors:string|null;publication:string|null;publication_year:number|null;doi:string|null;url:string|null;citation:string;access_note:string|null};
 const semesterNames = ["Semester I","Semester II","Semester III","Semester IV","Semester V","Semester VI","Semester VII"];
 
@@ -144,58 +144,21 @@ function RetailCapstone({client,userId}:{client:SupabaseClient|null;userId:strin
 }
 
 
-function ChapterMedia({courseTitle,title}:{courseTitle:string;title:string}) {
- const topic=(courseTitle+" "+title).toLowerCase();
- const config = /stok|persediaan|gudang|supply|logistik|rantai pasok|pengadaan/.test(topic)
-  ? {name:"Alur persediaan ritel",steps:["Pemasok","Penerimaan","Gudang","Rak toko"],note:"Barang bergerak melalui pemeriksaan, pencatatan, penyimpanan, dan pengisian rak."}
-  : /kasir|penjualan|pos|transaksi|pembayaran/.test(topic)
-  ? {name:"Siklus transaksi pelanggan",steps:["Pilih produk","Pemindaian","Pembayaran","Struk & data"],note:"Setiap transaksi memperbarui penjualan, kas, dan catatan persediaan."}
-  : /harga|keuangan|akuntansi|biaya|modal|laba|ekonomi/.test(topic)
-  ? {name:"Pembentuk kinerja keuangan",steps:["Pendapatan","HPP","Biaya operasi","Laba bersih"],note:"Keputusan harga dan biaya memengaruhi margin serta arus kas bisnis."}
-  : /pelanggan|marketing|pemasaran|promosi|loyalitas|perilaku/.test(topic)
-  ? {name:"Perjalanan pelanggan",steps:["Awareness","Kunjungan","Pembelian","Loyalitas"],note:"Ukur konversi dan pengalaman pelanggan di setiap tahap."}
-  : /sdm|pegawai|karyawan|kepemimpinan|organisasi|manajemen tim/.test(topic)
-  ? {name:"Siklus pengelolaan SDM",steps:["Rekrutmen","Pelatihan","Penjadwalan","Evaluasi"],note:"Tim yang tepat dan terlatih menjaga mutu layanan serta produktivitas."}
-  : /lokasi|layout|tata letak|merchandise|display|visual/.test(topic)
-  ? {name:"Desain pengalaman toko",steps:["Zona masuk","Area display","Jalur belanja","Kasir"],note:"Tata letak mengarahkan alur pengunjung dan visibilitas produk."}
-  : {name:"Kerangka keputusan ritel",steps:["Analisis","Perencanaan","Eksekusi","Evaluasi"],note:"Gunakan data, tetapkan keputusan, jalankan tindakan, lalu ukur hasilnya."};
- const diagramSteps=config.steps;
- const photo = /visual merchandising|display|planogram/.test(topic)
-  ? "https://images.unsplash.com/photo-1604719312566-8912e9c8a213?auto=format&fit=crop&w=1200&q=85"
-  : /lokasi ritel|geodemografi|geografi|gis|trade area/.test(topic)
-  ? "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=1200&q=85"
-  : /statistik|matematika|data|riset|penelitian|metode ilmiah/.test(topic)
-  ? "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=85"
-  : /hukum|legal|kontrak|perizinan|kewarganegaraan|pancasila|etika/.test(topic)
-  ? "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1200&q=85"
-  : /bahasa inggris|bahasa indonesia|komunikasi bisnis|penulisan ilmiah/.test(topic)
-  ? "https://images.unsplash.com/photo-1455390582262-044c99d1c8f5?auto=format&fit=crop&w=1200&q=85"
-  : /stok|persediaan|gudang|supply|logistik|rantai pasok|pengadaan/.test(topic)
-  ? "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=85"
-  : /kasir|penjualan|pos|transaksi|pembayaran/.test(topic)
-  ? "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=85"
-  : /pelanggan|marketing|pemasaran|promosi|loyalitas|perilaku/.test(topic)
-  ? "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=85"
-  : /harga|keuangan|akuntansi|biaya|modal|laba|ekonomi/.test(topic)
-  ? "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=85"
-  : /sdm|pegawai|karyawan|kepemimpinan|organisasi/.test(topic)
-  ? "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=85"
-  : "https://images.unsplash.com/photo-1604719312566-8912e9c8a213?auto=format&fit=crop&w=1200&q=85";
- const videoQuery=encodeURIComponent("retail management "+title+" tutorial case study");
- return <section className="mt-4 rounded-xl border border-indigo-100 bg-white p-3">
-  <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-[10px] font-bold tracking-wider text-indigo-700">VISUAL BAB · ILUSTRASI KONSEP</p><p className="mt-1 text-xs font-semibold text-slate-800">{config.name}</p></div><a href={"https://www.youtube.com/results?search_query="+videoQuery} target="_blank" rel="noreferrer" className="rounded-lg bg-indigo-600 px-3 py-2 text-[10px] font-semibold text-white">Cari video pembelajaran ↗</a></div>
-  <figure className="mt-3 overflow-hidden rounded-xl border border-slate-100 bg-slate-950"><img src={photo} alt={"Foto ilustrasi "+config.name} loading="lazy" className="h-44 w-full object-cover sm:h-56"/><figcaption className="bg-slate-900 px-3 py-2 text-[10px] text-slate-300">Visual referensi: konsep operasional ritel untuk bab terkait.</figcaption><div className="bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 p-3 sm:p-4">
-   <svg viewBox="0 0 720 210" role="img" aria-label={config.name+" untuk bab "+title} className="w-full">
-    <defs><linearGradient id="chapter-flow" x1="0" x2="1"><stop offset="0%" stopColor="#22d3ee"/><stop offset="100%" stopColor="#a78bfa"/></linearGradient><marker id="chapter-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#67e8f9"/></marker></defs>
-    <text x="18" y="24" fill="#a5f3fc" fontSize="12" fontWeight="700" letterSpacing="2">{config.name.toUpperCase()}</text>
-    {diagramSteps.map((step,i)=><g key={step}><rect x={12+i*178} y="58" width="150" height="76" rx="13" fill="#ffffff" fillOpacity=".10" stroke={i===0?"#22d3ee":"#818cf8"} strokeWidth="1.5"/><circle cx={34+i*178} cy="80" r="11" fill="url(#chapter-flow)"/><text x={34+i*178} y="84" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="800">{i+1}</text><text x={87+i*178} y="104" textAnchor="middle" fill="#ffffff" fontSize="13" fontWeight="600">{step}</text>{i<3&&<path d={`M${164+i*178} 96 h20`} stroke="#67e8f9" strokeWidth="2" markerEnd="url(#chapter-arrow)"/>}</g>)}
-    <path d="M25 158 H695" stroke="url(#chapter-flow)" strokeWidth="2" strokeDasharray="5 6"/><text x="18" y="184" fill="#cbd5e1" fontSize="11">{config.note}</text>
-   </svg>
-  </div></figure>
-  <p className="mt-2 text-[10px] leading-5 text-slate-500">Foto adalah visual referensi; diagram menjelaskan alur konsep, bukan data aktual.</p>
- </section>;
+function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
+ if(!data || data.kind!=="fishbone" || !Array.isArray(data.branches)) return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><b>Visualisasi khusus bab belum tersedia atau belum tervalidasi.</b><p className="mt-1">Diagram tidak diganti ilustrasi generik.</p></div>;
+ const branches=data.branches as Array<{label:string;causes:string[]}>;
+ return <figure className="mt-4 rounded-2xl border border-cyan-200 bg-white p-3 sm:p-4">
+  <figcaption className="text-xs font-bold text-slate-900">{String(data.title??"Diagram konsep bab")}</figcaption>
+  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+   {branches.map((branch,i)=><div key={branch.label} className="rounded-xl border border-cyan-100 bg-cyan-50/60 p-3">
+    <div className="flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-cyan-700 text-[10px] font-bold text-white">{i+1}</span><b className="text-xs text-cyan-950">{branch.label}</b></div>
+    <ul className="mt-2 list-disc space-y-1 pl-5 text-[11px] leading-5 text-slate-700">{branch.causes.map(cause=><li key={cause}>{cause}</li>)}</ul>
+   </div>)}
+  </div>
+  <div className="mt-3 rounded-xl border-2 border-rose-200 bg-rose-50 p-3"><div className="text-[9px] font-bold tracking-wider text-rose-700">EFEK / MASALAH YANG DIANALISIS</div><p className="mt-1 text-sm font-bold text-rose-950">{String(data.problem??"")}</p></div>
+  <p className="mt-2 text-[10px] leading-5 text-slate-600">{String(data.caption??"")}</p>
+ </figure>;
 }
-
 
 function ChapterFlashcards({chapter}:{chapter:Chapter}){
  const plain=chapter.content.replace(/#{1,6}\s*/g,"").replace(/\*\*/g,"").replace(/\s+/g," ").trim();
@@ -249,7 +212,7 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
  } void load();return()=>{alive=false}},[client,semester,userId]);
  useEffect(()=>{let alive=true;async function loadChapters(){
   if(!client||!selected){setChapters([]);setActiveChapter(null);setChapterSources([]);return;}
-  const {data,error}=await client.from("retail_course_chapters").select("id,document_id,chapter_number,title,learning_objectives,content,key_terms,case_study,exercises,simulation,publication_status").eq("document_id",selected.id).eq("publication_status","published").order("chapter_number");
+  const {data,error}=await client.from("retail_course_chapters").select("id,document_id,chapter_number,title,learning_objectives,content,key_terms,case_study,exercises,simulation,visualization,publication_status").eq("document_id",selected.id).eq("publication_status","published").order("chapter_number");
   if(!alive)return;
   if(error){setError("Struktur 16 bab belum dapat dimuat: "+error.message);return;}
   const rows=(data??[]) as Chapter[];setChapters(rows);
@@ -291,7 +254,7 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
      <section className="my-5 rounded-2xl border border-blue-100 bg-white p-4">
       <div className="flex flex-wrap items-center justify-between gap-2"><div><div className="text-[10px] font-bold tracking-[.15em] text-blue-700">STRUKTUR KURIKULUM</div><h4 className="mt-1 text-sm font-bold text-slate-900">16 Bab Pembelajaran</h4><p className="mt-1 text-[10px] text-slate-500">Jumlah ini hanya menunjukkan naskah tersimpan, bukan kelulusan audit mutu, kesesuaian topik, visualisasi, atau kelengkapan evaluasi.</p></div><span className="rounded-full bg-blue-50 px-3 py-1 text-[10px] font-semibold text-blue-800">{chapters.filter(ch=>ch.content.trim().length>0).length}/16 bab memiliki naskah</span></div>
       <div className="mt-4 grid gap-2 sm:grid-cols-2">{chapters.map(ch=><button key={ch.id} onClick={()=>setActiveChapter(ch)} className={"rounded-xl border p-3 text-left "+(activeChapter?.id===ch.id?"border-blue-400 bg-blue-50":"border-slate-200 bg-white hover:bg-slate-50")}><div className="flex items-center gap-2"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[10px] font-bold text-slate-600">{String(ch.chapter_number).padStart(2,"0")}</span><span className="min-w-0 flex-1 text-xs font-semibold text-slate-800">{ch.title.replace(/^Bab [0-9]+ — /,"")}</span><span className="text-[9px] text-amber-700">{chapterProgress.includes(ch.id)?"Selesai":ch.publication_status==="published"?"Terbit":ch.publication_status==="review"?"Review":"Outline"}</span></div></button>)}</div>
-      {activeChapter&&<div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4"><div className="text-[10px] font-bold tracking-wider text-blue-700">BAB {activeChapter.chapter_number} · {activeChapter.publication_status.toUpperCase()}</div><h5 className="mt-1 text-sm font-bold text-slate-900">{activeChapter.title}</h5><div className="mt-3"><p className="text-[10px] font-bold text-slate-600">Capaian pembelajaran</p><ul className="mt-2 list-disc space-y-1 pl-4 text-xs leading-5 text-slate-600">{activeChapter.learning_objectives.map((o,i)=><li key={i}>{o}</li>)}</ul></div><div className="mt-4 rounded-xl border border-cyan-100 bg-cyan-50/40 p-3"><p className="text-[10px] font-bold tracking-wider text-cyan-800">BELAJAR DENGAN VISUAL & PRAKTIK</p><p className="mt-1 text-xs leading-5 text-slate-600">Pahami alur konsep, coba lab interaktif, lalu uji pemahaman dengan studi kasus dan quick check.</p></div>{activeChapter.content.trim()&&chapterTextMatchesTitle(activeChapter)?<><ChapterMedia courseTitle={selected.title} title={activeChapter.title}/><div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><b>Visualisasi khusus bab belum tervalidasi.</b><p className="mt-1">Lab kategori generik tidak ditampilkan sebagai pengganti diagram yang harus menjelaskan konsep bab ini. Visualisasi perlu dibuat dan ditinjau berdasarkan isi serta tujuan pembelajaran bab.</p></div><ChapterFlashcards chapter={activeChapter}/><div className="mt-4 rounded-lg bg-white p-3"><FormattedLesson content={activeChapter.content}/></div></>:<><div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><b>Judul awal naskah belum cocok dengan judul bab.</b><p className="mt-1">Naskah tetap ditampilkan agar tidak hilang dari proses belajar. Visual dan kartu istilah ditahan sampai kecocokan materi diverifikasi.</p></div><div className="mt-4 rounded-lg bg-white p-3"><FormattedLesson content={activeChapter.content}/></div></>}
+      {activeChapter&&<div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4"><div className="text-[10px] font-bold tracking-wider text-blue-700">BAB {activeChapter.chapter_number} · {activeChapter.publication_status.toUpperCase()}</div><h5 className="mt-1 text-sm font-bold text-slate-900">{activeChapter.title}</h5><div className="mt-3"><p className="text-[10px] font-bold text-slate-600">Capaian pembelajaran</p><ul className="mt-2 list-disc space-y-1 pl-4 text-xs leading-5 text-slate-600">{activeChapter.learning_objectives.map((o,i)=><li key={i}>{o}</li>)}</ul></div><div className="mt-4 rounded-xl border border-cyan-100 bg-cyan-50/40 p-3"><p className="text-[10px] font-bold tracking-wider text-cyan-800">BELAJAR DENGAN VISUAL & PRAKTIK</p><p className="mt-1 text-xs leading-5 text-slate-600">Pahami alur konsep, coba lab interaktif, lalu uji pemahaman dengan studi kasus dan quick check.</p></div>{activeChapter.content.trim()&&chapterTextMatchesTitle(activeChapter)?<><ChapterVisualization data={activeChapter.visualization}/><ChapterFlashcards chapter={activeChapter}/><div className="mt-4 rounded-lg bg-white p-3"><FormattedLesson content={activeChapter.content}/></div></>:<><div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><b>Judul awal naskah belum cocok dengan judul bab.</b><p className="mt-1">Naskah tetap ditampilkan agar tidak hilang dari proses belajar. Visual dan kartu istilah ditahan sampai kecocokan materi diverifikasi.</p></div><div className="mt-4 rounded-lg bg-white p-3"><FormattedLesson content={activeChapter.content}/></div></>}
 
        {Object.keys(activeChapter.case_study??{}).length>0?<div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/70 p-3"><p className="text-[10px] font-bold tracking-wider text-amber-800">STUDI KASUS BAB INI</p><p className="mt-1 text-xs font-semibold text-slate-800">{String(activeChapter.case_study.title??"Kasus terapan")}</p><p className="mt-2 text-xs leading-6 text-slate-700">{String(activeChapter.case_study.brief??"")}</p>{Array.isArray(activeChapter.case_study.discussion_questions)&&<ol className="mt-2 list-decimal space-y-1 pl-4 text-xs leading-5 text-slate-700">{(activeChapter.case_study.discussion_questions as string[]).map((q,i)=><li key={i}>{q}</li>)}</ol>}</div>:<div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3"><p className="text-[10px] font-bold tracking-wider text-rose-800">STUDI KASUS BELUM TERSEDIA</p><p className="mt-1 text-xs leading-5 text-rose-800">Bab ini belum memiliki studi kasus khusus yang tersimpan. Bab tidak akan ditampilkan seolah-olah sudah lengkap.</p></div>}
        {activeChapter.exercises?.length>0&&<div className="mt-4 rounded-xl border border-blue-100 bg-blue-50/60 p-3"><p className="text-[10px] font-bold tracking-wider text-blue-800">LATIHAN DAN TUGAS</p>{activeChapter.exercises.map((ex:any,i)=>{const answer=ex.answer??ex.answer_key??ex.expected_answer??ex.model_answer;const explanation=ex.explanation??ex.rationale??ex.discussion;return <div key={i} className="mt-2 rounded-lg bg-white p-3"><p className="text-[10px] font-semibold uppercase text-blue-700">{ex.type??"Latihan"}</p><p className="mt-1 text-xs leading-6 text-slate-700">{ex.prompt??String(ex)}</p>{answer||explanation?<details className="mt-3 rounded-lg border border-emerald-100 bg-emerald-50/50 p-3"><summary className="cursor-pointer text-[11px] font-semibold text-emerald-800">Lihat kunci jawaban & pembahasan</summary>{answer&&<p className="mt-2 whitespace-pre-wrap text-xs leading-6 text-slate-700"><b>Jawaban:</b> {String(answer)}</p>}{explanation&&<p className="mt-2 whitespace-pre-wrap text-xs leading-6 text-slate-700"><b>Pembahasan:</b> {String(explanation)}</p>}</details>:<p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-[10px] leading-5 text-amber-800">Kunci jawaban dan pembahasan belum tersedia untuk latihan ini.</p>}</div>})}</div>}
