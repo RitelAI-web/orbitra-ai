@@ -44,7 +44,7 @@ function RetailStoreScene({storeName,day,customers,stock,onZone,onWorldRestock,o
 
 export default function RetailTycoonGame({client,userId}:{client:SupabaseClient|null;userId:string}){
  const key="orbitra-retail-tycoon-v1-"+userId;
- const [game,setGame]=useState<Game|null>(()=>{try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw) as Game:null;}catch{return null;}});
+ const [game,setGame]=useState<Game|null>(null);
  const [storeName,setStoreName]=useState("Orbit Mart");
  const [format,setFormat]=useState("Minimarket");
  const [location,setLocation]=useState("Area permukiman");
@@ -71,7 +71,7 @@ export default function RetailTycoonGame({client,userId}:{client:SupabaseClient|
   else{setActivityFeedback("Belum tepat. Pelajari kembali dampaknya, lalu coba tantangan berikutnya.");}
   if(correct)setActivity(null);
  }
- useEffect(()=>{let alive=true;(async()=>{if(client){const {data,error}=await client.from("retail_tycoon_saves").select("game_state").eq("user_id",userId).maybeSingle();if(!alive)return;if(data?.game_state){setGame(data.game_state as Game);setSyncStatus("Progres tersinkron ke cloud");}else if(error){setSyncStatus("Cloud belum tersedia: "+error.message);}else{setSyncStatus("Game baru · cloud siap");}setCloudReady(true);}else{setSyncStatus("Database belum terhubung");setCloudReady(true);}})();return()=>{alive=false;}},[client,userId]);
+ useEffect(()=>{let alive=true;(async()=>{if(client){const {data,error}=await client.from("retail_tycoon_saves").select("game_state").eq("user_id",userId).maybeSingle();if(!alive)return;if(data?.game_state){setGame(data.game_state as Game);setSyncStatus("Progres tersinkron ke cloud");}else if(error){setSyncStatus("Cloud belum tersedia: "+error.message);try{const raw=localStorage.getItem(key);if(raw)setGame(JSON.parse(raw) as Game);}catch{setGame(null);}}else{setGame(null);localStorage.removeItem(key);setSyncStatus("Game baru · cloud siap (tidak memakai cache lama)");}setCloudReady(true);}else{setSyncStatus("Database belum terhubung");setCloudReady(true);}})();return()=>{alive=false;}},[client,userId]);
  useEffect(()=>{if(!cloudReady||!game)return;localStorage.setItem(key,JSON.stringify(game));if(!client)return;const timer=window.setTimeout(async()=>{const {error}=await client.from("retail_tycoon_saves").upsert({user_id:userId,game_state:game,updated_at:new Date().toISOString()},{onConflict:"user_id"});setSyncStatus(error?"Gagal sinkron cloud: "+error.message:"Progres tersimpan di cloud");},700);return()=>window.clearTimeout(timer);},[game,key,client,userId,cloudReady]);
  const inventory=useMemo(()=>game?.products.reduce((s,p)=>s+p.stock*p.cost,0)??0,[game]);
  const totalRevenue=game?.history.reduce((s,d)=>s+d.revenue,0)??0;
