@@ -60,10 +60,11 @@ export default function AuthPanel({ supabase, configured }: Props) {
           <p className="text-[10px] font-bold tracking-[.18em] text-blue-600">Unified Retail Intelligence</p>
           <h1 className="mt-2 font-display text-2xl font-bold">Masuk ke ORBITRA AI</h1>
           <p className="mt-2 text-sm leading-6 text-slate-500">Gunakan akun Google Anda untuk masuk dengan aman. Tidak perlu membuat kata sandi ORBITRA baru.</p>
-          <button onClick={() => void continueWithGoogle()} disabled={busy || !configured} className="mt-7 flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">
+          <button onClick={() => void continueWithGoogle()} disabled={busy} aria-disabled={busy} className="mt-7 flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">
             <Chrome size={19} className="text-blue-600"/>
             {busy ? (Capacitor.isNativePlatform() ? "Menunggu kembali ke aplikasi…" : "Menghubungkan ke Google…") : "Lanjutkan dengan Google"}
           </button>
+          {!configured && <p role="alert" className="mt-4 rounded-xl border border-amber-100 bg-amber-50 p-3 text-xs leading-5 text-amber-800">Konfigurasi Supabase belum ikut terbawa ke build aplikasi ini. Build APK perlu diperbarui.</p>}
           {error && <p role="alert" className="mt-4 rounded-xl border border-red-100 bg-red-50 p-3 text-xs leading-5 text-red-700">{error}</p>}
           <div className="mt-6 flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-[11px] leading-5 text-slate-500">
             <ShieldCheck size={16} className="mt-0.5 shrink-0 text-emerald-600"/>
