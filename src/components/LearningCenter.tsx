@@ -160,6 +160,47 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
    <p className="mt-2 text-[10px] leading-5 text-slate-600">{String(data.caption??"")}</p>
   </figure>;
  }
+ if(visualType==="dashboard" && Array.isArray(data.sections)) {
+  const sections=data.sections as Array<{label:string;items:string[]}>;
+  return <figure className="mt-4 rounded-2xl border border-violet-200 bg-white p-3 sm:p-4">
+   <figcaption className="text-xs font-bold text-slate-900">{String(data.title??"Peta indikator bab")}</figcaption>
+   <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    {sections.map((section,i)=><section key={section.label} className="rounded-xl border border-violet-100 bg-violet-50/60 p-3">
+     <div className="flex items-center gap-2"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-700 text-[11px] font-bold text-white">{i+1}</span><b className="text-xs text-violet-950">{section.label}</b></div>
+     <ul className="mt-2 space-y-1.5">{section.items.map(item=><li key={item} className="flex gap-2 text-[11px] leading-5 text-slate-700"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-500"/>{item}</li>)}</ul>
+    </section>)}
+   </div><p className="mt-3 text-[10px] leading-5 text-slate-600">{String(data.caption??"")}</p>
+  </figure>;
+ }
+ if(visualType==="audience_matrix" && Array.isArray(data.columns) && Array.isArray(data.rows)) {
+  const columns=data.columns as string[], rows=data.rows as string[][];
+  return <figure className="mt-4 overflow-hidden rounded-2xl border border-sky-200 bg-white">
+   <figcaption className="bg-sky-50 px-4 py-3 text-xs font-bold text-sky-950">{String(data.title??"Matriks analisis")}</figcaption>
+   <div className="overflow-x-auto"><table className="min-w-full text-left text-[11px]"><thead><tr>{columns.map(col=><th key={col} className="border-y border-sky-100 bg-sky-50/60 px-3 py-2 font-bold text-sky-950">{col}</th>)}</tr></thead><tbody>{rows.map((row,i)=><tr key={i} className="odd:bg-white even:bg-slate-50">{columns.map((_,j)=><td key={j} className="border-b border-slate-100 px-3 py-2.5 leading-5 text-slate-700">{row[j]??"—"}</td>)}</tr>)}</tbody></table></div>
+   <p className="px-4 py-3 text-[10px] leading-5 text-slate-600">{String(data.caption??"")}</p>
+  </figure>;
+ }
+ if(visualType==="editing_checklist" && Array.isArray(data.steps)) {
+  const steps=data.steps as string[];
+  return <figure className="mt-4 rounded-2xl border border-emerald-200 bg-white p-3 sm:p-4">
+   <figcaption className="text-xs font-bold text-slate-900">{String(data.title??"Checklist pemeriksaan")}</figcaption>
+   <ol className="mt-3 space-y-2">{steps.map((step,i)=><li key={i} className="flex items-start gap-3 rounded-xl border border-emerald-100 bg-emerald-50/50 p-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-emerald-500 bg-white text-[10px] font-bold text-emerald-800">{i+1}</span><span className="text-xs leading-5 text-slate-700">{step}</span></li>)}</ol>
+   <p className="mt-2 text-[10px] leading-5 text-slate-600">{String(data.caption??"")}</p>
+  </figure>;
+ }
+ if(visualType==="argument_map" && Array.isArray(data.nodes) && Array.isArray(data.edges)) {
+  const nodes=data.nodes as Array<{id:string;label:string}>, edges=data.edges as Array<{from:string;to:string}>;
+  const byId=new Map(nodes.map(node=>[node.id,node.label]));
+  return <figure className="mt-4 rounded-2xl border border-amber-200 bg-white p-3 sm:p-4">
+   <figcaption className="text-xs font-bold text-slate-900">{String(data.title??"Peta alur argumentasi")}</figcaption>
+   <div className="mt-3 space-y-2">{edges.map((edge,i)=><div key={edge.from+"-"+edge.to} className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+    <div className="rounded-xl border border-amber-100 bg-amber-50 p-2.5 text-center text-[11px] font-semibold leading-5 text-amber-950">{byId.get(edge.from)??edge.from}</div>
+    <span className="text-amber-600">→</span>
+    <div className="rounded-xl border border-orange-100 bg-orange-50 p-2.5 text-center text-[11px] font-semibold leading-5 text-orange-950">{byId.get(edge.to)??edge.to}</div>
+   </div>)}</div>
+   <p className="mt-3 text-[10px] leading-5 text-slate-600">{String(data.caption??"")}</p>
+  </figure>;
+ }
  if(visualType!=="fishbone" || !Array.isArray(data.branches)) return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><b>Jenis visualisasi bab belum didukung atau belum tervalidasi.</b><p className="mt-1">Konten visual tidak diganti diagram generik.</p></div>;
  const branches=data.branches as Array<{label:string;causes:string[]}>;
  return <figure className="mt-4 rounded-2xl border border-cyan-200 bg-white p-3 sm:p-4">
