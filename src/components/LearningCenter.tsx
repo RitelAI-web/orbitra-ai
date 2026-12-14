@@ -147,6 +147,35 @@ function RetailCapstone({client,userId}:{client:SupabaseClient|null;userId:strin
 function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
  if(!data) return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><b>Visualisasi khusus bab belum tersedia atau belum tervalidasi.</b><p className="mt-1">Diagram tidak diganti ilustrasi generik.</p></div>;
  const visualType = String(data.kind ?? data.type ?? "");
+ if(visualType==="process_flow" && Array.isArray(data.nodes) && Array.isArray(data.edges)) {
+  const nodes=data.nodes as Array<{id:string;label:string}>;
+  const edges=data.edges as Array<{from:string;to:string}>;
+  const labels=new Map(nodes.map(node=>[node.id,node.label]));
+  const ordered:string[]=[];
+  const visited=new Set<string>();
+  let current=edges[0]?.from;
+  if(current) ordered.push(current);
+  while(current && !visited.has(current)) {
+   visited.add(current);
+   const next=edges.find(edge=>edge.from===current && !visited.has(edge.to))?.to;
+   if(!next) break;
+   ordered.push(next);
+   current=next;
+  }
+  const remaining=nodes.filter(node=>!ordered.includes(node.id)).map(node=>node.id);
+  const sequence=[...ordered,...remaining];
+  return <figure className="mt-4 rounded-2xl border border-cyan-200 bg-white p-3 sm:p-4">
+   <figcaption className="text-xs font-bold text-slate-900">{String(data.title??"Alur proses bab")}</figcaption>
+   <ol className="mt-3 grid gap-2 sm:grid-cols-2">
+    {sequence.map((id,i)=><li key={id} className="flex items-center gap-3 rounded-xl border border-cyan-100 bg-cyan-50/60 p-3">
+     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cyan-700 text-[11px] font-bold text-white">{i+1}</span>
+     <span className="text-xs font-medium leading-5 text-slate-800">{labels.get(id)??id}</span>
+     {i<sequence.length-1&&<span className="ml-auto text-cyan-700">→</span>}
+    </li>)}
+   </ol>
+   <p className="mt-2 text-[10px] leading-5 text-slate-600">{String(data.caption??"")}</p>
+  </figure>;
+ }
  if(visualType==="process_flow" && Array.isArray(data.steps)) {
   const steps=data.steps as string[];
   return <figure className="mt-4 rounded-2xl border border-cyan-200 bg-white p-3 sm:p-4">
