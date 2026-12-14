@@ -146,7 +146,8 @@ function RetailCapstone({client,userId}:{client:SupabaseClient|null;userId:strin
 
 function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
  if(!data) return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><b>Visualisasi khusus bab belum tersedia atau belum tervalidasi.</b><p className="mt-1">Diagram tidak diganti ilustrasi generik.</p></div>;
- if(data.kind==="process_flow" && Array.isArray(data.steps)) {
+ const visualType = String(data.kind ?? data.type ?? "");
+ if(visualType==="process_flow" && Array.isArray(data.steps)) {
   const steps=data.steps as string[];
   return <figure className="mt-4 rounded-2xl border border-cyan-200 bg-white p-3 sm:p-4">
    <figcaption className="text-xs font-bold text-slate-900">{String(data.title??"Alur proses bab")}</figcaption>
@@ -159,7 +160,7 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
    <p className="mt-2 text-[10px] leading-5 text-slate-600">{String(data.caption??"")}</p>
   </figure>;
  }
- if(data.kind!=="fishbone" || !Array.isArray(data.branches)) return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><b>Jenis visualisasi bab belum didukung atau belum tervalidasi.</b><p className="mt-1">Konten visual tidak diganti diagram generik.</p></div>;
+ if(visualType!=="fishbone" || !Array.isArray(data.branches)) return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><b>Jenis visualisasi bab belum didukung atau belum tervalidasi.</b><p className="mt-1">Konten visual tidak diganti diagram generik.</p></div>;
  const branches=data.branches as Array<{label:string;causes:string[]}>;
  return <figure className="mt-4 rounded-2xl border border-cyan-200 bg-white p-3 sm:p-4">
   <figcaption className="text-xs font-bold text-slate-900">{String(data.title??"Diagram konsep bab")}</figcaption>
