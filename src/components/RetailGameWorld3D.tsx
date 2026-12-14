@@ -159,7 +159,7 @@ export default function RetailGameWorld3D({storeName,day,customers,stock,onZone,
   const avatar=new THREE.Group();root.add(avatar);
   // Visible physical cargo: carried stock stays attached to the avatar while walking.
   const carriedVisual=new THREE.Group();carriedVisual.position.set(.34,.92,-.42);carriedVisual.rotation.x=-.12;carriedVisual.visible=false;avatar.add(carriedVisual);carriedVisualRef.current=carriedVisual;
-  const cargoBox=new THREE.Mesh(new THREE.BoxGeometry(.48,.34,.34),mat("#c084fc"));cargoBox.castShadow=true;carriedVisual.add(cargoBox);
+  const cargoBox=new THREE.Mesh(new THREE.BoxGeometry(.48,.34,.34),mat("#c084fc"));cargoBox.castShadow=true;carriedVisual.add(cargoBox);heldCartonRef.current=cargoBox;
   const cargoLabel=new THREE.Mesh(new THREE.BoxGeometry(.3,.12,.012),mat("#fef3c7"));cargoLabel.position.set(0,.02,-.177);carriedVisual.add(cargoLabel);
   for(let i=0;i<2;i++){const can=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.23,12),productMats[(i+2)%productMats.length]);can.position.set(i===0?-.12:.12,.27,0);can.castShadow=true;carriedVisual.add(can);}
   // Always render a complete local player before the remote GLB finishes loading.
