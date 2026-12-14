@@ -15,13 +15,13 @@ A per-chapter ledger is stored in `public.retail_course_chapter_quality_audit` (
 - At least 3 learning objectives: 864.
 - At least 5 key terms: 849.
 - First H1 exactly matches title: 769; mismatch flag: 95.
-- At least one exercise lacking an `answer`: 752.
-- At least one exercise lacking an `explanation`: 752.
+- At least one exercise lacking all answer fields supported by LearningCenter (`answer`, `answer_key`, `expected_answer`, `model_answer`): 736.
+- At least one exercise lacking all explanation fields supported by LearningCenter (`explanation`, `rationale`, `discussion`): 736.
 - Missing simulation description: 16.
 - Course-level objective #2 is reused in as many as 16 chapters; 53 distinct objective templates are reused.
 - Key-term arrays have 37 repeated signatures; the most reused signature occurs 96 times.
 - Simulation descriptions have 98 repeated templates; most reused description occurs 16 times.
-- The first exercise answer is absent in 752 chapters. Among non-null first answers, a common answer is reused across many chapters; exact reuse must be reviewed for relevance.
+- A common exact answer is reused in many chapters; exercise-level prompt/answer alignment still requires manual checking. The first answer field alone is absent in 752 chapters, while 736 chapters lack any answer field recognized by the current LearningCenter renderer.
 
 ## Manual sample findings
 
