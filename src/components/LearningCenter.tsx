@@ -145,7 +145,21 @@ function RetailCapstone({client,userId}:{client:SupabaseClient|null;userId:strin
 
 
 function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
- if(!data || data.kind!=="fishbone" || !Array.isArray(data.branches)) return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><b>Visualisasi khusus bab belum tersedia atau belum tervalidasi.</b><p className="mt-1">Diagram tidak diganti ilustrasi generik.</p></div>;
+ if(!data) return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><b>Visualisasi khusus bab belum tersedia atau belum tervalidasi.</b><p className="mt-1">Diagram tidak diganti ilustrasi generik.</p></div>;
+ if(data.kind==="process_flow" && Array.isArray(data.steps)) {
+  const steps=data.steps as string[];
+  return <figure className="mt-4 rounded-2xl border border-cyan-200 bg-white p-3 sm:p-4">
+   <figcaption className="text-xs font-bold text-slate-900">{String(data.title??"Alur proses bab")}</figcaption>
+   <ol className="mt-3 grid gap-2 sm:grid-cols-2">
+    {steps.map((step,i)=><li key={i} className="flex items-start gap-3 rounded-xl border border-cyan-100 bg-cyan-50/60 p-3">
+     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cyan-700 text-[11px] font-bold text-white">{i+1}</span>
+     <span className="pt-1 text-xs font-medium leading-5 text-slate-800">{step}</span>
+    </li>)}
+   </ol>
+   <p className="mt-2 text-[10px] leading-5 text-slate-600">{String(data.caption??"")}</p>
+  </figure>;
+ }
+ if(data.kind!=="fishbone" || !Array.isArray(data.branches)) return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><b>Jenis visualisasi bab belum didukung atau belum tervalidasi.</b><p className="mt-1">Konten visual tidak diganti diagram generik.</p></div>;
  const branches=data.branches as Array<{label:string;causes:string[]}>;
  return <figure className="mt-4 rounded-2xl border border-cyan-200 bg-white p-3 sm:p-4">
   <figcaption className="text-xs font-bold text-slate-900">{String(data.title??"Diagram konsep bab")}</figcaption>
