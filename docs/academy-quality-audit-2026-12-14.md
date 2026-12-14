@@ -56,3 +56,22 @@ Do not mass-rewrite chapters from templates. For each small batch:
 6. Render the changed chapter in LearningCenter and record evidence before marking `pass`.
 
 No game, OAuth, or unrelated product work should displace Academy quality work until all 864 chapters pass.
+
+
+## Batch 1 follow-up — 2026-12-14
+
+This run re-read the full chapter records (objectives, body, case study, exercises, simulation, and source rows) for chapters 1–5 of the first course document. All five remain non-passing.
+
+- Chapters 1–4: topic mismatch across title, objectives, and body; case/exercise alignment also requires correction. No content was overwritten because a defensible full rewrite requires a source-backed topic outline.
+- Chapter 5: main body and objectives are aligned to 5 Why/Fishbone, but the stored case and exercises were about duplicate SKU/master data. A targeted correction was applied in Supabase: retail stockout case, three distinct exercises with worked answers and explanations, a topic-specific simulation input/output set, and a chapter-specific Ishikawa diagram specification.
+- Chapter 5 sources were replaced with topic-relevant official resources from ASQ (Five Whys, Fishbone, Root Cause Analysis) and AHRQ. The AHRQ material is explicitly identified as cross-sector methodology, not retail-specific empirical evidence.
+- Added `retail_course_chapters.visualization jsonb` and persisted a six-branch fishbone specification for chapter 5. This is a diagram specification, not an uploaded image or an assertion that the diagram has passed visual QA.
+- Updated LearningCenter to fetch the persisted visualization field and render a chapter-specific labeled diagram; removed the category-selected generic ChapterMedia fallback. No visual-device QA has yet been performed.
+
+Verification of chapter 5 data after the change: 3 exercises; all three have non-empty `answer` and `explanation`; case title is “Rak susu kosong pada jam puncak setelah promosi”; simulation title is “Lab 5 Why dan Fishbone: investigasi rak kosong”; visualization kind is `fishbone`; 4 replacement source rows. The chapter remains `needs_revision` pending UI render verification and human review.
+
+GitHub commits:
+- LearningCenter visualization renderer: `15b10c9bb6f5bdca2c6a21e71e4e62ed9fd2c5bf`
+- Visualization schema migration file: `a9527094f0dbf0bcac79759646e5f00cc1440788`
+
+The Android/build workflows triggered by the LearningCenter commit were still `in_progress` at the time of this note (runs 49204825734 and 49204825849). No build or UI test result is claimed here.
