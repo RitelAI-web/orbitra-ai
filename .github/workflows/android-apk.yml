@@ -97,7 +97,11 @@ jobs:
           GRADLE
       - name: Build debug APK
         working-directory: android
-        run: chmod +x gradlew && ./gradlew --init-script /tmp/orbitra-maven-mirror.gradle assembleDebug
+        run: |
+          chmod +x gradlew
+          # Discard transformed AndroidX resources from prior dependency resolution and re-resolve artifacts.
+          rm -rf ~/.gradle/caches/8.11.1/transforms ~/.gradle/caches/modules-2/files-2.1/androidx.appcompat/appcompat
+          ./gradlew --no-daemon --refresh-dependencies --stacktrace --init-script /tmp/orbitra-maven-mirror.gradle assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
