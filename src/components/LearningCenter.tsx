@@ -277,8 +277,21 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
  }void loadChapters();return()=>{alive=false}},[client,selected?.id,userId]);
  const filtered=useMemo(()=>courses.filter(c=>!query||c.title.toLowerCase().includes(query.toLowerCase())),[courses,query]);
  const assessmentByDoc=new Map(assessments.map(a=>[a.document_id,a]));
+ function chapterMeetsCompletionGate(chapter:Chapter){
+  return chapterTextMatchesTitle(chapter)
+   && chapter.content.trim().length >= 900
+   && chapter.learning_objectives.length >= 2
+   && Object.keys(chapter.case_study??{}).length >= 2
+   && (chapter.exercises??[]).length >= 2
+   && Object.keys(chapter.simulation??{}).length >= 2
+   && Object.keys(chapter.visualization??{}).length >= 2;
+ }
  async function completeChapter(chapter:Chapter){
   if(!client)return;
+  if(!chapterMeetsCompletionGate(chapter)){
+   setChapterNotice("Bab belum memenuhi syarat penyelesaian: cek kecocokan judul, materi, tujuan, studi kasus, latihan, simulasi, dan visualisasi. Progres tidak diubah.");
+   return;
+  }
   setChapterSaving(true);setChapterNotice("");
   const {error}=await client.from("retail_learning_chapter_progress").upsert({user_id:userId,chapter_id:chapter.id,status:"completed",completion_percent:100,updated_at:new Date().toISOString()},{onConflict:"user_id,chapter_id"});
   setChapterSaving(false);
@@ -314,7 +327,7 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
        {activeChapter.exercises?.length>0&&<ChapterPractice chapter={activeChapter} userId={userId}/>}
        {Object.keys(activeChapter.simulation??{}).length>0&&<div className="mt-4 rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-50 to-white p-4"><p className="text-[10px] font-black tracking-[.16em] text-cyan-800">TANTANGAN LAPANGAN</p><h4 className="mt-1 text-sm font-bold text-slate-900">{String(activeChapter.simulation.title??"Praktik penerapan konsep")}</h4><p className="mt-2 text-xs leading-6 text-slate-700">{String(activeChapter.simulation.description??"")}</p><p className="mt-3 rounded-xl bg-white/80 p-3 text-[11px] leading-5 text-slate-600">Gunakan tantangan ini sebagai konteks tugas. Catat keputusan dan bukti yang kamu gunakan pada bagian Workshop & Tugas Terapan.</p></div>}
        <div className="mt-4"><p className="text-[10px] font-bold text-slate-600">Sumber ilmiah dan referensi bab</p>{chapterSources.filter(s=>s.chapter_id===activeChapter.id).length?chapterSources.filter(s=>s.chapter_id===activeChapter.id).map(s=><div key={s.id} className="mt-2 rounded-lg bg-white p-3 text-[11px] leading-5"><p className="font-semibold text-slate-800">{s.citation}</p>{s.doi&&<a className="text-blue-700 underline" href={"https://doi.org/"+s.doi} target="_blank" rel="noreferrer">DOI: {s.doi}</a>}{s.url&&<a className="ml-2 text-blue-700 underline" href={s.url} target="_blank" rel="noreferrer">Buka sumber</a>}</div>):<p className="mt-2 text-xs text-slate-500">Referensi terverifikasi untuk bab ini belum dimasukkan.</p>}</div>
-       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3"><span className="text-[10px] text-slate-500">{chapterProgress.includes(activeChapter.id)?"Progres bab tersimpan":"Selesaikan materi dan latihan untuk mencatat progres."}</span><button onClick={()=>void completeChapter(activeChapter)} disabled={chapterSaving||chapterProgress.includes(activeChapter.id)||!activeChapter.content.trim()} className="rounded-lg bg-emerald-700 px-3 py-2 text-[11px] font-semibold text-white disabled:opacity-40">{chapterSaving?"Menyimpan…":chapterProgress.includes(activeChapter.id)?"Bab selesai ✓":"Tandai bab selesai"}</button></div>{chapterNotice&&<p className="mt-2 text-[11px] text-slate-600">{chapterNotice}</p>}
+       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3"><span className="text-[10px] text-slate-500">{chapterProgress.includes(activeChapter.id)?"Progres bab tersimpan":"Selesaikan materi dan latihan untuk mencatat progres."}</span><button onClick={()=>void completeChapter(activeChapter)} disabled={chapterSaving||chapterProgress.includes(activeChapter.id)||!chapterMeetsCompletionGate(activeChapter)} className="rounded-lg bg-emerald-700 px-3 py-2 text-[11px] font-semibold text-white disabled:opacity-40">{chapterSaving?"Menyimpan…":chapterProgress.includes(activeChapter.id)?"Bab selesai ✓":"Tandai bab selesai"}</button></div>{chapterNotice&&<p className="mt-2 text-[11px] text-slate-600">{chapterNotice}</p>}
       </div>}
      </section>
      {assessmentByDoc.has(selected.id)&&<CourseAssessment client={client} userId={userId} assessment={assessmentByDoc.get(selected.id)!}/>}
