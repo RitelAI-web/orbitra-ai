@@ -120,6 +120,48 @@ jobs:
           tree.write(manifest, encoding="utf-8", xml_declaration=True)
           ET.parse(manifest)
           PY
+      - name: Apply ORBITRA branded native splash and system bars
+        run: |
+          python3 -m pip install --quiet cairosvg
+          python3 - <<'PY'
+          from pathlib import Path
+          import cairosvg
+          import xml.etree.ElementTree as ET
+          res = Path("android/app/src/main/res")
+          cairosvg.svg2png(url="public/icon.svg", write_to=str(res / "drawable-nodpi/orbitra_splash_logo.png"), output_width=512, output_height=512)
+          drawable = res / "drawable"
+          drawable.mkdir(parents=True, exist_ok=True)
+          (drawable / "orbitra_splash.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:drawable="@color/orbitra_launcher_background"/>
+              <item>
+                  <bitmap android:src="@drawable/orbitra_splash_logo" android:gravity="center" android:filter="true"/>
+              </item>
+          </layer-list>""")
+          values = res / "values"
+          styles = values / "styles.xml"
+          if not styles.exists():
+              raise SystemExit("Capacitor styles.xml missing; refusing to ship unbranded splash")
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          tree = ET.parse(styles)
+          root = tree.getroot()
+          ns = "{http://schemas.android.com/apk/res/android}"
+          launch = next((s for s in root.findall("style") if s.get("name") == "AppTheme.NoActionBarLaunch"), None)
+          if launch is None:
+              raise SystemExit("AppTheme.NoActionBarLaunch not found")
+          def put(name, value):
+              item = next((i for i in launch.findall("item") if i.get(ns+"name") == name), None)
+              if item is None:
+                  item = ET.SubElement(launch, "item", {ns+"name": name})
+              item.text = value
+          put("android:windowBackground", "@drawable/orbitra_splash")
+          put("android:statusBarColor", "#080D2B")
+          put("android:navigationBarColor", "#080D2B")
+          put("android:windowLightStatusBar", "false")
+          tree.write(styles, encoding="utf-8", xml_declaration=True)
+          ET.parse(styles)
+          print("ORBITRA splash, status bar and navigation bar branding applied.")
+          PY
       - name: Sync Capacitor
         run: npx cap sync android
       - name: Route Maven Central through alternate mirror
@@ -143,6 +185,16 @@ jobs:
       - name: Build installable Android APK
         working-directory: android
         run: chmod +x ./gradlew && ./gradlew --init-script /tmp/orbitra-maven-mirror.gradle assembleDebug
+      - name: Build Android App Bundle
+        working-directory: android
+        run: ./gradlew --init-script /tmp/orbitra-maven-mirror.gradle bundleRelease
+      - name: Archive Android App Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: ORBITRA-Android-AAB
+          path: android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 30
       - name: Verify APK package, app label, icon and OAuth callback
         shell: bash
         run: |
