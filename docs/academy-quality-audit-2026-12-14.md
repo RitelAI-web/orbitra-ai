@@ -9,6 +9,7 @@ A per-chapter ledger is stored in `public.retail_course_chapter_quality_audit` (
 
 ## Verified database counts
 
+- Course documents: 54; each has exactly 16 chapter rows.
 - Chapter rows: 864.
 - Non-empty title: 864.
 - Non-empty content: 864.
@@ -37,8 +38,9 @@ Examples:
 
 ## Current ledger status
 
-- `needs_revision`: 96 (95 automated first-heading mismatch flags plus 8 manually reviewed sample chapters, with overlap).
-- `pending`: 768.
+- `needs_revision`: 784 (automated flags for at least one issue: missing recognized exercise answer/explanation, missing simulation description, or first-heading mismatch; includes 8 manually reviewed sample chapters).
+- `pending`: 80 (no listed structural flag, but still not semantically reviewed).
+- `pass`: 0.
 - `pass`: 0.
 
 No chapter has been marked passed. The automated title-heading test is a conservative triage signal, not a semantic verdict. The 768 pending chapters have not been manually validated. This audit does not establish source authenticity or topic-specific visualization quality.
