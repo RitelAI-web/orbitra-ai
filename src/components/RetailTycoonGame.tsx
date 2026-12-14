@@ -38,7 +38,12 @@ function RetailStoreScene({storeName,day,customers,stock,onZone,onWorldRestock,o
    <g><rect x="280" y="190" width="150" height="55" rx="10" fill="#b45309"/><rect x="292" y="201" width="126" height="31" rx="5" fill="#f59e0b"/><text x="355" y="221" fontSize="12" textAnchor="middle" fill="#451a03" fontWeight="bold">GONDOLA</text></g>
    {Array.from({length:shoppers},(_,i)=><g key={i}><animateTransform attributeName="transform" type="translate" values={`0 0; ${i%2?12:-12} 0; 0 0`} dur={`${2.5+(i%3)*.6}s`} repeatCount="indefinite"/><g transform={`translate(${80+(i*83)%555},${275-(i%2)*36})`}><ellipse cx="0" cy="13" rx="11" ry="4" fill="#475569" opacity=".35"/><circle cy="-7" r="8" fill={["#f5c9a5","#e9b58e","#d7a17d"][i%3]}/><path d="M-9 2 Q0 -2 9 2 L11 18 H-11 Z" fill={["#2563eb","#e11d48","#059669","#7c3aed"][i%4]}/><path d="M-5 18 L-7 26 M5 18 L7 26" stroke="#334155" strokeWidth="4" strokeLinecap="round"/></g></g>)}
    <path d="M320 300 H400" stroke="#0f766e" strokeWidth="8" strokeLinecap="round"/><text x="360" y="291" fontSize="10" fill="#0f766e" textAnchor="middle" fontWeight="bold">PINTU MASUK</text><text x="60" y="325" fontSize="10" fill="#334155">Tampilan denah operasional 2D</text>
-  </svg>:<RetailGameWorld3D storeName={storeName} day={day} customers={customers} stock={stock} onZone={onZone} onRestock={onWorldRestock} onSale={onWorldSale}/> }  <div className="mt-3 grid grid-cols-3 gap-2">{zones.map(z=><button key={z.name} onClick={()=>onZone(z.name)} className="rounded-lg bg-white/10 px-2 py-2 text-[10px] font-semibold hover:bg-white/20">{z.label}</button>)}</div>
+  </svg>:<RetailGameWorld3D storeName={storeName} day={day} customers={customers} stock={stock} onZone={onZone} onRestock={onWorldRestock} onSale={onWorldSale}/> }
+  {view==="2D"&&<div className="mt-3 grid grid-cols-2 gap-2">
+   <button onClick={()=>{if(onWorldRestock(5))onZone("Rak & persediaan");}} className="rounded-lg bg-emerald-500/20 px-3 py-3 text-left text-xs font-bold text-emerald-100 hover:bg-emerald-500/30">📦 Restock 5 unit ke rak <span className="mt-1 block text-[10px] font-normal text-emerald-200/70">Barang dibeli dari kas toko dan stok bertambah.</span></button>
+   <button onClick={()=>{if(onWorldSale())onZone("Kasir & penjualan");}} className="rounded-lg bg-sky-500/20 px-3 py-3 text-left text-xs font-bold text-sky-100 hover:bg-sky-500/30">💳 Layani 1 transaksi POS <span className="mt-1 block text-[10px] font-normal text-sky-200/70">Jual satu unit dari stok dan catat omzet.</span></button>
+  </div>}
+  <div className="mt-3 grid grid-cols-3 gap-2">{zones.map(z=><button key={z.name} onClick={()=>onZone(z.name)} className="rounded-lg bg-white/10 px-2 py-2 text-[10px] font-semibold hover:bg-white/20">{z.label}</button>)}</div>
  </div>;
 }
 
