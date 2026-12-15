@@ -111,10 +111,23 @@ jobs:
           # Discard transformed AndroidX resources from prior dependency resolution and re-resolve artifacts.
           rm -rf ~/.gradle/caches/8.11.1/transforms ~/.gradle/caches/modules-2/files-2.1/androidx.appcompat/appcompat
           ./gradlew --no-daemon --refresh-dependencies --stacktrace --init-script /tmp/orbitra-maven-mirror.gradle assembleDebug
+      - name: Verify APK package and produce checksum
+        working-directory: android
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -n "$AAPT"
+          "$AAPT" dump badging "$APK" | tee /tmp/orbitra-apk-badging.txt
+          grep -q "package: name='com.orbitra.ai'" /tmp/orbitra-apk-badging.txt
+          sha256sum "$APK" | tee app/build/outputs/apk/debug/app-debug.apk.sha256
+          stat -c 'APK_BYTES=%s' "$APK"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ORBITRA-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/debug/app-debug.apk.sha256
           if-no-files-found: error
           retention-days: 30
