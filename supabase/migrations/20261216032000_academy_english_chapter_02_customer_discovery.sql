@@ -1,0 +1,56 @@
+-- Reproducible content update for Semester 1 — Bahasa Inggris, chapter 2.
+-- Renderer support: ChapterVisualization.customer_journey (5 complete stages).
+update public.retail_course_chapters
+set learning_objectives = '["Mengajukan pertanyaan terbuka dalam bahasa Inggris untuk menggali tujuan penggunaan, batas anggaran, ukuran, dan preferensi pelanggan.","Memparafrasekan kebutuhan pelanggan dan meminta konfirmasi sebelum menawarkan produk.","Menyesuaikan kosakata, kecepatan bicara, dan tingkat detail untuk pelanggan, pemasok, serta manajer tanpa membuat stereotip.","Membedakan informasi yang sudah dikonfirmasi, asumsi, dan informasi yang masih perlu diperiksa."]'::jsonb,
+content = $body$# Bab 2 — Customer needs and audience language
+
+## Learning outcomes
+After this lesson, learners can discover a retail customer's actual need, clarify incomplete requests, adapt English to the audience, and confirm understanding before recommending a product.
+
+## 1. Why discovery comes before recommendation
+A customer may ask for a product by brand or category while the real need is a use case: a charger for a particular phone, a drink for a long journey, or a shirt suitable for a workplace. Recommending too early creates avoidable returns and weakens trust. The associate's first task is to understand the job the customer wants the product to do.
+
+Use a short discovery sequence: open the conversation (“What are you looking for today?”); explore use (“What will you use it for?”); clarify constraints (“Is there a size, budget, or compatibility requirement?”); paraphrase (“So you need a compact charger for this phone, under Rp200,000. Is that right?”); then confirm before searching. Ask one question at a time. Do not infer budget, literacy, nationality, or technical knowledge from appearance.
+
+## 2. Language tools for active listening
+| Purpose | Useful phrase | Why it helps |
+|---|---|---|
+| Invite detail | “Could you tell me a little more about how you will use it?” | Opens the need without leading |
+| Clarify | “When you say lightweight, do you mean easy to carry or low in weight?” | Resolves ambiguity |
+| Check a constraint | “Does it need to work with your current device?” | Identifies compatibility |
+| Paraphrase | “If I understand correctly, you need…” | Makes interpretation visible |
+| Confirm | “Have I got that right?” | Allows correction |
+| Acknowledge | “Thank you, that helps me narrow it down.” | Shows attention |
+
+Active listening combines attention, a neutral follow-up, a concise paraphrase, and confirmation. If the customer corrects the paraphrase, accept the correction and update the requirement.
+
+## 3. Match register to the audience
+A customer usually needs concise, concrete language and a clear next step. A supplier may need a precise specification, quantity, delivery window, and evidence. A store manager may need a concise summary, operational impact, and a decision request. Facts must remain consistent when register changes.
+
+“We have 12 units on hand” is a factual stock statement. “We can reserve 12 units for you” is a commitment and should only be said when the reservation process and authority allow it. Distinguish system information from promises. Use plain language, avoid idioms and unnecessary jargon, and never imitate an accent.
+
+## 4. Worked example: incomplete request
+A customer says, “I need a small bag for work.” “Small” and “for work” are not sufficient specifications. Ask what they carry, preferred bag type, and budget. The customer replies: a 13-inch laptop, bus commute, backpack, below Rp350,000. Paraphrase those constraints and check product dimensions and price in the approved catalogue. Do not claim fit until internal dimensions have been checked.
+
+## 5. Retail case: the wrong recommendation
+At a minimarket electronics counter, a visitor asks for a power bank “for travel”. A new associate immediately recommends the highest-capacity item. The visitor later explains that airline cabin rules, device compatibility, weight, and budget matter more than maximum capacity.
+
+The associate treated a broad use case as a complete specification. Recover by acknowledging the premature recommendation, asking about device and travel constraints, verifying the product label and relevant carrier guidance, and presenting options with trade-offs. Do not give universal airline-rule assurances; requirements vary and must be checked for the carrier and route.
+
+## 6. A practical quality check
+Before presenting an option, state the intended use in the customer's terms, must-have constraints, verified facts and their source, remaining uncertainty, and why the option fits. Pair the proportion of sampled interactions with confirmed needs against return reasons and customer feedback; question count alone does not prove good service.
+
+## 7. Reflection
+Good discovery is respectful, efficient, and evidence-led. Ask only for information needed to help with the purchase. Never use demographic assumptions as a substitute for listening. If the customer is unsure, offer a simple comparison rather than pressure.
+
+## Quick self-check
+1. Why paraphrase a need before recommending?
+2. Which question clarifies what “small” means for a travel bag?
+3. How does a supplier email differ from a customer explanation?
+4. What must be verified before saying a product is compatible?$body$,
+case_study = '{"title":"Power bank untuk perjalanan: kebutuhan belum tergali","brief":"Seorang pengunjung meminta power bank untuk perjalanan. Staf langsung menawarkan kapasitas terbesar. Pelanggan kemudian menyebut batas anggaran Rp350.000, perangkat USB-C, kebutuhan bobot ringan, dan aturan bagasi kabin pada maskapai yang akan digunakan. Data spesifikasi dan aturan perjalanan belum diperiksa. Tugas staf adalah memperbaiki percakapan tanpa menjanjikan kompatibilitas atau kepatuhan aturan yang belum diverifikasi.","discussion_questions":["Susun empat pertanyaan berurutan untuk menggali penggunaan, perangkat, anggaran, dan batas bobot.","Tulis satu paraphrase dalam bahasa Inggris yang meminta konfirmasi pelanggan.","Pisahkan fakta yang sudah diketahui dari fakta yang wajib diverifikasi sebelum rekomendasi.","Jelaskan mengapa kapasitas terbesar belum tentu menjadi pilihan terbaik."]}'::jsonb,
+exercises = '[{"type":"dialogue_design","prompt":"Write a six-turn English dialogue that discovers the needs of a customer buying a backpack. Include intended use, item to carry, budget, one clarification, and a confirming paraphrase.","answer":"Associate: What will you mainly carry? Customer: A 13-inch laptop and a water bottle. Associate: Do you prefer a backpack or shoulder bag? Customer: A backpack. Associate: Is there a budget I should keep in mind? Customer: Under Rp350,000. Associate: So you need a backpack that fits a 13-inch laptop and a bottle, under Rp350,000. Have I understood correctly?","explanation":"The dialogue uses open discovery, a preference question, a budget constraint, and a paraphrase the customer can correct."},{"type":"language_rewrite","prompt":"Rewrite this premature recommendation as a customer-centred response: “This is the best power bank. You should buy it.” Ask about the device and intended use without assuming compatibility.","answer":"“I can help you compare a few options. Which device will you charge, and how will you use the power bank during your trip? I will check the connector and product specifications before recommending one.”","explanation":"The revision removes an unsupported superlative, asks for relevant information, and promises verification rather than an unverified result."},{"type":"audience_adaptation","prompt":"Give one concise English update to a store manager about an unresolved customer request for a compatible charger. Include the known fact, missing fact, and next action.","answer":"“A customer needs a charger for a specific phone model. We have not confirmed the exact model yet, so compatibility is still unverified. I will confirm the model and check the approved product specifications before offering an option.”","explanation":"The update separates known information from uncertainty and names the next action."}]'::jsonb,
+simulation = '{"title":"Customer Discovery Conversation Lab","description":"Latih percakapan bertahap: pilih pertanyaan yang membantu, baca respons pelanggan, lalu susun paraphrase dan keputusan rekomendasi. Gunakan batas anggaran dan kompatibilitas sebagai syarat, bukan asumsi.","steps":[{"title":"Open the conversation","detail":"Mulai dengan pertanyaan terbuka tentang tujuan penggunaan."},{"title":"Discover constraints","detail":"Gali perangkat, ukuran, anggaran, preferensi, atau batas lain yang relevan."},{"title":"Paraphrase and confirm","detail":"Ringkas kebutuhan dalam bahasa sederhana dan minta pelanggan mengoreksi."},{"title":"Verify before recommending","detail":"Periksa spesifikasi, harga, stok, dan ketentuan yang relevan."}]}',
+visualization = '{"kind":"customer_journey","title":"Customer discovery journey — from request to verified recommendation","caption":"Peta ini menunjukkan titik ketika staf perlu bertanya, mengonfirmasi, dan memverifikasi sebelum menawarkan produk.","stages":[{"name":"Initial request","action":"Pelanggan menyampaikan kebutuhan umum; staf mendengarkan tanpa langsung memilih produk.","touchpoints":["Greeting","Open question"],"emotion":"Berharap dibantu","pain_point":"Permintaan masih luas dan mudah ditafsirkan keliru.","opportunity":"Gunakan pertanyaan terbuka tentang tujuan penggunaan.","owner":"Sales associate","metric":"Need discovery recorded"},{"name":"Need exploration","action":"Staf menggali penggunaan, perangkat, ukuran, anggaran, dan preferensi yang relevan.","touchpoints":["Clarifying questions","Product context"],"emotion":"Mulai merasa dipahami","pain_point":"Pertanyaan bertumpuk atau terlalu teknis dapat membingungkan.","opportunity":"Satu pertanyaan setiap giliran; gunakan kosakata sederhana.","owner":"Sales associate","metric":"Required constraints captured"},{"name":"Paraphrase","action":"Staf merangkum kebutuhan dan meminta pelanggan mengonfirmasi atau mengoreksi.","touchpoints":["Paraphrase","Confirmation"],"emotion":"Lebih yakin","pain_point":"Asumsi staf dapat dianggap sebagai kebutuhan pelanggan.","opportunity":"Konfirmasi eksplisit sebelum pencarian produk.","owner":"Sales associate","metric":"Confirmation rate"},{"name":"Verification","action":"Staf memeriksa spesifikasi, kompatibilitas, harga, stok, dan ketentuan resmi.","touchpoints":["Approved catalogue","Stock/POS lookup"],"emotion":"Menunggu kepastian","pain_point":"Janji sebelum pemeriksaan dapat menyesatkan.","opportunity":"Pisahkan fakta terverifikasi dari hal yang belum diketahui.","owner":"Product specialist","metric":"Verified claims rate"},{"name":"Recommendation","action":"Staf membandingkan opsi terhadap kebutuhan yang sudah dikonfirmasi dan menjelaskan trade-off.","touchpoints":["Option comparison","Customer decision"],"emotion":"Mampu memilih","pain_point":"Pilihan terlalu banyak atau tekanan untuk membeli.","opportunity":"Tawarkan sedikit opsi relevan beserta alasan dan batasannya.","owner":"Sales associate","metric":"Suitable recommendation rate"}]}'::jsonb,
+updated_at=now()
+where id='7b137abb-150f-4ab9-97a4-b8db2823c131';
