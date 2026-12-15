@@ -313,7 +313,11 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
   const exercises=(chapter.exercises??[]) as Array<Record<string,unknown>>;
   const visualKind=String(visual.kind??visual.type??"");
   const visualHasPayload=
-   (visualKind==="process_flow"||visualKind==="editing_checklist")&&Array.isArray(visual.steps)&&visual.steps.length>=3
+   visualKind==="process_flow"&&(
+    Array.isArray(visual.steps)&&visual.steps.length>=3
+    || Array.isArray(visual.nodes)&&visual.nodes.length>=3&&Array.isArray(visual.edges)&&visual.edges.length>=2
+   )
+   || visualKind==="editing_checklist"&&Array.isArray(visual.steps)&&visual.steps.length>=3
    || visualKind==="dashboard"&&Array.isArray(visual.sections)&&visual.sections.length>=2
    || visualKind==="audience_matrix"&&Array.isArray(visual.columns)&&visual.columns.length>=2&&Array.isArray(visual.rows)&&visual.rows.length>=2
    || visualKind==="argument_map"&&Array.isArray(visual.nodes)&&visual.nodes.length>=3&&Array.isArray(visual.edges)&&visual.edges.length>=2
