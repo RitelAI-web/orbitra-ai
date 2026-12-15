@@ -195,6 +195,8 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
  }
  if(visualType==="process_flow" && Array.isArray(data.steps)) {
   const steps=data.steps as Array<string|{title?:string;label?:string;description?:string;detail?:string;outcome?:string}>;
+  const validSteps=steps.filter(step=>typeof step==="string"?step.trim().length>=3:!!(step.title?.trim()||step.label?.trim())&&!!(step.description?.trim()||step.detail?.trim()||step.outcome?.trim()));
+  if(validSteps.length<3 || validSteps.length!==steps.length) return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"><b>Alur proses belum lengkap.</b><p className="mt-1">Minimal tiga langkah harus memiliki label dan penjelasan atau hasil yang dapat dibaca.</p></div>;
   return <figure className="mt-4 rounded-2xl border border-cyan-200 bg-white p-3 sm:p-4">
    <figcaption className="text-xs font-bold text-slate-900">{String(data.title??"Alur proses bab")}</figcaption>
    <ol className="mt-3 grid gap-2 sm:grid-cols-2">
