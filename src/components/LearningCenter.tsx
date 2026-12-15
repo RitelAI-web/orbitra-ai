@@ -194,14 +194,23 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
   </figure>;
  }
  if(visualType==="process_flow" && Array.isArray(data.steps)) {
-  const steps=data.steps as string[];
+  const steps=data.steps as Array<string|{title?:string;label?:string;description?:string;detail?:string;outcome?:string}>;
   return <figure className="mt-4 rounded-2xl border border-cyan-200 bg-white p-3 sm:p-4">
    <figcaption className="text-xs font-bold text-slate-900">{String(data.title??"Alur proses bab")}</figcaption>
    <ol className="mt-3 grid gap-2 sm:grid-cols-2">
-    {steps.map((step,i)=><li key={i} className="flex items-start gap-3 rounded-xl border border-cyan-100 bg-cyan-50/60 p-3">
-     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cyan-700 text-[11px] font-bold text-white">{i+1}</span>
-     <span className="pt-1 text-xs font-medium leading-5 text-slate-800">{step}</span>
-    </li>)}
+    {steps.map((step,i)=>{
+     const structured=typeof step==="string"?null:step;
+     const heading=typeof step==="string"?step:String(structured?.title??structured?.label??"Langkah "+(i+1));
+     const detail=String(structured?.description??structured?.detail??"");
+     const outcome=String(structured?.outcome??"");
+     return <li key={i} className="flex items-start gap-3 rounded-xl border border-cyan-100 bg-cyan-50/60 p-3">
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cyan-700 text-[11px] font-bold text-white">{i+1}</span>
+      <div className="min-w-0 pt-0.5"><div className="text-xs font-semibold leading-5 text-slate-800">{heading}</div>
+       {detail&&<p className="mt-1 text-[11px] leading-5 text-slate-600">{detail}</p>}
+       {outcome&&<p className="mt-1 rounded-lg bg-white/80 px-2 py-1.5 text-[10px] leading-4 text-cyan-900"><b>Hasil:</b> {outcome}</p>}
+      </div>
+     </li>;
+    })}
    </ol>
    <p className="mt-2 text-[10px] leading-5 text-slate-600">{String(data.caption??"")}</p>
   </figure>;
