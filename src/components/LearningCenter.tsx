@@ -151,28 +151,19 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
   const nodes=data.nodes as Array<{id:string;label:string}>;
   const edges=data.edges as Array<{from:string;to:string}>;
   const labels=new Map(nodes.map(node=>[node.id,node.label]));
-  const ordered:string[]=[];
-  const visited=new Set<string>();
-  let current=edges[0]?.from;
-  if(current) ordered.push(current);
-  while(current && !visited.has(current)) {
-   visited.add(current);
-   const next=edges.find(edge=>edge.from===current && !visited.has(edge.to))?.to;
-   if(!next) break;
-   ordered.push(next);
-   current=next;
-  }
-  const remaining=nodes.filter(node=>!ordered.includes(node.id)).map(node=>node.id);
-  const sequence=[...ordered,...remaining];
+  const validEdges=edges.filter(edge=>labels.has(edge.from)&&labels.has(edge.to));
+  const connected=new Set(validEdges.flatMap(edge=>[edge.from,edge.to]));
+  const isolated=nodes.filter(node=>!connected.has(node.id));
   return <figure className="mt-4 rounded-2xl border border-cyan-200 bg-white p-3 sm:p-4">
    <figcaption className="text-xs font-bold text-slate-900">{String(data.title??"Alur proses bab")}</figcaption>
-   <ol className="mt-3 grid gap-2 sm:grid-cols-2">
-    {sequence.map((id,i)=><li key={id} className="flex items-center gap-3 rounded-xl border border-cyan-100 bg-cyan-50/60 p-3">
-     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cyan-700 text-[11px] font-bold text-white">{i+1}</span>
-     <span className="text-xs font-medium leading-5 text-slate-800">{labels.get(id)??id}</span>
-     {i<sequence.length-1&&<span className="ml-auto text-cyan-700">→</span>}
-    </li>)}
-   </ol>
+   <div className="mt-3 space-y-2">
+    {validEdges.map((edge,i)=><div key={edge.from+"-"+edge.to+"-"+i} className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+     <div className="rounded-xl border border-cyan-100 bg-cyan-50/70 p-3 text-center text-xs font-semibold leading-5 text-slate-800">{labels.get(edge.from)}</div>
+     <span aria-hidden="true" className="text-sm font-bold text-cyan-700">→</span>
+     <div className="rounded-xl border border-teal-100 bg-teal-50/70 p-3 text-center text-xs font-semibold leading-5 text-slate-800">{labels.get(edge.to)}</div>
+    </div>)}
+   </div>
+   {isolated.length>0&&<div className="mt-3 border-t border-slate-100 pt-3"><p className="mb-2 text-[10px] font-semibold text-slate-500">Node tanpa relasi yang dinyatakan</p><div className="flex flex-wrap gap-2">{isolated.map(node=><span key={node.id} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-700">{node.label}</span>)}</div></div>}
    <p className="mt-2 text-[10px] leading-5 text-slate-600">{String(data.caption??"")}</p>
   </figure>;
  }
