@@ -339,16 +339,16 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
   const exercises=(chapter.exercises??[]) as Array<Record<string,unknown>>;
   const visualKind=String(visual.kind??visual.type??"");
   const visualHasPayload=
-   visualKind==="customer_journey"&&Array.isArray(visual.stages)&&visual.stages.length>=5&&visual.stages.every((stage:any)=>Boolean(stage.name&&stage.action&&stage.pain_point&&stage.opportunity)&&Array.isArray(stage.touchpoints))
+   visualKind==="customer_journey"&&Array.isArray(visual.stages)&&visual.stages.length>=5&&visual.stages.every((stage:any)=>Boolean(stage.name&&stage.action&&stage.emotion&&stage.pain_point&&stage.opportunity&&stage.owner&&stage.metric)&&Array.isArray(stage.touchpoints)&&stage.touchpoints.length>=1)
    || visualKind==="process_flow"&&(
     Array.isArray(visual.steps)&&visual.steps.length>=3
     || Array.isArray(visual.nodes)&&visual.nodes.length>=3&&Array.isArray(visual.edges)&&visual.edges.length>=2
    )
    || visualKind==="editing_checklist"&&Array.isArray(visual.steps)&&visual.steps.length>=3
-   || visualKind==="dashboard"&&Array.isArray(visual.sections)&&visual.sections.length>=2
+   || visualKind==="dashboard"&&Array.isArray(visual.sections)&&visual.sections.length>=2&&visual.sections.every((section:any)=>Boolean(section.label)&&Array.isArray(section.items)&&section.items.length>=2&&section.items.every((item:any)=>typeof item==="string"&&item.trim().length>=3))
    || visualKind==="audience_matrix"&&Array.isArray(visual.columns)&&visual.columns.length>=2&&Array.isArray(visual.rows)&&visual.rows.length>=2
    || visualKind==="argument_map"&&Array.isArray(visual.nodes)&&visual.nodes.length>=3&&Array.isArray(visual.edges)&&visual.edges.length>=2
-   || visualKind==="fishbone"&&Array.isArray(visual.branches)&&visual.branches.length>=3&&Boolean(visual.problem);
+   || visualKind==="fishbone"&&Array.isArray(visual.branches)&&visual.branches.length>=3&&visual.branches.every((branch:any)=>Boolean(branch.label)&&Array.isArray(branch.causes)&&branch.causes.length>=2&&branch.causes.every((cause:any)=>typeof cause==="string"&&cause.trim().length>=3))&&String(visual.problem??"").trim().length>=8;
   const caseHasEvidence=Boolean(caseStudy.title)&&String(caseStudy.brief??"").trim().length>=80
    &&Array.isArray(caseStudy.discussion_questions)&&caseStudy.discussion_questions.length>=2;
   const practiceIsReviewable=exercises.length>=3&&exercises.every(task=>
