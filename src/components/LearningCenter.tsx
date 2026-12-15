@@ -176,10 +176,14 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
  if(visualType==="process_flow" && Array.isArray(data.nodes) && Array.isArray(data.edges)) {
   const nodes=data.nodes as Array<{id:string;label:string}>;
   const edges=data.edges as Array<{from:string;to:string}>;
-  const labels=new Map(nodes.map(node=>[node.id,node.label]));
-  const validEdges=edges.filter(edge=>labels.has(edge.from)&&labels.has(edge.to));
+  const labels=new Map(nodes.filter(node=>typeof node.id==="string"&&node.id.trim()&&typeof node.label==="string"&&node.label.trim()).map(node=>[node.id,node.label]));
+  const validEdges=edges.filter(edge=>!!edge&&typeof edge.from==="string"&&typeof edge.to==="string"&&edge.from!==edge.to&&labels.has(edge.from)&&labels.has(edge.to));
+  const duplicateIds=nodes.length-labels.size;
+  if(labels.size<3||validEdges.length<2||duplicateIds>0||validEdges.length!==edges.length) {
+   return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><b>Diagram proses belum layak ditampilkan.</b><p className="mt-1">Diperlukan minimal tiga node ber-ID unik dan berlabel, serta dua relasi valid. Relasi harus menghubungkan dua node berbeda yang tersedia.</p></div>;
+  }
   const connected=new Set(validEdges.flatMap(edge=>[edge.from,edge.to]));
-  const isolated=nodes.filter(node=>!connected.has(node.id));
+  const isolated=nodes.filter(node=>labels.has(node.id)&&!connected.has(node.id));
   return <figure className="mt-4 rounded-2xl border border-cyan-200 bg-white p-3 sm:p-4">
    <figcaption className="text-xs font-bold text-slate-900">{String(data.title??"Alur proses bab")}</figcaption>
    <div className="mt-3 space-y-2">
