@@ -147,6 +147,32 @@ function RetailCapstone({client,userId}:{client:SupabaseClient|null;userId:strin
 function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
  if(!data) return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><b>Visualisasi khusus bab belum tersedia atau belum tervalidasi.</b><p className="mt-1">Diagram tidak diganti ilustrasi generik.</p></div>;
  const visualType = String(data.kind ?? data.type ?? "");
+ if(visualType==="customer_journey" && Array.isArray(data.stages)) {
+  const stages=data.stages as Array<{name:string;action:string;touchpoints:string[];emotion:string;pain_point:string;opportunity:string;owner:string;metric:string}>;
+  if(stages.length<5 || stages.some(stage=>!stage.name||!stage.action||!Array.isArray(stage.touchpoints)||!stage.pain_point||!stage.opportunity)) {
+   return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"><b>Journey map belum lengkap.</b><p className="mt-1">Setiap tahap perlu aktivitas, touchpoint, pain point, dan peluang perbaikan.</p></div>;
+  }
+  return <figure className="mt-4 rounded-2xl border border-fuchsia-200 bg-gradient-to-br from-fuchsia-50 via-white to-cyan-50 p-3 sm:p-4">
+   <figcaption className="text-sm font-bold text-slate-950">{String(data.title??"Customer journey map")}</figcaption>
+   <p className="mt-1 text-[10px] leading-5 text-slate-600">{String(data.caption??"")}</p>
+   <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+    {stages.map((stage,i)=><section key={stage.name} className="min-w-0 overflow-hidden rounded-xl border border-white bg-white/95 shadow-sm">
+     <div className="flex items-center gap-2 bg-gradient-to-r from-fuchsia-100 to-cyan-100 px-3 py-2">
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[11px] font-bold text-white">{i+1}</span>
+      <h4 className="text-xs font-bold text-slate-900">{stage.name}</h4>
+     </div>
+     <div className="space-y-2 p-3">
+      <div><div className="text-[9px] font-black tracking-wider text-slate-400">AKTIVITAS PELANGGAN</div><p className="mt-1 text-[11px] leading-5 text-slate-700">{stage.action}</p></div>
+      <div><div className="text-[9px] font-black tracking-wider text-slate-400">TOUCHPOINT</div><div className="mt-1 flex flex-wrap gap-1">{stage.touchpoints.map(point=><span key={point} className="rounded-full bg-cyan-50 px-2 py-1 text-[9px] font-medium text-cyan-900">{point}</span>)}</div></div>
+      <div className="rounded-lg bg-amber-50 px-2.5 py-2"><div className="text-[9px] font-black tracking-wider text-amber-700">EMOSI</div><p className="mt-1 text-[10px] font-semibold text-amber-950">{stage.emotion}</p></div>
+      <div className="rounded-lg border border-rose-100 bg-rose-50/70 px-2.5 py-2"><div className="text-[9px] font-black tracking-wider text-rose-700">PAIN POINT</div><p className="mt-1 text-[10px] leading-5 text-rose-950">{stage.pain_point}</p></div>
+      <div className="rounded-lg border border-emerald-100 bg-emerald-50/70 px-2.5 py-2"><div className="text-[9px] font-black tracking-wider text-emerald-700">PELUANG PERBAIKAN</div><p className="mt-1 text-[10px] leading-5 text-emerald-950">{stage.opportunity}</p></div>
+      <div className="border-t border-slate-100 pt-2"><p className="text-[9px] leading-4 text-slate-500">PIC: <b className="text-slate-700">{stage.owner}</b></p><p className="mt-1 text-[9px] leading-4 text-slate-500">Metrik: <b className="text-slate-700">{stage.metric}</b></p></div>
+     </div>
+    </section>)}
+   </div>
+  </figure>;
+ }
  if(visualType==="process_flow" && Array.isArray(data.nodes) && Array.isArray(data.edges)) {
   const nodes=data.nodes as Array<{id:string;label:string}>;
   const edges=data.edges as Array<{from:string;to:string}>;
@@ -304,7 +330,8 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
   const exercises=(chapter.exercises??[]) as Array<Record<string,unknown>>;
   const visualKind=String(visual.kind??visual.type??"");
   const visualHasPayload=
-   visualKind==="process_flow"&&(
+   visualKind==="customer_journey"&&Array.isArray(visual.stages)&&visual.stages.length>=5&&visual.stages.every((stage:any)=>Boolean(stage.name&&stage.action&&stage.pain_point&&stage.opportunity)&&Array.isArray(stage.touchpoints))
+   || visualKind==="process_flow"&&(
     Array.isArray(visual.steps)&&visual.steps.length>=3
     || Array.isArray(visual.nodes)&&visual.nodes.length>=3&&Array.isArray(visual.edges)&&visual.edges.length>=2
    )
