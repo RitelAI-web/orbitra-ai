@@ -109,4 +109,4 @@ update public.retail_course_chapter_quality_audit
 set semantic_status='needs_revision',
  reviewer_notes='Materi direkonstruksi dengan kasus harga rak/POS dan integritas keluhan, latihan berpembahasan, simulasi keputusan etis, visual process_flow, serta rujukan hukum primer. Belum ada review akademik independen dan bukti render browser; status sengaja tidak dinaikkan.',
  updated_at=now()
-where chapter_id='915953bc-2ea0-4f35-a35d-bf1734042e22
+where chapter_id='915953bc-2ea0-4f35-a35d-bf1734042e22';
