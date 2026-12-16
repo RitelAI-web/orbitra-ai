@@ -46,4 +46,5 @@ set
  ),
  updated_at=now()
 from target t
-where ch.id=t.id;
+where ch.id=t.id
+  and ch.content not like '%## Applied English practice:%';
