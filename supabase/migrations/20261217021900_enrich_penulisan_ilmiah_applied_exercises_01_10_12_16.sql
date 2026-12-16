@@ -21,7 +21,6 @@ set
       when 16 then jsonb_build_object('type','defense_question','prompt','Penguji bertanya: “Mengapa Anda menyimpulkan penambahan kasir menurunkan pembatalan jika promosi dan supervisor juga berubah?” Susun jawaban akademik yang jujur dan usulan desain lanjutan.','answer','Nyatakan bahwa pembatalan turun secara temporal setelah perubahan, tetapi desain sebelum-sesudah tidak mengisolasi pengaruh penambahan kasir karena ada perubahan bersamaan. Usulkan cabang pembanding atau rollout bertahap, periode pengamatan sebanding, definisi outcome konsisten, dan pencatatan promosi, supervisor, traffic, serta komposisi keranjang.','explanation','Pertahanan ilmiah yang baik mengakui batas bukti dan menawarkan desain yang lebih kuat, bukan mempertahankan klaim berlebihan.','difficulty','applied')
     end
   ),
-  content = content || E'\n\n## Studio keputusan dan artefak profesional\nGunakan hasil latihan tambahan sebagai bagian dari berkas riset, bukan jawaban lepas. Catat definisi unit analisis, sumber data, periode, asumsi, pemeriksaan kualitas, dan keputusan yang diambil. Simpan jejak perubahan sehingga dosen atau rekan peneliti dapat mengulang langkah dan memeriksa alasan di balik kesimpulan. Setiap rekomendasi operasional harus memiliki indikator keberhasilan, kondisi pembatalan, penanggung jawab, serta batas klaim yang sesuai dengan desain penelitian.',
   updated_at = now()
 where document_id = '2883543e-b1a5-4787-8487-cc1b83fe764b'
   and chapter_number between 1 and 16
