@@ -38,5 +38,5 @@ where c.document_id = (select id from retail_knowledge_documents where title='Se
   and not (
     jsonb_array_length(coalesce(c.exercises,'[]'::jsonb)) >= 5
     and c.visualization->>'type' = 'customer_journey'
-    and c.content like '%## Applied Communication Studio:%'
+    and c.content like '%## Retail Communication Capstone%'
   );
