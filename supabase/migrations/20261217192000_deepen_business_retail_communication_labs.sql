@@ -21,6 +21,5 @@ set content = c.content || E'\n\n## Pendalaman terapan dan decision lab\n' || s.
 learning_objectives = s.objectives,
 visualization = jsonb_build_object('type','process_flow','title',s.visual_title,'caption','Alur khusus bab; setiap tahap memiliki tindakan, hasil, dan bukti yang harus diverifikasi.','steps',s.steps),
 simulation = jsonb_build_object('title',s.visual_title,'description',s.body,'inputs',jsonb_build_array('skenario operasional','bukti dan batas kewenangan','target layanan dan risiko'),'outputs',jsonb_build_array('artefak komunikasi','keputusan dan alasan','rencana uji dan KPI'),'scoring',jsonb_build_array('akurasi fakta','ketepatan komunikasi','kelayakan tindakan','perlindungan pelanggan'))
-from studio s
-join retail_knowledge_documents d on d.id=c.document_id
-where d.title='Semester 1 — Komunikasi Bisnis Ritel' and d.content_kind='course_material' and c.chapter_number=s.chapter_number;
+from studio s, retail_knowledge_documents d
+where d.id=c.document_id and d.title='Semester 1 — Komunikasi Bisnis Ritel' and d.content_kind='course_material' and c.chapter_number=s.chapter_number;
