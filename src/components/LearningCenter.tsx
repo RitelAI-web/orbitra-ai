@@ -173,9 +173,12 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
    </div>
   </figure>;
  }
- if(visualType==="process_flow" && Array.isArray(data.nodes) && Array.isArray(data.edges)) {
-  const nodes=data.nodes as Array<{id:string;label:string}>;
-  const edges=data.edges as Array<{from:string;to:string}>;
+ if(visualType==="process_flow" && ((Array.isArray(data.nodes) && Array.isArray(data.edges)) || Array.isArray(data.steps))) {
+  // Accept both explicit graph data and the linear steps format used by Academy chapter migrations.
+  // Steps are normalized into a connected graph so saved learning visuals render instead of failing validation.
+  const stepLabels=Array.isArray(data.steps) ? data.steps.filter((step):step is string=>typeof step==="string"&&step.trim().length>0) : [];
+  const nodes=(Array.isArray(data.nodes) ? data.nodes : stepLabels.map((label,i)=>({id:`step-${i+1}`,label}))) as Array<{id:string;label:string}>;
+  const edges=(Array.isArray(data.edges) ? data.edges : nodes.slice(1).map((node,i)=>({from:nodes[i].id,to:node.id}))) as Array<{from:string;to:string}>;
   const labels=new Map(nodes.filter(node=>typeof node.id==="string"&&node.id.trim()&&typeof node.label==="string"&&node.label.trim()).map(node=>[node.id,node.label]));
   const validEdges=edges.filter(edge=>!!edge&&typeof edge.from==="string"&&typeof edge.to==="string"&&edge.from!==edge.to&&labels.has(edge.from)&&labels.has(edge.to));
   const duplicateIds=nodes.length-labels.size;
