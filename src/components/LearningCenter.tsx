@@ -176,8 +176,17 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
  if(visualType==="process_flow" && ((Array.isArray(data.nodes) && Array.isArray(data.edges)) || Array.isArray(data.steps))) {
   // Accept both explicit graph data and the linear steps format used by Academy chapter migrations.
   // Steps are normalized into a connected graph so saved learning visuals render instead of failing validation.
-  const stepLabels=Array.isArray(data.steps) ? data.steps.filter((step):step is string=>typeof step==="string"&&step.trim().length>0) : [];
-  const nodes=(Array.isArray(data.nodes) ? data.nodes : stepLabels.map((label,i)=>({id:`step-${i+1}`,label}))) as Array<{id:string;label:string}>;
+  const stepItems=Array.isArray(data.steps) ? data.steps : [];
+  const normalizedSteps=stepItems.map((step,i)=>{
+   if(typeof step==="string") return {id:`step-${i+1}`,label:step.trim(),detail:""};
+   if(step&&typeof step==="object") {
+    const item=step as {title?:unknown;label?:unknown;description?:unknown;detail?:unknown;outcome?:unknown};
+    return {id:`step-${i+1}`,label:String(item.title??item.label??"").trim(),detail:String(item.description??item.detail??item.outcome??"").trim()};
+   }
+   return {id:`step-${i+1}`,label:"",detail:""};
+  });
+  const stepDetails=new Map(normalizedSteps.filter(step=>step.label).map(step=>[step.id,step.detail]));
+  const nodes=(Array.isArray(data.nodes) ? data.nodes : normalizedSteps.map(({id,label})=>({id,label}))) as Array<{id:string;label:string}>;
   const edges=(Array.isArray(data.edges) ? data.edges : nodes.slice(1).map((node,i)=>({from:nodes[i].id,to:node.id}))) as Array<{from:string;to:string}>;
   const labels=new Map(nodes.filter(node=>typeof node.id==="string"&&node.id.trim()&&typeof node.label==="string"&&node.label.trim()).map(node=>[node.id,node.label]));
   const validEdges=edges.filter(edge=>!!edge&&typeof edge.from==="string"&&typeof edge.to==="string"&&edge.from!==edge.to&&labels.has(edge.from)&&labels.has(edge.to));
@@ -191,9 +200,9 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
    <figcaption className="text-xs font-bold text-slate-900">{String(data.title??"Alur proses bab")}</figcaption>
    <div className="mt-3 space-y-2">
     {validEdges.map((edge,i)=><div key={edge.from+"-"+edge.to+"-"+i} className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
-     <div className="rounded-xl border border-cyan-100 bg-cyan-50/70 p-3 text-center text-xs font-semibold leading-5 text-slate-800">{labels.get(edge.from)}</div>
+     <div className="rounded-xl border border-cyan-100 bg-cyan-50/70 p-3 text-center text-xs font-semibold leading-5 text-slate-800">{labels.get(edge.from)}{stepDetails.get(edge.from)&&<p className="mt-1 text-[10px] font-normal leading-4 text-slate-600">{stepDetails.get(edge.from)}</p>}</div>
      <span aria-hidden="true" className="text-sm font-bold text-cyan-700">→</span>
-     <div className="rounded-xl border border-teal-100 bg-teal-50/70 p-3 text-center text-xs font-semibold leading-5 text-slate-800">{labels.get(edge.to)}</div>
+     <div className="rounded-xl border border-teal-100 bg-teal-50/70 p-3 text-center text-xs font-semibold leading-5 text-slate-800">{labels.get(edge.to)}{stepDetails.get(edge.to)&&<p className="mt-1 text-[10px] font-normal leading-4 text-slate-600">{stepDetails.get(edge.to)}</p>}</div>
     </div>)}
    </div>
    {isolated.length>0&&<div className="mt-3 border-t border-slate-100 pt-3"><p className="mb-2 text-[10px] font-semibold text-slate-500">Node tanpa relasi yang dinyatakan</p><div className="flex flex-wrap gap-2">{isolated.map(node=><span key={node.id} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-700">{node.label}</span>)}</div></div>}
