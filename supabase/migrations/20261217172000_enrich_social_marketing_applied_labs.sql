@@ -26,9 +26,9 @@ set content = case when position('## Retail Marketing Studio' in c.content)>0 th
  simulation=p.simulation,
  visualization=p.visualization,
  updated_at=now()
-from payload p
-join retail_knowledge_documents d on d.id=c.document_id
-where d.content_kind='course_material'
+from payload p, retail_knowledge_documents d
+where d.id=c.document_id
+and d.content_kind='course_material'
 and d.title='Semester 5 — Pemasaran Sosial'
 and c.chapter_number=p.chapter_number
 and c.title=p.chapter_title;
