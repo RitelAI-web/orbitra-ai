@@ -21,10 +21,8 @@ with payload(chapter_number, objectives, lab_title, scenario, model_answer) as (
      content = c.content || E'\n\n## Kewarganegaraan Decision Studio\n\n' || p.lab_title || E'\n\n' || p.scenario || E'\n\n**Keputusan yang dapat dipertanggungjawabkan:** ' || p.model_answer || E'\n\n**Artefak yang dikumpulkan:** matriks fakta–aturan–stakeholder–risiko, catatan keputusan, pemilik tindakan, tenggat, serta indikator tindak lanjut. **Uji refleksi:** bukti apa yang dapat mengubah keputusan ini, dan siapa yang berwenang memverifikasinya?',
      updated_at=now()
  from payload p
- join public.retail_knowledge_documents d on d.id=c.document_id
- where d.title='Semester 2 — Kewarganegaraan'
-   and d.content_kind='course_material'
-   and c.chapter_number=p.chapter_number
+ where c.chapter_number=p.chapter_number
+   and exists (select 1 from public.retail_knowledge_documents d where d.id=c.document_id and d.title='Semester 2 — Kewarganegaraan' and d.content_kind='course_material')
  returning c.chapter_number
 )
 select count(*) as updated_chapters from updated;
