@@ -152,7 +152,7 @@ jobs:
           def put(name, value):
               item = next((i for i in launch.findall("item") if i.get(ns+"name") == name), None)
               if item is None:
-                  item = ET.SubElement(launch, "item", {ns+"name": name})
+                  item = ET.SubElement(launch, "item", {"name": name})
               item.text = value
           put("android:windowBackground", "@drawable/orbitra_splash")
           put("android:statusBarColor", "#080D2B")
