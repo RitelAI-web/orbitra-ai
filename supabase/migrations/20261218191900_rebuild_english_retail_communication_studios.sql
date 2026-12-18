@@ -33,7 +33,7 @@ with studios as (
    || E'\n\n**Bukti hasil:** artefak bahasa Inggris yang dapat diperiksa, catatan sumber fakta, dan revisi yang menjelaskan alasan.\n',
  simulation = jsonb_build_object('title',s.studio,'description',s.case_study,'inputs',jsonb_build_array('brief skenario','data dan sumber terverifikasi','draf komunikasi'),'tasks',jsonb_build_array(s.task),'expected_output',s.answer,'steps',s.steps,'assessment',jsonb_build_array('ketepatan informasi','kejelasan bahasa','kesesuaian audiens','etika dan privasi','kualitas read-back/revisi')),
  visualization = jsonb_build_object('type','process_flow','title',s.studio,'steps',s.steps),
- exercises = coalesce(c.exercises,'[]'::jsonb) || jsonb_build_array(jsonb_build_object('type','applied_english_studio','prompt',s.task,'answer',s.answer,'explanation','Nilai ketepatan bahasa bersama ketepatan fakta, batas kewenangan dan bukti sumber.')),
+ exercises = (select coalesce(jsonb_agg(e),'[]'::jsonb) from jsonb_array_elements(coalesce(c.exercises,'[]'::jsonb)) e where e->>'type' <> 'applied_english_studio') || jsonb_build_array(jsonb_build_object('type','applied_english_studio','prompt',s.task,'answer',s.answer,'explanation','Nilai ketepatan bahasa bersama ketepatan fakta, batas kewenangan dan bukti sumber.')),
  updated_at=now()
  from studios s
  where c.document_id='1b829a04-5166-4984-88f2-3428ab88298a'
