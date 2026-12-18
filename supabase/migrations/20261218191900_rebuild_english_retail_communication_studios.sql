@@ -20,18 +20,18 @@ with studios as (
 {"n":15,"studio":"Privacy-aware incident message","case":"A staff member wants to post a customer complaint screenshot containing a phone number into a broad team chat.","task":"Redact identifiers, rewrite the message around the service issue, restrict recipients and state the approved secure escalation channel.","answer":"Do not post the identifiable screenshot. Share only the minimum necessary case reference through the authorized channel, preserve the original in its controlled system and restrict access to assigned handlers.","steps":["Identify personal data","Remove unnecessary identifiers","Summarize the operational issue","Choose authorized recipients","Record secure case reference"]},
 {"n":16,"studio":"Professional English portfolio review","case":"A learner submits a dialogue, shelf label, supplier email and incident report for one fictional minimarket, but dates, SKU and price differ across artifacts.","task":"Create a portfolio source register and cross-document consistency checklist. Revise one artifact and explain each correction.","answer":"Use one controlled scenario sheet as the source of truth, trace every amount, SKU and date to it, label simulated data, and review tone, grammar, privacy and authority before submission.","steps":["Define one business scenario","Create source register","Cross-check names, dates and figures","Review language, evidence and privacy","Present revision log and reflection"]}
 ]$data$ 
-) as x(n int,studio text,case text,task text,answer text,steps jsonb)
+) as x(n int,studio text,case_study text,task text,answer text,steps jsonb)
 ), updated as (
  update public.retail_course_chapters c
  set content =
    regexp_replace(c.content, E'\\n\\n## Retail English Applied Studio — .*$', '', 's')
    || E'\n\n## Retail English Applied Studio — ' || s.studio || E'\n\n'
-   || '**Skenario:** ' || s.case || E'\n\n'
+   || '**Skenario:** ' || s.case_study || E'\n\n'
    || '**Tugas praktik:** ' || s.task || E'\n\n'
    || '**Pembahasan acuan:** ' || s.answer || E'\n\n'
    || '**Alur kerja:** ' || (select string_agg((ord)::text || '. ' || value, E' → ' order by ord) from jsonb_array_elements_text(s.steps) with ordinality as z(value,ord))
    || E'\n\n**Bukti hasil:** artefak bahasa Inggris yang dapat diperiksa, catatan sumber fakta, dan revisi yang menjelaskan alasan.\n',
- simulation = jsonb_build_object('title',s.studio,'description',s.case,'inputs',jsonb_build_array('brief skenario','data dan sumber terverifikasi','draf komunikasi'),'tasks',jsonb_build_array(s.task),'expected_output',s.answer,'steps',s.steps,'assessment',jsonb_build_array('ketepatan informasi','kejelasan bahasa','kesesuaian audiens','etika dan privasi','kualitas read-back/revisi')),
+ simulation = jsonb_build_object('title',s.studio,'description',s.case_study,'inputs',jsonb_build_array('brief skenario','data dan sumber terverifikasi','draf komunikasi'),'tasks',jsonb_build_array(s.task),'expected_output',s.answer,'steps',s.steps,'assessment',jsonb_build_array('ketepatan informasi','kejelasan bahasa','kesesuaian audiens','etika dan privasi','kualitas read-back/revisi')),
  visualization = jsonb_build_object('type','process_flow','title',s.studio,'steps',s.steps),
  exercises = coalesce(c.exercises,'[]'::jsonb) || jsonb_build_array(jsonb_build_object('type','applied_english_studio','prompt',s.task,'answer',s.answer,'explanation','Nilai ketepatan bahasa bersama ketepatan fakta, batas kewenangan dan bukti sumber.')),
  updated_at=now()
