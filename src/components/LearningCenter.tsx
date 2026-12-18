@@ -145,6 +145,7 @@ function RetailCapstone({client,userId}:{client:SupabaseClient|null;userId:strin
 
 
 function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
+ const [checkedSteps,setCheckedSteps]=useState<Record<number,boolean>>({});
  if(!data) return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><b>Visualisasi khusus bab belum tersedia atau belum tervalidasi.</b><p className="mt-1">Diagram tidak diganti ilustrasi generik.</p></div>;
  const visualType = String(data.kind ?? data.type ?? "");
  if(visualType==="customer_journey" && Array.isArray(data.stages)) {
@@ -255,10 +256,12 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
  }
  if(visualType==="editing_checklist" && Array.isArray(data.steps)) {
   const steps=data.steps as string[];
+  const completed=steps.filter((_,i)=>!!checkedSteps[i]).length;
   return <figure className="mt-4 rounded-2xl border border-emerald-200 bg-white p-3 sm:p-4">
-   <figcaption className="text-xs font-bold text-slate-900">{String(data.title??"Checklist pemeriksaan")}</figcaption>
-   <ol className="mt-3 space-y-2">{steps.map((step,i)=><li key={i} className="flex items-start gap-3 rounded-xl border border-emerald-100 bg-emerald-50/50 p-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-emerald-500 bg-white text-[10px] font-bold text-emerald-800">{i+1}</span><span className="text-xs leading-5 text-slate-700">{step}</span></li>)}</ol>
-   <p className="mt-2 text-[10px] leading-5 text-slate-600">{String(data.caption??"")}</p>
+   <div className="flex flex-wrap items-center justify-between gap-2"><figcaption className="text-xs font-bold text-slate-900">{String(data.title??"Checklist pemeriksaan")}</figcaption><span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-800">{completed}/{steps.length} selesai</span></div>
+   <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-emerald-100"><div className="h-full rounded-full bg-emerald-600 transition-all" style={{width:`${steps.length?completed/steps.length*100:0}%`}}/></div>
+   <ol className="mt-3 space-y-2">{steps.map((step,i)=><li key={i}><label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors ${checkedSteps[i]?"border-emerald-300 bg-emerald-50":"border-slate-200 bg-white hover:border-emerald-200"}`}><input type="checkbox" checked={!!checkedSteps[i]} onChange={e=>setCheckedSteps(prev=>({...prev,[i]:e.target.checked}))} className="mt-0.5 h-4 w-4 accent-emerald-700"/><span className={`text-xs leading-5 ${checkedSteps[i]?"text-emerald-900":"text-slate-700"}`}>{step}</span></label></li>)}</ol>
+   <div className="mt-3 flex items-center justify-between gap-2"><p className="text-[10px] leading-5 text-slate-600">{String(data.caption??"")}</p><button type="button" onClick={()=>setCheckedSteps({})} className="shrink-0 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[10px] font-semibold text-slate-600">Reset</button></div>
   </figure>;
  }
  if(visualType==="argument_map" && Array.isArray(data.nodes) && Array.isArray(data.edges)) {
