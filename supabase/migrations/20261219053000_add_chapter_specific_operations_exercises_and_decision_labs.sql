@@ -1,0 +1,200 @@
+update public.retail_course_chapters
+set exercises = jsonb_build_array(
+ jsonb_build_object('type','analisis_operasional','prompt',case chapter_number
+ when 1 then 'Buat blueprint layanan dari pelanggan masuk hingga transaksi selesai. Tandai satu kegagalan frontstage dan backstage.'
+ when 2 then 'Data tujuh minggu menunjukkan lonjakan saat hari raya dan dua hari stock-out. Tentukan penyesuaian data sebelum forecast.'
+ when 3 then 'Penerimaan barang dicatat di kertas lalu diketik ulang ke POS. Identifikasi pemborosan dan kontrol yang harus dipertahankan.'
+ when 4 then 'Pelanggan berulang kali memutar balik untuk mencari kebutuhan pokok. Rancang perubahan zoning dan signage.'
+ when 5 then 'Pada jam puncak datang 24 pelanggan per 15 menit; satu kasir melayani rata-rata 1 pelanggan per menit. Nilai kecukupan satu kasir.'
+ when 6 then 'PO menyebut 48 karton, surat jalan 50, dan dua karton penyok. Tentukan keputusan receiving dan bukti.'
+ when 7 then 'Penjualan 18 unit/hari, lead time 3 hari, safety stock 20 unit. Hitung reorder point dan jelaskan stok yang harus dihitung.'
+ when 8 then 'SKU bernilai tinggi memiliki selisih stok berulang. Rancang investigasi sebelum adjustment.'
+ when 9 then 'Pemasok A lebih murah tetapi OTIF rendah; pemasok B lebih mahal dan stabil. Susun dasar pemilihan.'
+ when 10 then 'Satu produk dari lot tertentu dilaporkan rusak dan lot yang sama masih dipajang. Susun containment.'
+ when 11 then 'Transaksi meningkat pada pukul 17–20 tetapi roster tetap rata. Buat kebutuhan staf per interval.'
+ when 12 then 'Rak tinggi bergoyang di jalur pelanggan. Nilai risiko dan tentukan kontrol segera serta permanen.'
+ when 13 then 'Pesanan click-and-collect dibayar tetapi stok fisik tidak ditemukan. Rancang alur pengecualian dan komunikasi.'
+ when 14 then 'Receiving menunggu persetujuan berulang. Petakan waste dan rancang pilot PDCA tanpa menghapus kontrol.'
+ when 15 then 'Omzet naik tetapi stock-out, keluhan, dan overtime juga naik. Buat interpretasi dashboard seimbang.'
+ when 16 then 'Toko mengalami stock-out pada SKU cepat laku sekaligus overstock pada SKU lambat. Buat charter proyek 60 hari.'
+ end,
+ 'answer',case chapter_number
+ when 1 then 'Blueprint harus menunjukkan aksi pelanggan, bukti fisik, frontstage, backstage, sistem pendukung, titik gagal, pemilik, dan metrik waktu serta akurasi.'
+ when 2 then 'Tandai stock-out sebagai demand tersensor; pisahkan promosi dan kalender hari raya, lalu bandingkan baseline forecast dengan data yang telah diberi anotasi.'
+ when 3 then 'Hilangkan input ganda melalui satu sumber data, tetapi pertahankan verifikasi PO, hitung fisik, persetujuan selisih, dan audit trail.'
+ when 4 then 'Zoning kebutuhan pokok harus mudah ditemukan dari pintu masuk; signage konsisten, jalur akses dan evakuasi tidak terhalang, lalu ukur waktu pencarian.'
+ when 5 then 'Kedatangan 24 per 15 menit = 1,6 pelanggan/menit; kapasitas satu kasir 1 pelanggan/menit. Utilisasi teoritis melebihi 100%, sehingga antrean bertambah dan backup wajib dibuka.'
+ when 6 then 'Jangan menyamakan dokumen. Hitung fisik, foto kerusakan, pisahkan dua karton di karantina, catat selisih, minta otorisasi, dan ajukan klaim.'
+ when 7 then 'ROP = demand selama lead time + safety stock = (18 × 3) + 20 = 74 unit. Periksa available stock, reservasi, transit, dan display sebelum memesan.'
+ when 8 then 'Bekukan koreksi tanpa bukti, hitung ulang independen, telusuri penerimaan/penjualan/transfer/retur, periksa akses dan CCTV sesuai kebijakan, lalu minta approval.'
+ when 9 then 'Bandingkan total landed cost, OTIF, defect, lead-time variability, biaya stock-out, dan risiko kontinuitas; tetapkan bobot sesuai kritikalitas kategori.'
+ when 10 then 'Hentikan penjualan lot terkait, karantina unit, simpan nomor lot dan bukti, telusuri penerimaan serta pelanggan terdampak, lalu eskalasi sesuai SOP.'
+ when 11 then 'Gunakan transaksi dan beban tugas per interval, tetapkan minimum kompetensi, roster puncak dan backup, serta lindungi istirahat.'
+ when 12 then 'Amankan area dan hentikan akses segera; pasang pembatas dan laporkan. Kontrol permanen berupa inspeksi, perbaikan fixture, dan verifikasi kestabilan.'
+ when 13 then 'Tahan janji pickup, rekonsiliasi reservasi dan stok, cari alternatif yang disetujui, tawarkan refund atau substitusi dengan persetujuan pelanggan, dan catat akar masalah.'
+ when 14 then 'Petakan current state, ukur waiting time, uji satu perubahan persetujuan dengan pemilik kontrol tetap, lalu bandingkan lead time dan error.'
+ when 15 then 'Omzet tidak cukup sebagai indikator tunggal. Analisis availability, complaint rate, overtime, dan margin bersama; investigasi trade-off dan tetapkan tindakan per KPI.'
+ when 16 then 'Pisahkan SKU berdasarkan demand dan lead time, cari sebab forecast/replenishment, uji parameter pada kategori terbatas, dan pantau availability serta aged stock.'
+ end,
+ 'explanation',case chapter_number
+ when 1 then 'Jawaban dinilai dari keterhubungan janji layanan dengan proses nyata dan indikator yang dapat diamati.'
+ when 2 then 'Penjualan yang hilang saat stock-out bukan permintaan nol. Anotasi kalender dan promosi mencegah model belajar dari data yang bias.'
+ when 3 then 'Perbaikan proses tidak boleh menghilangkan kontrol penerimaan yang melindungi aset dan akurasi stok.'
+ when 4 then 'Layout dinilai dari kemudahan misi belanja, keselamatan, aksesibilitas, dan bukti sebelum-sesudah.'
+ when 5 then 'Jika utilisasi kasir lebih dari 100%, sistem tidak mampu melayani arus datang; rata-rata harian menyembunyikan puncak.'
+ when 6 then 'Pemisahan fisik dan dokumentasi mencegah barang bermasalah masuk stok jual serta menjaga hak klaim.'
+ when 7 then 'ROP memakai satuan unit; safety stock adalah buffer. Reorder harus mempertimbangkan stok yang benar-benar tersedia.'
+ when 8 then 'Adjustment adalah hasil investigasi dan persetujuan, bukan cara menutup selisih tanpa akar sebab.'
+ when 9 then 'Harga pembelian murah dapat menghasilkan biaya total lebih tinggi bila keterlambatan memicu lost sales.'
+ when 10 then 'Containment mendahului analisis penyebab agar pelanggan tidak terus terpapar risiko.'
+ when 11 then 'Produktivitas perlu dibaca bersama kualitas layanan, beban kerja, dan kepatuhan waktu kerja.'
+ when 12 then 'Hierarki pengendalian mengutamakan eliminasi atau rekayasa; peringatan saja tidak cukup untuk bahaya struktural.'
+ when 13 then 'Status stok harus konsisten antar kanal. Pengecualian perlu transparansi dan pilihan pelanggan.'
+ when 14 then 'PDCA menguji hipotesis dengan baseline dan guardrail, bukan sekadar mempercepat proses.'
+ when 15 then 'Dashboard yang baik mendorong diagnosis lintas KPI, bukan ranking omzet yang menutupi dampak negatif.'
+ when 16 then 'Pilot harus membuktikan dampak dengan baseline dan kelompok/periode pembanding yang masuk akal.'
+ end),
+ jsonb_build_object('type','lembar_kerja','prompt',case chapter_number
+ when 1 then 'Lengkapi matriks touchpoint: kebutuhan, frontstage, backstage, bukti, failure point, owner, KPI.'
+ when 2 then 'Hitung moving average 3-periode dari data latihan dan bandingkan error absolut dengan forecast sebelumnya.'
+ when 3 then 'Tulis SOP ringkas yang memiliki tujuan, ruang lingkup, pelaksana, langkah, kontrol, bukti, dan eskalasi.'
+ when 4 then 'Gambar zoning toko 200 m² dan tandai jalur pelanggan, akses universal, antrean, serta evakuasi.'
+ when 5 then 'Buat tabel arrival rate, service rate, utilisasi, dan keputusan jumlah kasir untuk tiga interval.'
+ when 6 then 'Buat checklist receiving berisi dokumen, hitung fisik, mutu, lot, expiry, karantina, dan otorisasi.'
+ when 7 then 'Buat kartu replenishment SKU yang memisahkan on-hand, reserved, in-transit, display, ROP, dan order quantity.'
+ when 8 then 'Susun kalender cycle count untuk 10 SKU dengan alasan prioritas dan aturan eskalasi variance.'
+ when 9 then 'Buat scorecard dua pemasok dengan bobot OTIF, mutu, biaya total, respons klaim, dan kontinuitas.'
+ when 10 then 'Buat checklist pembukaan toko dan form ketidaksesuaian yang menghubungkan lot, tindakan, dan verifikasi.'
+ when 11 then 'Susun roster empat interval dengan kompetensi kasir, receiving, floor, istirahat, dan backup.'
+ when 12 then 'Isi risk register lima bahaya dengan pihak terdampak, kemungkinan, dampak, kontrol, PIC, dan tenggat.'
+ when 13 then 'Buat swimlane click-and-collect dari order hingga pickup serta cabang proses untuk stok tidak ditemukan.'
+ when 14 then 'Buat current-state dan future-state map receiving dengan process time, waiting time, dan kontrol.'
+ when 15 then 'Definisikan enam KPI dengan formula, satuan, sumber, frekuensi, owner, baseline, target, dan alert.'
+ when 16 then 'Susun project charter, baseline, fishbone, pilot, biaya, risiko, jadwal 60 hari, dan keputusan scale/revise/stop.'
+ end,
+ 'answer',case chapter_number
+ when 1 then 'Artefak minimal memiliki enam kolom touchpoint dan menunjukkan hubungan sebab-akibat dari backstage ke pengalaman pelanggan.'
+ when 2 then 'MA(3) = jumlah tiga penjualan aktual terakhir dibagi tiga. Error absolut = |aktual − forecast|; bandingkan pada periode yang sama.'
+ when 3 then 'SOP harus dapat dijalankan staf baru, memiliki bukti pada titik kontrol, dan menjelaskan siapa yang memutuskan pengecualian.'
+ when 4 then 'Sketsa harus memisahkan zona kategori, jalur utama, jalur evakuasi, akses kursi roda, dan ruang antre; luas total 200 m².'
+ when 5 then 'Utilisasi = arrival rate / total service capacity. Jika mendekati 1, antrean sensitif terhadap variasi; gunakan trigger backup.'
+ when 6 then 'Checklist harus memisahkan dokumen cocok, kuantitas cocok, mutu lulus, dan status karantina; penerimaan final memerlukan otorisasi.'
+ when 7 then 'ROP = rata-rata demand selama lead time + safety stock. Available = on-hand − reserved; jangan hitung stok transit sebagai stok siap jual.'
+ when 8 then 'Prioritas menggabungkan nilai pemakaian, frekuensi gerak, riwayat selisih, dan kritikalitas; variance perlu recount dan approval.'
+ when 9 then 'Skor akhir = jumlah bobot × skor kriteria; dokumentasikan sumber angka dan lakukan sensitivitas bobot.'
+ when 10 then 'Form harus memiliki nomor lot, lokasi, jumlah terdampak, status tahan, pemilik tindakan, waktu, dan bukti penutupan.'
+ when 11 then 'Roster harus menunjukkan jumlah orang dan kompetensi per interval, bukan hanya total jam kerja; istirahat dan backup dicantumkan.'
+ when 12 then 'Risk score dapat memakai likelihood × severity sebagai prioritas awal; jelaskan skala dan verifikasi kontrol di lapangan.'
+ when 13 then 'Swimlane harus memperlihatkan reservasi, picking, quality check, handover, notifikasi, dan jalur refund/substitusi.'
+ when 14 then 'Future state harus mengurangi waiting atau rework yang terbukti, mempertahankan verifikasi kritis, dan memiliki hasil pilot.'
+ when 15 then 'KPI memiliki definisi operasional dan jejak ke sumber data; sertakan indikator pengaman agar target tidak memicu perilaku buruk.'
+ when 16 then 'Charter menyatakan owner, sponsor, ruang lingkup, baseline, target, milestone, biaya, guardrail, dan kriteria keputusan.'
+ end,
+ 'explanation',case chapter_number
+ when 1 then 'Service blueprint menyatukan pengalaman pelanggan dan sistem internal sehingga perbaikan tidak hanya mempercantik frontstage.'
+ when 2 then 'Moving average cocok sebagai baseline untuk pola relatif stabil; musim dan promosi perlu penanganan eksplisit.'
+ when 3 then 'Dokumen SOP adalah alat kendali proses; bukti dan eskalasi membuat pelaksanaan dapat diaudit.'
+ when 4 then 'Zoning perlu diuji dengan perjalanan pelanggan dan standar keselamatan, bukan hanya estetika.'
+ when 5 then 'Kapasitas agregat perlu dibandingkan dengan kedatangan per interval agar kekurangan staf terlihat.'
+ when 6 then 'Checklist mengurangi risiko salah terima dan memberi dasar rekonsiliasi stok serta klaim pemasok.'
+ when 7 then 'Pemisahan status stok mencegah order berdasarkan angka on-hand yang tidak tersedia untuk pelanggan.'
+ when 8 then 'Cycle count berbasis risiko lebih efisien daripada menghitung semua SKU dengan frekuensi sama.'
+ when 9 then 'Scorecard membuat trade-off harga, mutu, dan keandalan pasokan eksplisit.'
+ when 10 then 'Traceability memungkinkan tindakan terarah terhadap lot yang terdampak dan bukti penutupan.'
+ when 11 then 'Penjadwalan berbasis beban per interval menjaga layanan tanpa menumpuk jam kerja di waktu yang salah.'
+ when 12 then 'Risk register menghubungkan bahaya dengan kontrol dan pemilik sehingga mitigasi dapat ditindaklanjuti.'
+ when 13 then 'Swimlane memperlihatkan perpindahan tanggung jawab dan status order antar kanal.'
+ when 14 then 'Future state harus mengurangi waste tanpa memindahkan risiko ke pelanggan atau pekerja.'
+ when 15 then 'Kamus KPI mencegah perbedaan definisi antar cabang dan membuat tindakan dapat dilacak.'
+ when 16 then 'Project charter menyelaraskan ruang lingkup dan kriteria keberhasilan sebelum biaya pilot dikeluarkan.'
+ end),
+ jsonb_build_object('type','refleksi_keputusan','prompt',case chapter_number
+ when 1 then 'Janji layanan mana yang paling sulit dipenuhi pada jam puncak dan bukti apa yang perlu dikumpulkan?'
+ when 2 then 'Kapan forecast harus ditolak atau disesuaikan oleh planner manusia?'
+ when 3 then 'Kontrol apa yang tidak boleh dihapus meski proses ingin dipercepat?'
+ when 4 then 'Siapa yang dirugikan oleh layout yang tampak efisien tetapi sulit diakses?'
+ when 5 then 'Apa risiko bila target waktu tunggu mendorong kasir melewati pemeriksaan transaksi?'
+ when 6 then 'Bagaimana menjaga hubungan pemasok sambil mempertahankan bukti klaim yang akurat?'
+ when 7 then 'Apa konsekuensi over-replenishment terhadap modal kerja dan kedaluwarsa?'
+ when 8 then 'Bagaimana mencegah cycle count menjadi kegiatan mengejar angka tanpa pembelajaran?'
+ when 9 then 'Kapan pemasok kedua layak dipertahankan sebagai sumber alternatif?'
+ when 10 then 'Kapan produk harus ditahan walau belum ada keluhan pelanggan?'
+ when 11 then 'Bagaimana menghindari produktivitas yang dicapai melalui kelelahan staf?'
+ when 12 then 'Siapa yang berwenang menghentikan aktivitas berbahaya dan bagaimana melindunginya dari pembalasan?'
+ when 13 then 'Informasi apa yang wajib disampaikan sebelum pelanggan memilih refund atau substitusi?'
+ when 14 then 'Apa tanda bahwa perbaikan hanya memindahkan pekerjaan dari satu bagian ke bagian lain?'
+ when 15 then 'KPI apa yang harus menjadi guardrail saat mengejar pertumbuhan omzet?'
+ when 16 then 'Kapan bukti pilot cukup kuat untuk diperluas ke cabang lain?'
+ end,
+ 'answer',case chapter_number
+ when 1 then 'Pilih janji yang dapat diukur, tentukan interval puncak, amati sampel pelanggan, dan pisahkan gejala dari penyebab.'
+ when 2 then 'Sesuaikan saat ada perubahan struktural, data rusak, promosi besar, atau ketidakpastian di luar rentang historis; dokumentasikan override.'
+ when 3 then 'Pertahankan kontrol yang melindungi stok, pembayaran, keselamatan, privasi, dan otorisasi.'
+ when 4 then 'Pertimbangkan pelanggan dengan mobilitas, penglihatan, atau kebutuhan bantuan berbeda; uji akses nyata.'
+ when 5 then 'Akurasi harga, pembayaran, keamanan, dan akses pelanggan adalah guardrail; kecepatan bukan satu-satunya hasil.'
+ when 6 then 'Gunakan komunikasi faktual, tenggat klaim, dokumen konsisten, dan jalur eskalasi kontraktual.'
+ when 7 then 'Stok berlebih mengikat kas, meningkatkan biaya simpan, dan berisiko rusak atau kedaluwarsa.'
+ when 8 then 'Catat akar sebab, tindakan pencegahan, dan pengulangan; bukan sekadar menutup variance.'
+ when 9 then 'Sumber alternatif mengurangi konsentrasi risiko jika kategori kritis dan biaya gangguan pasokan tinggi.'
+ when 10 then 'Gunakan tingkat risiko, informasi produsen/regulator, lot, dan SOP; jangan menunggu dampak meluas.'
+ when 11 then 'Gunakan batas beban, istirahat, rotasi, dan indikator kualitas serta keselamatan.'
+ when 12 then 'Prosedur stop-work harus jelas, didukung supervisor, tercatat, dan bebas intimidasi.'
+ when 13 then 'Jelaskan status stok, waktu, biaya, alternatif, dan konsekuensi dengan bahasa yang mudah dipahami.'
+ when 14 then 'Ukur total lead time dan beban lintas fungsi; pastikan bottleneck tidak hanya berpindah.'
+ when 15 then 'Availability, mutu, keluhan, keselamatan, dan overtime dapat menjadi guardrail omzet.'
+ when 16 then 'Periksa konsistensi hasil, biaya, efek samping, kesiapan staf, dan keterulangan pada konteks cabang lain.'
+ end,
+ 'explanation','Jawaban harus menunjukkan pertimbangan trade-off, bukti yang diperlukan, pihak terdampak, serta batas kewenangan pengambil keputusan.')
+),
+ simulation = simulation || jsonb_build_object(
+ 'scenario',case chapter_number
+ when 1 then 'Cabang menjanjikan checkout cepat. Pada jam puncak pelanggan menunggu lama sementara staf mencari stok dan supervisor menyetujui diskon secara manual.'
+ when 2 then 'Data historis memiliki promosi akhir pekan, hari raya, dan stock-out. Planner harus memilih baseline forecast dan kapasitas untuk pekan mendatang.'
+ when 3 then 'Proses receiving memakai pencatatan ganda. Tim diminta memangkas waktu tanpa menghilangkan verifikasi barang dan otorisasi selisih.'
+ when 4 then 'Toko 200 m² memiliki titik padat dekat promo dan pelanggan sulit menemukan kebutuhan pokok.'
+ when 5 then 'Arus kedatangan melonjak 30 menit setelah jam kerja. Peserta mengatur jumlah kasir dan jalur antrean.'
+ when 6 then 'Kiriman datang dengan kuantitas dan kondisi berbeda dari PO. Tim harus memutuskan penerimaan parsial dan karantina.'
+ when 7 then 'Stok total tampak cukup, tetapi rak kosong karena stok tertahan di gudang dan reservasi online.'
+ when 8 then 'SKU bernilai tinggi memiliki variance berulang setelah transfer antar lokasi.'
+ when 9 then 'Dua pemasok menawarkan harga dan tingkat layanan berbeda untuk kategori kritis.'
+ when 10 then 'Keluhan produk rusak mengindikasikan potensi masalah pada lot yang sama.'
+ when 11 then 'Trafik dan tugas receiving bertumpuk pada interval yang sama, sementara kompetensi staf tidak merata.'
+ when 12 then 'Inspeksi menemukan fixture tidak stabil di jalur pelanggan.'
+ when 13 then 'Order digital telah dibayar, tetapi stok toko tidak ditemukan saat picking.'
+ when 14 then 'Approval manual menambah waiting time pada receiving; perubahan harus diuji secara terkendali.'
+ when 15 then 'Dashboard menunjukkan omzet naik bersama keluhan, stock-out, dan overtime.'
+ when 16 then 'Cabang mengalami stock-out dan overstock sekaligus; sponsor meminta rencana perbaikan 60 hari.'
+ end,
+ 'field_studio_title','Retail operations decision lab',
+ 'field_studio_brief','Gunakan data skenario sebagai data simulasi. Catat keputusan, alasan, bukti yang masih kurang, risiko, serta pihak yang perlu menyetujui tindakan.',
+ 'field_studio_artifact','Kumpulkan peta proses atau lembar hitung, decision log, daftar kontrol, PIC, tenggat, baseline, dan indikator verifikasi.',
+ 'review_rubric',jsonb_build_array('Ketepatan metode dan satuan','Keterlacakan bukti dan asumsi','Kelayakan pelaksanaan di toko','Dampak pada pelanggan dan pekerja','Kontrol risiko serta evaluasi hasil'),
+ 'evidence_required',jsonb_build_array('Data sumber atau dataset simulasi berlabel','Peta proses/lembar perhitungan','Catatan asumsi dan keputusan','PIC, tenggat, serta bukti verifikasi'),
+ 'decision_checkpoint','Jangan lanjutkan implementasi jika bukti minimum, pemilik kontrol, dan perlindungan pelanggan/pekerja belum jelas.',
+ 'decision_cards',jsonb_build_array(jsonb_build_object(
+  'question',case chapter_number
+  when 1 then 'Blueprint menunjukkan pelanggan menunggu karena stok tidak tersedia di rak. Langkah awal terbaik?'
+  when 2 then 'Data penjualan nol terjadi saat SKU stock-out. Bagaimana memperlakukannya?'
+  when 3 then 'Bagian mana yang harus dipertahankan saat menghapus input receiving ganda?'
+  when 4 then 'Apa prioritas pertama saat merancang ulang layout?'
+  when 5 then 'Arrival rate melebihi kapasitas kasir. Apa tindakan operasional pertama?'
+  when 6 then 'Dua karton penyok dan jumlah kiriman melebihi PO. Apa tindakan aman?'
+  when 7 then 'Stok total cukup tetapi rak kosong. Data mana yang diperiksa lebih dulu?'
+  when 8 then 'Sistem menunjukkan selisih SKU A. Apa sebelum adjustment?'
+  when 9 then 'Pemasok murah sering terlambat. Apa dasar evaluasi?'
+  when 10 then 'Lot produk rusak masih dipajang. Apa prioritas?'
+  when 11 then 'Jam puncak kekurangan kasir. Bagaimana memutuskan roster?'
+  when 12 then 'Fixture tidak stabil di area pelanggan. Apa tindakan pertama?'
+  when 13 then 'Order dibayar tetapi stok tidak ditemukan. Apa yang harus dilakukan?'
+  when 14 then 'Approval memperlambat receiving. Bagaimana menguji perbaikan?'
+  when 15 then 'Omzet naik tetapi keluhan dan stock-out ikut naik. Bagaimana menilai?'
+  when 16 then 'Pilot menunjukkan perbaikan satu KPI tetapi guardrail memburuk. Apa keputusan?'
+  end,
+  'options',jsonb_build_array(
+   jsonb_build_object('label','Tindakan sesuai kontrol dan bukti','correct',true,'feedback','Pilihan ini menjaga keputusan tetap berbasis bukti, melindungi pihak terdampak, dan menyediakan jejak audit.'),
+   jsonb_build_object('label','Langsung mengejar target angka utama','correct',false,'feedback','Target tunggal dapat menyembunyikan risiko, kualitas, dan dampak operasional. Periksa indikator pengaman dan bukti proses.')
+  )
+ ))
+)
+where document_id='d67253ad-83c4-49e0-8aac-a74fc46c3918'
+and chapter_number between 1 and 16;
