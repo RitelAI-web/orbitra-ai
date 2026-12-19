@@ -1,4 +1,4 @@
-with revision(chapter_number,objectives,transfer_prompt,transfer_answer,measurement_prompt,measurement_answer,q1,q2,q3) as (values
+with revision(chapter_number,obj1,obj2,obj3,transfer_prompt,transfer_answer,measurement_prompt,measurement_answer,q1,q2,q3) as (values
 (1,'Merumuskan pertanyaan ilmiah yang dapat diuji pada kondisi toko.','Membedakan hasil observasi, interpretasi, dan hipotesis penyebab.','Menyusun protokol pengamatan dengan alat, satuan, waktu, dan pencatatan yang dapat diulang.'),
 (2,'Mengelompokkan sifat fisik, kimia, dan biologis produk yang memengaruhi mutu.','Menafsirkan spesifikasi dan kondisi kemasan tanpa menyimpulkan keamanan dari penampilan saja.','Menentukan pemeriksaan penerimaan dan penyimpanan berdasarkan karakteristik kategori produk.'),
 (3,'Menjelaskan perpindahan panas dan pengaruh suhu terhadap stabilitas produk.','Membaca tren suhu dengan mempertimbangkan sensor, beban, pintu, dan sirkulasi udara.','Menyusun respons deviasi suhu sesuai label, SOP, dan kewenangan.'),
@@ -17,7 +17,7 @@ with revision(chapter_number,objectives,transfer_prompt,transfer_answer,measurem
 (16,'Menetapkan baseline dan prioritas dampak lingkungan toko.','Menyusun target, KPI, PIC, anggaran, jadwal, dan mekanisme evaluasi.','Menilai trade-off lingkungan, biaya, mutu produk, dan pengalaman pelanggan.')
 )
 update retail_course_chapters c
-set learning_objectives=r.objectives,
+set learning_objectives=jsonb_build_array(r.obj1,r.obj2,r.obj3),
  exercises=jsonb_build_array(
    c.exercises->0,
    jsonb_build_object('type','applied_field_lab','prompt',r.transfer_prompt,'answer',r.transfer_answer,'explanation','Gunakan bukti terukur, prosedur yang berlaku, dan batas kewenangan. Catat asumsi secara terpisah dari hasil pemeriksaan.'),
