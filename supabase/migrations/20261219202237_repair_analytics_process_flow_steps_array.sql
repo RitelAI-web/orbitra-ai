@@ -1,0 +1,20 @@
+update public.retail_course_chapters
+set visualization=jsonb_set(visualization,'{steps}',case chapter_number
+when 1 then jsonb_build_array('Definisikan keputusan dan populasi','Pilih grain serta periode pembanding','Petakan bukti dan kualitas sumber','Klasifikasikan jenis pertanyaan','Tetapkan analisis dan batas inferensi','Susun decision brief dan KPI')
+when 2 then jsonb_build_array('Inventarisasi variabel dan unit','Tentukan skala ukur','Tetapkan numerator dan denominator','Dokumentasikan filter serta periode','Uji definisi pada dua cabang','Terbitkan kamus KPI dan owner')
+when 3 then jsonb_build_array('Inventaris sumber dan pemilik','Tentukan grain setiap tabel','Petakan key dan status kanonis','Bangun aturan mapping berversi','Rekonsiliasi jumlah dan nilai','Catat lineage serta pengecualian')
+when 4 then jsonb_build_array('Definisikan populasi target','Bangun kerangka sampel','Pilih strata dan metode','Atur rekrutmen lintas kanal','Pantau nonresponse dan coverage','Nyatakan batas generalisasi')
+when 5 then jsonb_build_array('Bekukan salinan raw dan checksum','Profilkan missing, duplikat, dan range','Terapkan aturan validasi berlabel','Karantina anomali dengan alasan','Rekonsiliasi total kontrol','Terbitkan quality report dan log')
+when 6 then jsonb_build_array('Identifikasi tipe variabel','Susun tabel frekuensi','Pilih chart sesuai grain','Tetapkan bin dan urutan kategori','Periksa skala dan label','Uji keterbacaan serta aksesibilitas')
+when 7 then jsonb_build_array('Periksa bentuk distribusi','Hitung ukuran pemusatan','Hitung ukuran variasi','Bandingkan mean dan median','Telusuri outlier operasional','Pilih metrik untuk SLA')
+when 8 then jsonb_build_array('Definisikan kejadian dan horizon','Pilih model peluang','Uji asumsi distribusi','Hitung peluang bersyarat','Jalankan skenario sensitivitas','Terjemahkan risiko ke buffer stok')
+when 9 then jsonb_build_array('Tentukan estimator dan sampel','Periksa desain serta asumsi','Hitung standard error','Bangun confidence interval','Audit bias dan cakupan','Komunikasikan presisi dan batas')
+when 10 then jsonb_build_array('Tetapkan hipotesis dan alpha','Pilih uji sesuai desain','Periksa asumsi dan power','Hitung p-value dan effect size','Nilai biaya serta guardrail','Dokumentasikan keputusan dan batas')
+when 11 then jsonb_build_array('Definisikan outcome dan prediktor','Petakan confounder ritel','Estimasi model dan koefisien','Diagnosa residual serta VIF','Validasi pada holdout waktu','Batasi interpretasi dan rekomendasi')
+when 12 then jsonb_build_array('Plot seri dan tandai event','Pisahkan tren dan musiman','Bangun baseline forecast','Bandingkan metode smoothing','Evaluasi error pada holdout','Rencanakan replenishment dengan buffer')
+when 13 then jsonb_build_array('Tentukan unit dan fitur','Standarkan fitur segmentasi','Ukur kualitas dan stabilitas cluster','Hitung support confidence lift','Pilih hipotesis display yang diuji','Evaluasi efek dengan kontrol')
+when 14 then jsonb_build_array('Tulis hipotesis dan estimand','Pilih unit randomisasi','Hitung sampel dan durasi','Tetapkan metrik dan guardrail','Jalankan serta pantau kontaminasi','Analisis sesuai stopping rule')
+when 15 then jsonb_build_array('Tentukan audiens dan keputusan','Pilih KPI inti serta guardrail','Susun hierarki visual','Tambahkan definisi dan freshness','Hubungkan threshold ke tindakan','Review hasil dan owner')
+when 16 then jsonb_build_array('Tetapkan tujuan dan dasar akses','Minimalkan serta agregasikan data','Dokumentasikan pipeline dan lineage','Analisis serta validasi hasil','Audit risiko privasi dan bias','Sampaikan temuan dan batas')
+end,true), updated_at=now()
+where document_id='b22ac416-b42e-4258-9a65-5ab152a23055';
