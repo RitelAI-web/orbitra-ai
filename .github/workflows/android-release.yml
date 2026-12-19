@@ -10,6 +10,7 @@ on:
       - "index.html"
       - "package.json"
       - "capacitor.config.ts"
+      - "supabase/migrations/**"
       - ".github/workflows/android-release.yml"
 
 permissions:
