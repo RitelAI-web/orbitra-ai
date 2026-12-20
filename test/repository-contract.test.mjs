@@ -395,3 +395,12 @@ test("Academy Markdown migration normalizes only literal newline escapes outside
   assert.match(migration, /position\('\x60\x60\x60' in content\)=0/);
   assert.match(migration, /position\(chr\(92\)\|\|'n' in content\)>0/);
 });
+
+test("database simulator records opening capital as a balanced journal", async () => {
+  const migration = await read("supabase/migrations/20261221170000_add_simulation_opening_capital_journal.sql");
+  assert.match(migration, /ALTER COLUMN transaction_id DROP NOT NULL/);
+  assert.match(migration, /source_type IN \('capital','purchase','sale','expense'\)/);
+  assert.match(migration, /private\.post_simulation_opening_journal/);
+  assert.match(migration, /'3000','Modal pemilik'/);
+  assert.match(migration, /simulation_ledger_entries_balance_check/);
+});
