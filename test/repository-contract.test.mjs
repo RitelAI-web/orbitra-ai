@@ -326,3 +326,10 @@ test("simulator bank settlement and ledger are rendered from persisted journal e
   assert.match(migration, /bank_balance=v_next_bank/);
   assert.match(migration, /NEW\.cost_amount/);
 });
+
+test("committed npm lockfile pins audited patched math and archive dependencies", async () => {
+  const lock = JSON.parse(await read("package-lock.json"));
+  assert.equal(lock.lockfileVersion, 3);
+  assert.equal(lock.packages["node_modules/katex"].version, "0.19.1");
+  assert.equal(lock.packages["node_modules/tar"].version, "8.1.10");
+});
