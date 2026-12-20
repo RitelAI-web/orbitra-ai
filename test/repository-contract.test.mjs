@@ -110,7 +110,7 @@ test("POS rejects invalid catalog prices and cart totals before checkout", async
 
 test("academy visualization renderer has dedicated branches for core visual types", async () => {
   const renderer = await read("src/components/LearningCenter.tsx");
-  for (const kind of ["customer_journey", "process_flow", "dashboard", "audience_matrix"]) {
+  for (const kind of ["customer_journey", "process_flow", "dashboard", "audience_matrix", "fishbone", "editing_checklist", "argument_map"]) {
     assert.ok(renderer.includes(`visualType === "${kind}"`) || renderer.includes(`visualType==="${kind}"`), `Missing visualization renderer: ${kind}`);
   }
   assert.match(renderer, /Visualisasi khusus bab belum tersedia/);
