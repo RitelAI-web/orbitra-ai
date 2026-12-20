@@ -294,4 +294,5 @@ test("KaTeX dependency and override use the patched compatible release", async (
   const packageJson = JSON.parse(await read("package.json"));
   assert.equal(packageJson.dependencies.katex, "^0.19.1");
   assert.equal(packageJson.overrides.katex, "^0.19.1");
+  assert.equal(packageJson.overrides.tar, "^8.1.5");
 });
