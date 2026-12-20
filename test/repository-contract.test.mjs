@@ -154,7 +154,8 @@ test("branded Android delivery publishes direct APK only after release signing",
   assert.match(workflow, /ORBITRA_ANDROID_KEYSTORE_BASE64/);
   assert.match(workflow, /assembleRelease/);
   assert.match(workflow, /bundleRelease/);
-  assert.match(workflow, /apksigner verify/);
+  assert.match(workflow, /APKSIGNER=.*apksigner/);
+  assert.match(workflow, /verify --verbose/);
   assert.match(workflow, /if: steps\.signing\.outputs\.release_signing == 'true'/);
   assert.match(workflow, /Publish direct signed APK download/);
   assert.match(workflow, /steps\.apk\.outputs\.apk_path/);
