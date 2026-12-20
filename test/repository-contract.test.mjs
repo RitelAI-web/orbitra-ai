@@ -372,3 +372,17 @@ test("3D retail tycoon cloud save includes balanced POS, stock and daily operati
   assert.match(game, /Operasional hari/);
   assert.match(game, /retail_tycoon_saves/);
 });
+
+test("six additional Semester 1 and business communication chapters have distinct visuals", async () => {
+  const migration = await read("supabase/migrations/20261221150000_enrich_communication_science_ethics_and_management_chapters.sql");
+  assert.equal((migration.match(/::uuid,/g) ?? []).length, 12);
+  for (const heading of [
+    "Menyusun pesan operasional yang tepat untuk setiap audiens",
+    "Menghubungkan sifat bahan dengan pemeriksaan mutu produk ritel",
+    "Menerapkan nilai Pancasila pada keputusan organisasi ritel",
+    "Menerjemahkan hak dan tanggung jawab menjadi praktik layanan yang adil",
+    "Membandingkan teori manajemen untuk memperbaiki kinerja toko",
+    "Menyesuaikan pesan bisnis berbahasa Inggris untuk penerima ritel"
+  ]) assert.ok(migration.includes(heading), `Missing section: ${heading}`);
+  for (const kind of ["audience_matrix","process_flow","argument_map","dashboard"]) assert.ok(migration.includes(`"kind":"${kind}"`));
+});
