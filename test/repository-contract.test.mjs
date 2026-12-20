@@ -214,3 +214,11 @@ test("organization switches clear prior tenant data before loading new records",
   assert.match(procurement, /setOrders\(\[\]\);setLocationId\(""\)/);
   assert.match(pos, /setSales\(\[\]\);setCart\(\[\]\)/);
 });
+
+test("procurement UI blocks non-finite and fractional purchase quantities", async () => {
+  const procurement = await read("src/components/Procurement.tsx");
+  assert.match(procurement, /!Number\.isFinite\(Number\(qty\)\)/);
+  assert.match(procurement, /!Number\.isInteger\(Number\(qty\)\)/);
+  assert.match(procurement, /create_retail_purchase_order/);
+  assert.match(procurement, /receive_retail_purchase_order/);
+});
