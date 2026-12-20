@@ -262,3 +262,17 @@ test("Academy visual migration assigns supported topic-specific interactive visu
     assert.ok(migration.includes(`"kind":"${kind}"`), `Missing visual type: ${kind}`);
   }
 });
+
+test("POS cash and bank settlement flows into the corresponding ledger account", async () => {
+  const migration = await read("supabase/migrations/20261221100000_support_cash_and_bank_pos_payments.sql");
+  const pos = await read("src/components/RetailPOS.tsx");
+  const finance = await read("src/components/FinanceAnalytics.tsx");
+  assert.match(migration, /ADD COLUMN IF NOT EXISTS payment_method text NOT NULL DEFAULT 'cash'/);
+  assert.match(migration, /p_payment_method text DEFAULT 'cash'/);
+  assert.match(migration, /NEW\.payment_method='bank'/);
+  assert.match(migration, /v_cash_code:='1100'/);
+  assert.match(migration, /v_cash_code:='1000'/);
+  assert.match(pos, /p_payment_method:paymentMethod/);
+  assert.match(pos, /Transfer \/ QRIS · Bank/);
+  assert.match(finance, /payment_method/);
+});
