@@ -194,3 +194,10 @@ test("retail catalog and stock mutations reject invalid numeric inputs", async (
   assert.match(operations, /!Number\.isInteger\(Number\(quantity\)\)/);
   assert.match(operations, /finally \{\s*setBusy\(false\)/);
 });
+
+test("POS RPC leaves generated sale item line_total to PostgreSQL", async () => {
+  const migration = await read("supabase/migrations/20261221073000_fix_generated_sale_item_line_total.sql");
+  assert.match(migration, /INSERT INTO public\.sale_items\(sale_id,product_id,quantity,unit_price\)/);
+  assert.match(migration, /line_total is GENERATED ALWAYS/);
+  assert.doesNotMatch(migration, /INSERT INTO public\.sale_items\([^)]*line_total/);
+});
