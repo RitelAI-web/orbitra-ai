@@ -19,7 +19,7 @@ const postGameJournal=(game:Game,description:string,lines:Array<{accountCode:str
  const debit=lines.reduce((sum,line)=>sum+line.debit,0),credit=lines.reduce((sum,line)=>sum+line.credit,0);
  if(!lines.length||debit!==credit||debit<=0)return game.ledger??[];
  const journalId=`D${game.day}-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
- return [...(game.ledger??[]),...lines.map((line,index)=>({...line,id:`${journalId}-${index+1}`,journalId,day:game.day,description}))].slice(-500);
+ const combined=[...(game.ledger??[]),...lines.map((line,index)=>({...line,id:`${journalId}-${index+1}`,journalId,day:game.day,description}))];const keep=new Set([...new Set(combined.map(line=>line.journalId))].slice(-120));return combined.filter(line=>keep.has(line.journalId));
 };
 const rupiah=(n:number)=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Math.round(n));
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
