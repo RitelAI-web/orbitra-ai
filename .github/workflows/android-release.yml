@@ -289,11 +289,16 @@ jobs:
         run: |
           curl --fail --silent --show-error --location --retry 3 --retry-delay 2 "$ORBITRA_PRODUCTION_URL" --output /tmp/orbitra-production.html
           grep -q 'id="root"' /tmp/orbitra-production.html
-          ASSET_PATH="$(grep -oE 'src="/assets/[^"]+\.js"' /tmp/orbitra-production.html | head -n 1 | cut -d '"' -f 2)"
+          ASSET_PATH="$(grep -oE 'src="[^"]+\.js([?][^"]*)?"' /tmp/orbitra-production.html | head -n 1 | sed -E 's/^src="([^"]+)".*/\1/')"
           test -n "$ASSET_PATH"
-          curl --fail --silent --show-error --location --retry 3 "$ORBITRA_PRODUCTION_URL$ASSET_PATH" --output /tmp/orbitra-production.js
+          case "$ASSET_PATH" in
+            http://*|https://*) ASSET_URL="$ASSET_PATH" ;;
+            /*) ASSET_URL="$ORBITRA_PRODUCTION_URL$ASSET_PATH" ;;
+            *) ASSET_URL="$ORBITRA_PRODUCTION_URL/$ASSET_PATH" ;;
+          esac
+          curl --fail --silent --show-error --location --retry 3 "$ASSET_URL" --output /tmp/orbitra-production.js
           test -s /tmp/orbitra-production.js
-          echo "Production HTML and feature bundle loaded from $ORBITRA_PRODUCTION_URL"
+          echo "Production HTML and entry bundle loaded from $ORBITRA_PRODUCTION_URL"
       - name: Verify APK package, app label, icon and OAuth callback
         shell: bash
         run: |
