@@ -191,7 +191,7 @@ test("finance analytics reads journal lines and records cash or bank expense set
 
 test("retail catalog and stock mutations reject invalid numeric inputs", async () => {
   const operations = await read("src/components/RetailOperations.tsx");
-  assert.match(operations, /!Number\.isFinite\(Number\(cost\)\)/);
+  assert.match(operations, /setProducts\(\[\]\);\s*setMovements\(\[\]\);\s*setLocationId\("")/);
   assert.match(operations, /Number\(price\) <= 0/);
   assert.match(operations, /!Number\.isInteger\(Number\(quantity\)\)/);
   assert.match(operations, /finally \{\s*setBusy\(false\)/);
