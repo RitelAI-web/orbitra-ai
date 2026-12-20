@@ -365,6 +365,7 @@ test("3D retail tycoon cloud save includes balanced POS, stock and daily operati
   const game = await read("src/components/RetailTycoonGame.tsx");
   assert.match(game, /type GameLedgerLine/);
   assert.match(game, /postGameJournal/);
+  assert.match(game, /const valid=lines\.every/);
   assert.match(game, /normalizeGame/);
   assert.match(game, /Buku besar simulasi 3D/);
   assert.match(game, /Setoran modal awal 3D/);
