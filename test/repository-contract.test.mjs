@@ -115,3 +115,12 @@ test("academy visualization renderer has dedicated branches for core visual type
   }
   assert.match(renderer, /Visualisasi khusus bab belum tersedia/);
 });
+
+test("POS RPC rejects SQL NULL and non-array carts before inserting a sale", async () => {
+  const migration = await read("supabase/migrations/20261221054500_reject_null_pos_cart_and_zero_value_sales.sql");
+  assert.match(migration, /p_items IS NULL OR jsonb_typeof\(p_items\) IS DISTINCT FROM 'array'/);
+  assert.match(migration, /jsonb_array_length\(p_items\) = 0/);
+  assert.match(migration, /v_total <= 0/);
+  assert.match(migration, /REVOKE ALL ON FUNCTION public\.complete_retail_sale/);
+  assert.match(migration, /GRANT EXECUTE ON FUNCTION public\.complete_retail_sale.*TO authenticated/);
+});
