@@ -51,14 +51,14 @@ export default function RetailOperations({ client, userId, mode }: { client: Sup
     setLocations((loc ?? []) as Location[]);
     setProducts((prod ?? []) as Product[]);
     setMovements((moves ?? []) as Movement[]);
-    if (!locationId && loc?.[0]) setLocationId(loc[0].id);
+    if (loc?.[0] && !loc.some(item => item.id === locationId)) setLocationId(loc[0].id); else if (!loc?.length) setLocationId("");
   }
   useEffect(() => {
     let live = true;
     (async () => { if (!client) { setNotice("Database belum dikonfigurasi."); setLoading(false); return; } await loadOrganizations(); if (live) setLoading(false); })();
     return () => { live = false; };
   }, [client, userId]);
-  useEffect(() => { if (orgId) void loadWorkspace(orgId); else { setLocations([]); setProducts([]); setMovements([]); } }, [orgId]);
+  useEffect(() => { setLocations([]); setProducts([]); setMovements([]); setLocationId(""); if (orgId) void loadWorkspace(orgId); }, [orgId]);
 
   const stockByProduct = useMemo(() => {
     const totals = new Map<string, number>();
