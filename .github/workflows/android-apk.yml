@@ -14,7 +14,7 @@ on:
       - ".github/workflows/android-apk.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-android:
@@ -107,30 +107,102 @@ jobs:
             }
           }
           GRADLE
-      - name: Build debug APK
+      - name: Configure optional Android release signing
+        id: signing
+        env:
+          ORBITRA_KEYSTORE_BASE64: ${{ secrets.ORBITRA_ANDROID_KEYSTORE_BASE64 }}
+          ORBITRA_KEYSTORE_PASSWORD: ${{ secrets.ORBITRA_ANDROID_KEYSTORE_PASSWORD }}
+          ORBITRA_KEY_ALIAS: ${{ secrets.ORBITRA_ANDROID_KEY_ALIAS }}
+          ORBITRA_KEY_PASSWORD: ${{ secrets.ORBITRA_ANDROID_KEY_PASSWORD }}
+        run: |
+          values=("$ORBITRA_KEYSTORE_BASE64" "$ORBITRA_KEYSTORE_PASSWORD" "$ORBITRA_KEY_ALIAS" "$ORBITRA_KEY_PASSWORD")
+          configured=0
+          for value in "${values[@]}"; do
+            if [ -n "$value" ]; then configured=$((configured + 1)); fi
+          done
+          if [ "$configured" -ne 0 ] && [ "$configured" -ne 4 ]; then
+            echo "Android signing secrets are incomplete; configure all four ORBITRA_ANDROID_* secrets." >&2
+            exit 1
+          fi
+          if [ "$configured" -eq 4 ]; then
+            printf '%s' "$ORBITRA_KEYSTORE_BASE64" | base64 --decode > android/orbitra-release.jks
+            chmod 600 android/orbitra-release.jks
+            cat > /tmp/orbitra-release-signing.gradle <<'GRADLE'
+          allprojects {
+            afterEvaluate { project ->
+              if (project.plugins.hasPlugin('com.android.application')) {
+                def androidExt = project.extensions.getByName('android')
+                def releaseConfig = androidExt.signingConfigs.findByName('orbitraRelease')
+                if (releaseConfig == null) {
+                  releaseConfig = androidExt.signingConfigs.create('orbitraRelease')
+                }
+                releaseConfig.storeFile = project.file(System.getenv('ORBITRA_KEYSTORE_PATH'))
+                releaseConfig.storePassword = System.getenv('ORBITRA_KEYSTORE_PASSWORD')
+                releaseConfig.keyAlias = System.getenv('ORBITRA_KEY_ALIAS')
+                releaseConfig.keyPassword = System.getenv('ORBITRA_KEY_PASSWORD')
+                androidExt.buildTypes.getByName('release').signingConfig = releaseConfig
+              }
+            }
+          }
+          GRADLE
+            echo "release_signing=true" >> "$GITHUB_OUTPUT"
+            echo "Android release signing configured."
+          else
+            echo "release_signing=false" >> "$GITHUB_OUTPUT"
+            echo "Signing secrets not configured; this run will produce a debug-only APK."
+          fi
+      - name: Build Android APK
+        id: build
         working-directory: android
+        env:
+          ORBITRA_KEYSTORE_PATH: ${{ github.workspace }}/android/orbitra-release.jks
+          ORBITRA_KEYSTORE_PASSWORD: ${{ secrets.ORBITRA_ANDROID_KEYSTORE_PASSWORD }}
+          ORBITRA_KEY_ALIAS: ${{ secrets.ORBITRA_ANDROID_KEY_ALIAS }}
+          ORBITRA_KEY_PASSWORD: ${{ secrets.ORBITRA_ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          # Discard transformed AndroidX resources from prior dependency resolution and re-resolve artifacts.
           rm -rf ~/.gradle/caches/8.11.1/transforms ~/.gradle/caches/modules-2/files-2.1/androidx.appcompat/appcompat
-          ./gradlew --no-daemon --refresh-dependencies --stacktrace --init-script /tmp/orbitra-maven-mirror.gradle assembleDebug
-      - name: Verify APK package and produce checksum
-        working-directory: android
-        run: |
-          APK=app/build/outputs/apk/debug/app-debug.apk
+          if [ "${{ steps.signing.outputs.release_signing }}" = "true" ]; then
+            ./gradlew --no-daemon --refresh-dependencies --stacktrace --init-script /tmp/orbitra-maven-mirror.gradle --init-script /tmp/orbitra-release-signing.gradle assembleRelease
+            APK=app/build/outputs/apk/release/app-release.apk
+            BUILD_DIR=release
+          else
+            ./gradlew --no-daemon --refresh-dependencies --stacktrace --init-script /tmp/orbitra-maven-mirror.gradle assembleDebug
+            APK=app/build/outputs/apk/debug/app-debug.apk
+            BUILD_DIR=debug
+          fi
           test -s "$APK"
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -n "$AAPT"
           "$AAPT" dump badging "$APK" | tee /tmp/orbitra-apk-badging.txt
           grep -q "package: name='com.orbitra.ai'" /tmp/orbitra-apk-badging.txt
-          sha256sum "$APK" | tee app/build/outputs/apk/debug/app-debug.apk.sha256
+          if [ "$BUILD_DIR" = "release" ]; then
+            APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+            test -n "$APKSIGNER"
+            "$APKSIGNER" verify --verbose "$APK"
+          fi
+          sha256sum "$APK" | tee "$APK.sha256"
           stat -c 'APK_BYTES=%s' "$APK"
-      - name: Upload APK
+          echo "apk_path=android/$APK" >> "$GITHUB_OUTPUT"
+          echo "build_dir=$BUILD_DIR" >> "$GITHUB_OUTPUT"
+      - name: Publish signed APK as a GitHub Release
+        if: steps.signing.outputs.release_signing == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="android-release-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" "${{ steps.build.outputs.apk_path }}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "ORBITRA Android release ${GITHUB_RUN_NUMBER}" \
+            --notes "Signed ORBITRA Android APK built from commit ${GITHUB_SHA}."
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
+            --jq '.assets[] | select(.name == "app-release.apk") | .url' | grep -q '^https://'
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ORBITRA-Android-APK
+          name: ORBITRA-Android-${{ steps.signing.outputs.release_signing == 'true' && 'Release' || 'Debug' }}
           path: |
-            android/app/build/outputs/apk/debug/app-debug.apk
-            android/app/build/outputs/apk/debug/app-debug.apk.sha256
+            ${{ steps.build.outputs.apk_path }}
+            ${{ steps.build.outputs.apk_path }}.sha256
           if-no-files-found: error
           retention-days: 30
