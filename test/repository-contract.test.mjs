@@ -296,3 +296,21 @@ test("KaTeX dependency and override use the patched compatible release", async (
   assert.equal(packageJson.overrides.katex, "^0.19.1");
   assert.equal(packageJson.overrides.tar, "^8.1.5");
 });
+
+test("business simulator supports cash and bank balances with immutable double-entry journals", async () => {
+  const migration = await read("supabase/migrations/20261221120000_add_simulation_bank_balance_and_double_entry_ledger.sql");
+  const hardened = await read("supabase/migrations/20261221121500_harden_simulation_ledger_trigger_search_path.sql");
+  const simulator = await read("src/components/BusinessSimulator.tsx");
+  assert.match(migration, /ADD COLUMN IF NOT EXISTS bank_balance/);
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.simulation_ledger_journals/);
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.simulation_ledger_entries/);
+  assert.match(migration, /p_payment_method text DEFAULT 'cash'/);
+  assert.match(migration, /cost_amount/);
+  assert.match(migration, /simulation_ledger_entries_balance_check/);
+  assert.match(migration, /REVOKE ALL ON public\.simulation_ledger_entries FROM anon,authenticated/);
+  assert.match(hardened, /pg_catalog\.gen_random_uuid\(\)/);
+  assert.match(simulator, /bank_balance/);
+  assert.match(simulator, /p_payment_method:paymentMethod/);
+  assert.match(simulator, /simulation_ledger_journals/);
+  assert.match(simulator, /Buku besar simulasi/);
+});
