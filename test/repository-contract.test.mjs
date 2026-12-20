@@ -208,7 +208,7 @@ test("organization switches clear prior tenant data before loading new records",
   const procurement = await read("src/components/Procurement.tsx");
   const pos = await read("src/components/RetailPOS.tsx");
   assert.match(finance, /setSales\(\[\]\);setExpenses\(\[\]\);setLedger\(\[\]\)/);
-  assert.match(operations, /setProducts\(\[\]\);setMovements\(\[\]\);setLocationId\(" "\)/);
-  assert.match(procurement, /setOrders\(\[\]\);setLocationId\(" "\)/);
+  assert.match(operations, /setProducts\(\[\]\);setMovements\(\[\]\);setLocationId\(""\)/);
+  assert.match(procurement, /setOrders\(\[\]\);setLocationId\(""\)/);
   assert.match(pos, /setSales\(\[\]\);setCart\(\[\]\)/);
 });
