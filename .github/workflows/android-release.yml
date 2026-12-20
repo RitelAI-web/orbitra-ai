@@ -283,6 +283,19 @@ jobs:
           path: android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
           retention-days: 30
+      - name: Production HTTP smoke test
+        env:
+          ORBITRA_PRODUCTION_URL: https://orbitra-ai-six.vercel.app
+        run: |
+          curl --fail --silent --show-error --location --retry 3 --retry-delay 2 "$ORBITRA_PRODUCTION_URL" --output /tmp/orbitra-production.html
+          grep -q 'id="root"' /tmp/orbitra-production.html
+          ASSET_PATH="$(grep -oE 'src="/assets/[^"]+\.js"' /tmp/orbitra-production.html | head -n 1 | cut -d '"' -f 2)"
+          test -n "$ASSET_PATH"
+          curl --fail --silent --show-error --location --retry 3 "$ORBITRA_PRODUCTION_URL$ASSET_PATH" --output /tmp/orbitra-production.js
+          test -s /tmp/orbitra-production.js
+          grep -q 'retail_ledger_journals' /tmp/orbitra-production.js
+          grep -q 'retail_organization_entitlements' /tmp/orbitra-production.js
+          echo "Production HTML and feature bundle loaded from $ORBITRA_PRODUCTION_URL"
       - name: Verify APK package, app label, icon and OAuth callback
         shell: bash
         run: |
