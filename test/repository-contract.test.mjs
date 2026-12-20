@@ -237,3 +237,15 @@ test("organization subscriptions expose Free Pro Enterprise entitlements and enf
   assert.match(component, /Hubungi administrator untuk perubahan paket/);
   assert.match(operations, /setProducts\(\[\]\);\s*setMovements\(\[\]\);\s*setLocationId\(""\)/);
 });
+
+test("Academy accounting, legal compliance, analytics, and supply-chain chapters receive specific depth", async () => {
+  const migration = await read("supabase/migrations/20261221090000_enrich_academy_accounting_law_analytics_supply_chain.sql");
+  assert.equal((migration.match(/'([0-9a-f-]{36})'::uuid/g) ?? []).length, 5);
+  for (const topic of [
+    "Pemetaan akun dan jejak transaksi keuangan toko",
+    "Kontrol siklus transaksi dari POS sampai rekonsiliasi",
+    "Register kepatuhan dan uji klaim usaha ritel",
+    "Dari pertanyaan bisnis ke dataset analitik yang dapat diuji",
+    "Peta jaringan, lead time, dan titik kendali rantai pasok"
+  ]) assert.ok(migration.includes(topic), `Missing topic-specific chapter section: ${topic}`);
+});
