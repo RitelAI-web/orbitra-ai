@@ -4,7 +4,8 @@ import RetailGameWorld3D from "./RetailGameWorld3D";
 import { Activity, Banknote, Building2, CalendarDays, Megaphone, PackagePlus, Play, ShoppingBag, Sparkles, Store, Users, Wrench } from "lucide-react";
 
 type Item = { id:string; name:string; category:string; cost:number; price:number; stock:number; demand:number };
-type Game = { storeName:string; format:string; location:string; day:number; level:number; xp:number; cash:number; reputation:number; satisfaction:number; staff:number; marketing:number; capacity:number; products:Item[]; history:{day:number;revenue:number;profit:number;customers:number;event:string}[]; log:string[]; missionClaims?:string[] };
+type GameLedgerLine = { id:string; journalId:string; day:number; description:string; accountCode:string; accountName:string; debit:number; credit:number };
+type Game = { storeName:string; format:string; location:string; day:number; level:number; xp:number; cash:number; reputation:number; satisfaction:number; staff:number; marketing:number; capacity:number; products:Item[]; history:{day:number;revenue:number;profit:number;customers:number;event:string}[]; ledger:GameLedgerLine[]; log:string[]; missionClaims?:string[] };
 const initialProducts:Item[] = [
  {id:"water",name:"Air Mineral 600 ml",category:"Minuman",cost:2500,price:4000,stock:0,demand:24},
  {id:"noodle",name:"Mi Instan",category:"Makanan",cost:2800,price:4500,stock:0,demand:30},
@@ -12,7 +13,14 @@ const initialProducts:Item[] = [
  {id:"soap",name:"Sabun Mandi",category:"Perawatan",cost:4500,price:7000,stock:0,demand:10},
  {id:"coffee",name:"Kopi Siap Minum",category:"Minuman",cost:5000,price:8000,stock:0,demand:15}
 ];
-const freshGame=(storeName:string,format:string,location:string,capital:number):Game=>({storeName,format,location,day:1,level:1,xp:0,cash:capital,reputation:50,satisfaction:75,staff:1,marketing:0,capacity:1,products:initialProducts.map(p=>({...p})),history:[],log:["Toko dibuka. Isi rak sebelum memulai hari operasional."]});
+const freshGame=(storeName:string,format:string,location:string,capital:number):Game=>({storeName,format,location,day:1,level:1,xp:0,cash:capital,reputation:50,satisfaction:75,staff:1,marketing:0,capacity:1,products:initialProducts.map(p=>({...p})),history:[],ledger:[],log:["Toko dibuka. Isi rak sebelum memulai hari operasional."]});
+const normalizeGame=(raw:Game):Game=>({...raw,ledger:Array.isArray(raw.ledger)?raw.ledger:[]});
+const postGameJournal=(game:Game,description:string,lines:Array<{accountCode:string;accountName:string;debit:number;credit:number}>):GameLedgerLine[]=>{
+ const debit=lines.reduce((sum,line)=>sum+line.debit,0),credit=lines.reduce((sum,line)=>sum+line.credit,0);
+ if(!lines.length||debit!==credit||debit<=0)return game.ledger??[];
+ const journalId=`D${game.day}-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
+ return [...(game.ledger??[]),...lines.map((line,index)=>({...line,id:`${journalId}-${index+1}`,journalId,day:game.day,description}))].slice(-500);
+};
 const rupiah=(n:number)=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Math.round(n));
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
 const events=[
@@ -63,7 +71,7 @@ export default function RetailTycoonGame({client,userId}:{client:SupabaseClient|
   else{setActivityFeedback("Belum tepat. Pelajari kembali dampaknya, lalu coba tantangan berikutnya.");}
   if(correct)setActivity(null);
  }
- useEffect(()=>{let alive=true;(async()=>{if(client){const {data,error}=await client.from("retail_tycoon_saves").select("game_state").eq("user_id",userId).maybeSingle();if(!alive)return;if(data?.game_state){setGame(data.game_state as Game);setSyncStatus("Progres tersinkron ke cloud");}else if(error){setSyncStatus("Cloud belum tersedia: "+error.message);try{const raw=localStorage.getItem(key);if(raw)setGame(JSON.parse(raw) as Game);}catch{setGame(null);}}else{setGame(null);localStorage.removeItem(key);setSyncStatus("Game baru · cloud siap (tidak memakai cache lama)");}setCloudReady(true);}else{setSyncStatus("Database belum terhubung");setCloudReady(true);}})();return()=>{alive=false;}},[client,userId]);
+ useEffect(()=>{let alive=true;(async()=>{if(client){const {data,error}=await client.from("retail_tycoon_saves").select("game_state").eq("user_id",userId).maybeSingle();if(!alive)return;if(data?.game_state){setGame(normalizeGame(data.game_state as Game));setSyncStatus("Progres tersinkron ke cloud");}else if(error){setSyncStatus("Cloud belum tersedia: "+error.message);try{const raw=localStorage.getItem(key);if(raw)setGame(normalizeGame(JSON.parse(raw) as Game));}catch{setGame(null);}}else{setGame(null);localStorage.removeItem(key);setSyncStatus("Game baru · cloud siap (tidak memakai cache lama)");}setCloudReady(true);}else{setSyncStatus("Database belum terhubung");setCloudReady(true);}})();return()=>{alive=false;}},[client,userId]);
  useEffect(()=>{if(!cloudReady||!game)return;localStorage.setItem(key,JSON.stringify(game));if(!client)return;const timer=window.setTimeout(async()=>{const {error}=await client.from("retail_tycoon_saves").upsert({user_id:userId,game_state:game,updated_at:new Date().toISOString()},{onConflict:"user_id"});setSyncStatus(error?"Gagal sinkron cloud: "+error.message:"Progres tersimpan di cloud");},700);return()=>window.clearTimeout(timer);},[game,key,client,userId,cloudReady]);
  const inventory=useMemo(()=>game?.products.reduce((s,p)=>s+p.stock*p.cost,0)??0,[game]);
  const totalRevenue=game?.history.reduce((s,d)=>s+d.revenue,0)??0;
