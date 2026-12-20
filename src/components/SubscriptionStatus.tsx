@@ -41,22 +41,22 @@ export default function SubscriptionStatus({
       return () => { active = false; };
     }
     setLoading(true);
-    void client
-      .from("retail_organization_entitlements")
-      .select("plan_code,plan_name,status,current_period_end,max_locations,features")
-      .eq("organization_id", orgId)
-      .maybeSingle()
-      .then(({ data, error: queryError }) => {
+    void (async () => {
+      try {
+        const { data, error: queryError } = await client
+          .from("retail_organization_entitlements")
+          .select("plan_code,plan_name,status,current_period_end,max_locations,features")
+          .eq("organization_id", orgId)
+          .maybeSingle();
         if (!active) return;
         if (queryError) setError("Status paket belum dapat dimuat.");
         else setEntitlement(data as Entitlement | null);
-        setLoading(false);
-      })
-      .catch(() => {
-        if (!active) return;
-        setError("Koneksi status paket gagal.");
-        setLoading(false);
-      });
+      } catch {
+        if (active) setError("Koneksi status paket gagal.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
     return () => { active = false; };
   }, [client, orgId]);
 
