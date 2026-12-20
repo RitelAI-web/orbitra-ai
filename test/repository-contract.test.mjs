@@ -201,3 +201,14 @@ test("POS RPC leaves generated sale item line_total to PostgreSQL", async () => 
   assert.match(migration, /line_total is GENERATED ALWAYS/);
   assert.doesNotMatch(migration, /INSERT INTO public\.sale_items\([^)]*line_total/);
 });
+
+test("organization switches clear prior tenant data before loading new records", async () => {
+  const finance = await read("src/components/FinanceAnalytics.tsx");
+  const operations = await read("src/components/RetailOperations.tsx");
+  const procurement = await read("src/components/Procurement.tsx");
+  const pos = await read("src/components/RetailPOS.tsx");
+  assert.match(finance, /setSales\(\[\]\);setExpenses\(\[\]\);setLedger\(\[\]\)/);
+  assert.match(operations, /setProducts\(\[\]\);setMovements\(\[\]\);setLocationId\(" "\)/);
+  assert.match(procurement, /setOrders\(\[\]\);setLocationId\(" "\)/);
+  assert.match(pos, /setSales\(\[\]\);setCart\(\[\]\)/);
+});
