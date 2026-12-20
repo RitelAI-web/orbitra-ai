@@ -437,7 +437,7 @@ test("six additional cold-chain, ethics, database, brand and promotion chapters 
 
 test("Pancasila chapter explicitly teaches basic, instrumental and practical values", async () => {
   const migration = await read("supabase/migrations/20261221191000_correct_pancasila_values_chapter_content.sql");
-  for (const term of ["Nilai dasar","Nilai instrumental","Nilai praksis","Pembahasan acuan","Matriks empat kolom"]) {
+  for (const term of ["Nilai dasar","Nilai instrumental","Nilai praksis","Pembahasan acuan","matriks empat kolom"]) {
     assert.ok(migration.includes(term), `Missing Pancasila teaching element: ${term}`);
   }
 });
