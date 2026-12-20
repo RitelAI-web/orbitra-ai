@@ -378,6 +378,7 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
  const [chapterProgress,setChapterProgress]=useState<string[]>([]);
  const [chapterAuditStatuses,setChapterAuditStatuses]=useState<Record<string,string>>({});
  const [chapterSaving,setChapterSaving]=useState(false);
+ const chapterCompletionLock=useRef(false);
  const [chapterNotice,setChapterNotice]=useState("");
  const [query,setQuery]=useState("");
  const [loading,setLoading]=useState(true);
@@ -451,17 +452,22 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
    && chapterSources.some(source=>source.chapter_id===chapter.id&&Boolean(source.citation?.trim())&&(Boolean(source.url)||Boolean(source.doi)));
  }
  async function completeChapter(chapter:Chapter){
-  if(!client)return;
+  if(!client||chapterCompletionLock.current)return;
   if(!chapterMeetsCompletionGate(chapter)){
    setChapterNotice("Bab belum memenuhi syarat penyelesaian: cek kecocokan judul, minimal empat bagian materi, 2–6 tujuan, studi kasus dengan pertanyaan analisis, 3 latihan berpembahasan, simulasi, visual terstruktur, dan minimal satu referensi bertaut/DOI. Progres tidak diubah.");
    return;
   }
-  setChapterSaving(true);setChapterNotice("");
-  const {error}=await client.from("retail_learning_chapter_progress").upsert({user_id:userId,chapter_id:chapter.id,status:"completed",completion_percent:100,updated_at:new Date().toISOString()},{onConflict:"user_id,chapter_id"});
-  setChapterSaving(false);
-  if(error){setChapterNotice("Progres bab belum tersimpan: "+error.message);return;}
-  setChapterProgress(prev=>prev.includes(chapter.id)?prev:[...prev,chapter.id]);
-  setChapterNotice("Bab ditandai selesai dan progres tersimpan di akun.");
+  chapterCompletionLock.current=true;setChapterSaving(true);setChapterNotice("");
+  try{
+   const {error}=await client.from("retail_learning_chapter_progress").upsert({user_id:userId,chapter_id:chapter.id,status:"completed",completion_percent:100,updated_at:new Date().toISOString()},{onConflict:"user_id,chapter_id"});
+   if(error)throw error;
+   setChapterProgress(prev=>prev.includes(chapter.id)?prev:[...prev,chapter.id]);
+   setChapterNotice("Bab ditandai selesai dan progres tersimpan di akun.");
+  }catch(error){
+   setChapterNotice("Progres bab belum tersimpan: "+(error instanceof Error?error.message:"periksa koneksi dan akses akun"));
+  }finally{
+   chapterCompletionLock.current=false;setChapterSaving(false);
+  }
  }
  return <section className="space-y-5">
   <div className="panel soft-glow rounded-2xl p-5 sm:p-7">
