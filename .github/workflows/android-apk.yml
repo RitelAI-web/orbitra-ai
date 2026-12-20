@@ -191,12 +191,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="android-release-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" "${{ steps.build.outputs.apk_path }}" \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "ORBITRA Android release ${GITHUB_RUN_NUMBER}" \
-            --notes "Signed ORBITRA Android APK built from commit ${GITHUB_SHA}."
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
-            --jq '.assets[] | select(.name == "app-release.apk") | .url' | grep -q '^https://'
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${{ steps.build.outputs.apk_path }}" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" "${{ steps.build.outputs.apk_path }}" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "ORBITRA Android release ${GITHUB_RUN_NUMBER}" \
+              --notes "Signed ORBITRA Android APK built from commit ${GITHUB_SHA}."
+          fi
+          ASSET_URL="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
+            --jq '.assets[] | select(.name == "app-release.apk") | .url')"
+          test -n "$ASSET_URL"
+          curl --fail --location --retry 3 "$ASSET_URL" --output /tmp/orbitra-release-download.apk
+          cmp "${{ steps.build.outputs.apk_path }}" /tmp/orbitra-release-download.apk
+          echo "Verified direct release APK download: $ASSET_URL"
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
