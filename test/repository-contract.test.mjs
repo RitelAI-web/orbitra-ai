@@ -222,3 +222,18 @@ test("procurement UI blocks non-finite and fractional purchase quantities", asyn
   assert.match(procurement, /create_retail_purchase_order/);
   assert.match(procurement, /receive_retail_purchase_order/);
 });
+
+test("organization subscriptions expose Free Pro Enterprise entitlements and enforce location limits", async () => {
+  const migration = await read("supabase/migrations/20261221080000_add_organization_subscription_entitlements.sql");
+  const defaultSubscription = await read("supabase/migrations/20261221081500_seed_default_subscription_for_new_organizations.sql");
+  const component = await read("src/components/SubscriptionStatus.tsx");
+  const operations = await read("src/components/RetailOperations.tsx");
+  for (const plan of ["free", "pro", "enterprise"]) assert.ok(migration.includes(`('${plan}'`), `Missing plan ${plan}`);
+  assert.match(migration, /private\.has_org_feature/);
+  assert.match(migration, /private\.enforce_location_subscription_limit/);
+  assert.match(migration, /locations_enforce_subscription_limit/);
+  assert.match(defaultSubscription, /organizations_create_default_retail_subscription/);
+  assert.match(component, /retail_organization_entitlements/);
+  assert.match(component, /Hubungi administrator untuk perubahan paket/);
+  assert.match(operations, /SubscriptionStatus client=\{client\} orgId=\{orgId\}/);
+});
