@@ -125,8 +125,9 @@ test("POS RPC rejects SQL NULL and non-array carts before inserting a sale", asy
   assert.match(migration, /GRANT EXECUTE ON FUNCTION public\.complete_retail_sale.*TO authenticated/);
 });
 
-test("Academy migration replaces repeated generic sections across multiple courses", async () => {
-  const migration = await read("supabase/migrations/20261221061000_replace_generic_academy_sections_with_topic_specific_depth.sql");
+test("Academy migrations replace generic sections with topic-specific material across courses", async () => {
+  const migration = await read("supabase/migrations/20261221062000_apply_topic_specific_academy_section_replacements.sql");
+  assert.match(migration, /left\(c\.content, strpos\(c\.content/);
   assert.equal((migration.match(/'([0-9a-f-]{36})'::uuid/g) ?? []).length, 7);
   for (const topic of [
     "Rancang briefing yang menghasilkan koordinasi",
@@ -137,4 +138,12 @@ test("Academy migration replaces repeated generic sections across multiple cours
     "Scorecard pemasok dan kendali pemenuhan",
     "Demonstrasi produk berbasis kebutuhan dan bukti"
   ]) assert.ok(migration.includes(topic), `Missing chapter-specific section: ${topic}`);
+
+  const secondBatch = await read("supabase/migrations/20261221063000_enrich_academy_structure_quality_and_team_chapters.sql");
+  assert.equal((secondBatch.match(/'([0-9a-f-]{36})'::uuid/g) ?? []).length, 3);
+  for (const topic of [
+    "RACI, pemisahan tugas, dan desain lintas cabang",
+    "Quality assurance, traceability, dan tindakan korektif",
+    "Kontrak tim, coaching, dan budaya kerja usaha"
+  ]) assert.ok(secondBatch.includes(topic), `Missing second-batch section: ${topic}`);
 });
