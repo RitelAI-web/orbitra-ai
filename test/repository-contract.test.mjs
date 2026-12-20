@@ -441,3 +441,16 @@ test("Pancasila chapter explicitly teaches basic, instrumental and practical val
     assert.ok(migration.includes(term), `Missing Pancasila teaching element: ${term}`);
   }
 });
+
+test("App enforces organization entitlements and routes the 3D simulator", async () => {
+  const app = await read("src/App.tsx");
+  assert.match(app, /RetailTycoonGame = lazy/);
+  assert.match(app, /label: "Simulator 3D"/);
+  assert.match(app, /retail_organization_entitlements/);
+  assert.match(app, /entitlement\.status !== "active"/);
+  for (const feature of ["simulator_3d","ai_workspace","advanced_analytics","team_advanced","customer_marketing","basic_pos","inventory","procurement","finance_basic"]) {
+    assert.ok(app.includes(`"${feature}"`), `Missing feature gate: ${feature}`);
+  }
+  assert.match(app, /<RetailTycoonGame client=\{supabase\} userId=\{authUser\.id\} \/>/);
+  assert.match(app, /Fitur paket terkunci/);
+});
