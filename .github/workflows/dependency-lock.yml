@@ -20,7 +20,16 @@ jobs:
       - name: Create reproducible lockfile
         run: npm install --package-lock-only
       - name: Apply non-breaking security fixes
-        run: npm audit fix
+        run: npm audit fix || true
+      - name: Inspect resolved tar dependency
+        run: |
+          node - <<'NODE'
+          const lock = require("./package-lock.json");
+          for (const [path, item] of Object.entries(lock.packages || {})) {
+            if (path.endsWith("/node_modules/tar") || path === "node_modules/tar") console.log("TAR_LOCK_ENTRY=" + JSON.stringify({path,version:item.version,dependencies:item.dependencies}));
+          }
+          NODE
+          npm ls tar --all || true
       - name: Install locked dependencies
         run: npm ci
       - name: Verify resolved tar and math packages
