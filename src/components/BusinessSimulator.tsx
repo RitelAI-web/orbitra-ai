@@ -4,7 +4,9 @@ import { Banknote, Boxes, CircleDollarSign, PackagePlus, Plus, Receipt, Store, T
 
 type Sim = { id:string; title:string; retail_type:string; initial_capital:number; cash_balance:number; bank_balance:number; status:string };
 type Product = { id:string; name:string; category:string|null; stock:number; cost_price:number; selling_price:number };
-type Tx = { id:string; transaction_type:string; description:string; amount:number; quantity:number|null; tendered_amount:number|null; payment_method:string|null; occurred_at:string };\ntype LedgerLine = { line_number:number; account_code:string; account_name:string; debit:number; credit:number; memo:string|null };\ntype LedgerJournal = { id:string; source_type:string; description:string; created_at:string; simulation_ledger_entries:LedgerLine[] };
+type Tx = { id:string; transaction_type:string; description:string; amount:number; quantity:number|null; tendered_amount:number|null; payment_method:string|null; occurred_at:string };
+type LedgerLine = { line_number:number; account_code:string; account_name:string; debit:number; credit:number; memo:string|null };
+type LedgerJournal = { id:string; source_type:string; description:string; created_at:string; simulation_ledger_entries:LedgerLine[] };
 
 const money = (n:number) => new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n)||0);
 
