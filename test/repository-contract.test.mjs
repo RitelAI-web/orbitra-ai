@@ -366,6 +366,8 @@ test("3D retail tycoon cloud save includes balanced POS, stock and daily operati
   assert.match(game, /postGameJournal/);
   assert.match(game, /normalizeGame/);
   assert.match(game, /Buku besar simulasi 3D/);
+  assert.match(game, /Setoran modal awal 3D/);
+  assert.match(game, /Modal pemilik/);
   assert.match(game, /Transaksi POS manual/);
   assert.match(game, /accountCode:"5000"/);
   assert.match(game, /accountCode:"1200"/);
