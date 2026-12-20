@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { BookOpen, GraduationCap, Search } from "lucide-react";
@@ -62,16 +62,24 @@ function CourseAssessment({client,userId,assessment}:{client:SupabaseClient|null
  const [answers,setAnswers]=useState<Record<string,string>>({});
  const [result,setResult]=useState<{score:number;passed:boolean;answers:Record<string,string>}|null>(null);
  const [busy,setBusy]=useState(false);
+ const submitLock=useRef(false);
  const [notice,setNotice]=useState("");
  const correctCount=assessment.questions.filter(q=>q.options.some(o=>o.id===answers[q.id]&&o.correct)).length;
  async function submit(){
-  if(!client||assessment.questions.some(q=>!answers[q.id])){setNotice("Jawab seluruh pertanyaan sebelum mengirim.");return;}
+  if(submitLock.current||!client||assessment.questions.some(q=>!answers[q.id])){if(!client||assessment.questions.some(q=>!answers[q.id]))setNotice("Jawab seluruh pertanyaan sebelum mengirim.");return;}
+  submitLock.current=true;
   const score=Math.round(correctCount/assessment.questions.length*100),passed=score>=assessment.passing_score;
   setBusy(true);setNotice("");
-  const {error}=await client.from("retail_learning_assessment_attempts").insert({assessment_id:assessment.id,user_id:userId,answers,score,passed});
-  setBusy(false);
-  if(error){setNotice("Jawaban belum tersimpan: "+error.message);return;}
-  setResult({score,passed,answers:{...answers}});
+  try{
+   const {error}=await client.from("retail_learning_assessment_attempts").insert({assessment_id:assessment.id,user_id:userId,answers,score,passed});
+   if(error){setNotice("Jawaban belum tersimpan: "+error.message);return;}
+   setResult({score,passed,answers:{...answers}});
+  }catch(error){
+   setNotice("Koneksi terputus. Jawaban belum dapat dipastikan tersimpan; periksa riwayat sebelum mengirim ulang.");
+  }finally{
+   submitLock.current=false;
+   setBusy(false);
+  }
  }
  return <section className="mt-5 rounded-2xl border border-emerald-100 bg-emerald-50/40 p-4">
   <div className="flex flex-wrap items-center justify-between gap-2"><div><div className="text-[10px] font-bold tracking-[.15em] text-emerald-700">COURSE CHECKPOINT</div><h4 className="mt-1 text-sm font-bold text-slate-900">{assessment.title}</h4></div><span className="rounded-full bg-white px-3 py-1 text-[10px] font-semibold text-emerald-800">{assessment.questions.length} soal · lulus {assessment.passing_score}</span></div>
