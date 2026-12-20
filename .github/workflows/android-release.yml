@@ -267,6 +267,13 @@ jobs:
           ORBITRA_KEY_ALIAS: ${{ secrets.ORBITRA_ANDROID_KEY_ALIAS }}
           ORBITRA_KEY_PASSWORD: ${{ secrets.ORBITRA_ANDROID_KEY_PASSWORD }}
         run: ./gradlew --init-script /tmp/orbitra-maven-mirror.gradle --init-script /tmp/orbitra-release-signing.gradle bundleRelease
+      - name: Verify signed Android App Bundle
+        if: steps.signing.outputs.release_signing == 'true'
+        run: |
+          AAB="$(find android/app/build/outputs/bundle/release -maxdepth 1 -type f -name '*.aab' -print -quit)"
+          test -s "$AAB"
+          jarsigner -verify -verbose -certs "$AAB" >/tmp/orbitra-aab-signature.txt
+          grep -q 'jar verified' /tmp/orbitra-aab-signature.txt
       - name: Archive signed Android App Bundle
         if: steps.signing.outputs.release_signing == 'true'
         uses: actions/upload-artifact@v4
@@ -333,3 +340,9 @@ jobs:
           make_latest: false
           overwrite_files: true
           files: ${{ steps.apk.outputs.apk_path }}
+      - name: Verify direct APK download
+        if: steps.signing.outputs.release_signing == 'true'
+        run: |
+          URL="https://github.com/$GITHUB_REPOSITORY/releases/download/android-beta/app-release.apk"
+          curl --fail --location --retry 3 "$URL" --output /tmp/orbitra-beta-download.apk
+          cmp "${{ steps.apk.outputs.apk_path }}" /tmp/orbitra-beta-download.apk
