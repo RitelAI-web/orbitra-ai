@@ -14,7 +14,8 @@ test("browser Supabase client never embeds a service-role credential", async () 
   const source = await read("src/lib/supabase.ts");
   assert.match(source, /VITE_SUPABASE_URL/);
   assert.match(source, /VITE_SUPABASE_PUBLISHABLE_KEY/);
-  assert.doesNotMatch(source, /(?:VITE_[A-Z0-9_]*SERVICE_ROLE|createClient\\([^)]*service_role)/i);
+  assert.doesNotMatch(source, /VITE_[A-Z0-9_]*SERVICE_ROLE/i);
+  assert.doesNotMatch(source, /createClient\s*\([^)]*service_role/i);
   assert.match(source, /flowType:\s*"pkce"/);
 });
 
