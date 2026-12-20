@@ -20,9 +20,11 @@ jobs:
       - name: Create reproducible lockfile
         run: npm install --package-lock-only
       - name: Apply non-breaking security fixes
-        run: npm audit fix --package-lock-only
+        run: npm audit fix
       - name: Install locked dependencies
         run: npm ci
+      - name: Verify resolved tar and math packages
+        run: npm ls tar katex remark-math rehype-katex micromark-extension-math --all
       - name: Contract tests
         run: npm test
       - name: Production build
