@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Boxes, Building2, MapPin, PackagePlus, Plus, RefreshCw } from "lucide-react";
+import SubscriptionStatus from "./SubscriptionStatus";
 
 type Org = { id: string; name: string; retail_type: string };
 type Location = { id: string; name: string; address: string | null };
@@ -122,6 +123,7 @@ export default function RetailOperations({ client, userId, mode }: { client: Sup
       <h2 className="font-display text-2xl font-bold">{title}</h2>
       <p className="mt-2 text-xs leading-6 text-slate-500">Workspace organisasi dengan akses berdasarkan keanggotaan. Data ini terpisah dari simulator dan dibaca melalui kebijakan RLS database.</p>
     </header>
+    <SubscriptionStatus client={client} orgId={orgId} locationCount={locations.length} />
     {notice && <p className="rounded-xl border border-blue-100 bg-blue-50 p-3 text-xs text-blue-800">{notice}</p>}
     <div className="glass rounded-2xl p-4 sm:p-5 space-y-3">
       <label className="block text-xs font-semibold">Organisasi aktif</label>
