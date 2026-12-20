@@ -249,3 +249,11 @@ test("Academy accounting, legal compliance, analytics, and supply-chain chapters
     "Peta jaringan, lead time, dan titik kendali rantai pasok"
   ]) assert.ok(migration.includes(topic), `Missing topic-specific chapter section: ${topic}`);
 });
+
+test("Academy visual migration assigns supported topic-specific interactive visual types", async () => {
+  const migration = await read("supabase/migrations/20261221093000_add_topic_specific_interactive_academy_visuals.sql");
+  assert.equal((migration.match(/\)\:\:uuid,/g) ?? []).length, 15);
+  for (const kind of ["process_flow", "audience_matrix", "editing_checklist", "argument_map", "customer_journey", "dashboard", "fishbone"]) {
+    assert.ok(migration.includes(`"kind":"${kind}"`), `Missing visual type: ${kind}`);
+  }
+});
