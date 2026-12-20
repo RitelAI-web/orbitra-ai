@@ -386,3 +386,10 @@ test("six additional Semester 1 and business communication chapters have distinc
   ]) assert.ok(migration.includes(heading), `Missing section: ${heading}`);
   for (const kind of ["audience_matrix","process_flow","argument_map","dashboard"]) assert.ok(migration.includes(`"kind":"${kind}"`));
 });
+
+test("Academy Markdown migration normalizes only literal newline escapes outside code fences", async () => {
+  const migration = await read("supabase/migrations/20261221160000_normalize_literal_newline_escapes_in_academy_content.sql");
+  assert.match(migration, /replace\(content,chr\(92\)\|\|'n',chr\(10\)\)/);
+  assert.match(migration, /position\('\x60\x60\x60' in content\)=0/);
+  assert.match(migration, /position\(chr\(92\)\|\|'n' in content\)>0/);
+});
