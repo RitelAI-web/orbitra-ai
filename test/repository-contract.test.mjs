@@ -160,6 +160,9 @@ test("branded Android delivery publishes direct APK only after release signing",
   assert.match(workflow, /curl --fail --location --retry 3/);
   assert.match(workflow, /if: steps\.signing\.outputs\.release_signing == 'true'/);
   assert.match(workflow, /Publish direct signed APK download/);
+  assert.match(workflow, /Production HTTP smoke test/);
+  assert.match(workflow, /retail_ledger_journals/);
+  assert.match(workflow, /retail_organization_entitlements/);
   assert.match(workflow, /steps\.apk\.outputs\.apk_path/);
 });
 
