@@ -405,7 +405,7 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
   if(rows.length){const {data:refs}=await client.from("retail_course_sources").select("id,chapter_id,source_type,title,authors,publication,publication_year,doi,url,citation,access_note").in("chapter_id",rows.map(x=>x.id));if(alive)setChapterSources((refs??[]) as ChapterSource[]);}
   const [{data:progress},{data:auditRows}] = await Promise.all([
    client.from("retail_learning_chapter_progress").select("chapter_id,status").eq("user_id",userId).in("chapter_id",rows.map(x=>x.id)),
-   client.from("retail_course_chapter_quality_audit").select("chapter_id,semantic_status").in("chapter_id",rows.map(x=>x.id))
+   client.from("retail_course_chapter_quality_status").select("chapter_id,semantic_status").in("chapter_id",rows.map(x=>x.id))
   ]);
   if(alive){
    setChapterProgress((progress??[]).filter((x:any)=>x.status==="completed").map((x:any)=>x.chapter_id));
