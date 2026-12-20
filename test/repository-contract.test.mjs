@@ -359,3 +359,16 @@ test("six additional cross-course Academy chapters and visuals are topic-specifi
   ]) assert.ok(migration.includes(heading), `Missing Academy section: ${heading}`);
   for (const kind of ["customer_journey","dashboard","process_flow","audience_matrix"]) assert.ok(migration.includes(`"kind":"${kind}"`));
 });
+
+test("3D retail tycoon cloud save includes balanced POS, stock and daily operating journals", async () => {
+  const game = await read("src/components/RetailTycoonGame.tsx");
+  assert.match(game, /type GameLedgerLine/);
+  assert.match(game, /postGameJournal/);
+  assert.match(game, /normalizeGame/);
+  assert.match(game, /Buku besar simulasi 3D/);
+  assert.match(game, /Transaksi POS manual/);
+  assert.match(game, /accountCode:"5000"/);
+  assert.match(game, /accountCode:"1200"/);
+  assert.match(game, /Operasional hari/);
+  assert.match(game, /retail_tycoon_saves/);
+});
