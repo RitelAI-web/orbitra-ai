@@ -83,17 +83,35 @@ export default function RetailOperations({ client, userId, mode }: { client: Sup
   }
   async function createProduct() {
     if (!client || !orgId || !productName.trim()) return;
+    if (!Number.isFinite(Number(cost)) || Number(cost) < 0 || !Number.isFinite(Number(price)) || Number(price) <= 0) {
+      setNotice("Harga pokok harus valid dan tidak negatif; harga jual harus lebih besar dari nol.");
+      return;
+    }
     setBusy(true);
-    const { data, error } = await client.from("products").insert({ organization_id: orgId, name: productName.trim(), sku: sku.trim() || null, category: category.trim() || null, unit: "pcs", cost_price: Number(cost), selling_price: Number(price) }).select("id,name,sku,category,unit,cost_price,selling_price").single();
-    if (error) setNotice(error.message); else { setProducts(v => [data as Product, ...v]); setProductName(""); setSku(""); setCategory(""); setNotice("Produk berhasil disimpan."); }
-    setBusy(false);
+    try {
+      const { data, error } = await client.from("products").insert({ organization_id: orgId, name: productName.trim(), sku: sku.trim() || null, category: category.trim() || null, unit: "pcs", cost_price: Number(cost), selling_price: Number(price) }).select("id,name,sku,category,unit,cost_price,selling_price").single();
+      if (error) setNotice(error.message); else { setProducts(v => [data as Product, ...v]); setProductName(""); setSku(""); setCategory(""); setNotice("Produk berhasil disimpan."); }
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Gagal menyimpan produk.");
+    } finally {
+      setBusy(false);
+    }
   }
   async function recordStock() {
-    if (!client || !orgId || !locationId || !stockProduct || Number(quantity) <= 0) return;
+    if (!client || !orgId || !locationId || !stockProduct) return;
+    if (!Number.isFinite(Number(quantity)) || !Number.isInteger(Number(quantity)) || Number(quantity) <= 0) {
+      setNotice("Jumlah stok untuk unit pcs harus berupa bilangan bulat positif.");
+      return;
+    }
     setBusy(true);
-    const { error } = await client.from("inventory_movements").insert({ organization_id: orgId, location_id: locationId, product_id: stockProduct, quantity_change: Number(quantity), reason });
-    if (error) setNotice(error.message); else { setNotice("Mutasi stok masuk tercatat."); await loadWorkspace(orgId); }
-    setBusy(false);
+    try {
+      const { error } = await client.from("inventory_movements").insert({ organization_id: orgId, location_id: locationId, product_id: stockProduct, quantity_change: Number(quantity), reason });
+      if (error) setNotice(error.message); else { setNotice("Mutasi stok masuk tercatat."); await loadWorkspace(orgId); }
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Gagal mencatat mutasi stok.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   const title = mode === "products" ? "Produk & Merchandise" : mode === "inventory" ? "Persediaan & Stok" : mode === "finance" ? "Keuangan" : "Analitik Ritel";
@@ -129,7 +147,7 @@ export default function RetailOperations({ client, userId, mode }: { client: Sup
           <input className="w-full rounded-xl border border-slate-200 p-3 text-sm" value={productName} onChange={e => setProductName(e.target.value)} placeholder="Nama produk"/>
           <div className="grid grid-cols-2 gap-2"><input className="rounded-xl border border-slate-200 p-3 text-sm" value={sku} onChange={e => setSku(e.target.value)} placeholder="SKU"/><input className="rounded-xl border border-slate-200 p-3 text-sm" value={category} onChange={e => setCategory(e.target.value)} placeholder="Kategori"/></div>
           <div className="grid grid-cols-2 gap-2"><input type="number" min="0" className="rounded-xl border border-slate-200 p-3 text-sm" value={cost} onChange={e => setCost(e.target.value)} placeholder="Harga pokok"/><input type="number" min="0" className="rounded-xl border border-slate-200 p-3 text-sm" value={price} onChange={e => setPrice(e.target.value)} placeholder="Harga jual"/></div>
-          <button disabled={busy || !productName.trim()} onClick={() => void createProduct()} className="rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-40">Simpan produk</button>
+          <button disabled={busy || !productName.trim() || !Number.isFinite(Number(cost)) || Number(cost)<0 || !Number.isFinite(Number(price)) || Number(price)<=0} onClick={() => void createProduct()} className="rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-40">Simpan produk</button>
         </div>
       </div>
       <div className="glass rounded-2xl p-4 sm:p-5 space-y-3">
@@ -139,7 +157,7 @@ export default function RetailOperations({ client, userId, mode }: { client: Sup
           <select className="rounded-xl border border-slate-200 bg-white p-3 text-sm" value={stockProduct} onChange={e => setStockProduct(e.target.value)}><option value="">Pilih produk</option>{products.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
           <input type="number" min="0.01" step="0.01" className="rounded-xl border border-slate-200 p-3 text-sm" value={quantity} onChange={e => setQuantity(e.target.value)}/>
           <input className="rounded-xl border border-slate-200 p-3 text-sm" value={reason} onChange={e => setReason(e.target.value)} placeholder="Alasan mutasi"/>
-          <button disabled={busy || !locationId || !stockProduct || Number(quantity)<=0} onClick={() => void recordStock()} className="rounded-xl bg-slate-900 px-4 py-3 text-xs font-semibold text-white disabled:opacity-40"><RefreshCw size={14} className="inline"/> Catat</button>
+          <button disabled={busy || !locationId || !stockProduct || !Number.isFinite(Number(quantity)) || !Number.isInteger(Number(quantity)) || Number(quantity)<=0} onClick={() => void recordStock()} className="rounded-xl bg-slate-900 px-4 py-3 text-xs font-semibold text-white disabled:opacity-40"><RefreshCw size={14} className="inline"/> Catat</button>
         </div>
       </div>
       <div className="glass overflow-hidden rounded-2xl">
