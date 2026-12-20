@@ -159,3 +159,29 @@ test("branded Android delivery publishes direct APK only after release signing",
   assert.match(workflow, /Publish direct signed APK download/);
   assert.match(workflow, /steps\.apk\.outputs\.apk_path/);
 });
+
+test("retail ledger is append-only, tenant-scoped, and enforces balanced journals", async () => {
+  const migration = await read("supabase/migrations/20261221070000_add_double_entry_retail_ledger.sql");
+  for (const marker of [
+    "CREATE TABLE IF NOT EXISTS public.retail_ledger_journals",
+    "CREATE TABLE IF NOT EXISTS public.retail_ledger_entries",
+    "CREATE CONSTRAINT TRIGGER retail_ledger_entries_balance_check",
+    "private.post_retail_sale_journal()",
+    "private.post_retail_sale_item_cost()",
+    "private.post_retail_purchase_receipt_journal()",
+    "private.post_retail_expense_journal()",
+    "private.is_org_member"
+  ]) assert.ok(migration.includes(marker), `Missing ledger safeguard: ${marker}`);
+  assert.match(migration, /UNIQUE \(organization_id, source_type, source_id\)/);
+  assert.match(migration, /v_debit <> v_credit/);
+  assert.match(migration, /REVOKE ALL ON public\.retail_ledger_entries FROM anon, authenticated/);
+});
+
+test("finance analytics reads journal lines and records cash or bank expense settlement", async () => {
+  const finance = await read("src/components/FinanceAnalytics.tsx");
+  assert.match(finance, /retail_ledger_journals/);
+  assert.match(finance, /retail_ledger_entries\(account_code,account_name,debit,credit\)/);
+  assert.match(finance, /payment_method:paymentMethod/);
+  assert.match(finance, /Dibayar melalui bank/);
+  assert.match(finance, /Buku besar · jurnal berpasangan/);
+});
