@@ -42,3 +42,28 @@ test("app exposes the core academy and retail operation modules", async () => {
     assert.ok(app.includes(moduleName), `Missing module registration: ${moduleName}`);
   }
 });
+
+test("retail simulator scopes records to the signed-in owner and validates stock before sale", async () => {
+  const simulator = await read("src/components/BusinessSimulator.tsx");
+  assert.match(simulator, /\.eq\("owner_id",\s*userId\)/);
+  assert.match(simulator, /q>Number\(selectedProduct\.stock\)/);
+  assert.match(simulator, /apply_simulation_transaction/);
+  assert.match(simulator, /operationLock\.current/);
+});
+
+test("POS loads organization-scoped catalog and completes sales through the atomic RPC", async () => {
+  const pos = await read("src/components/RetailPOS.tsx");
+  assert.match(pos, /\.eq\("organization_id",\s*orgId\)/);
+  assert.match(pos, /complete_retail_sale/);
+  assert.match(pos, /checkoutLock\.current/);
+  assert.match(pos, /setCart\(\[\]\)/);
+});
+
+test("academy renderer handles structured headings, lists, tables, and accessible assessment feedback", async () => {
+  const renderer = await read("src/components/LearningCenter.tsx");
+  assert.match(renderer, /function FormattedLesson/);
+  assert.match(renderer, /list-decimal/);
+  assert.match(renderer, /<table/);
+  assert.match(renderer, /aria-live="polite"/);
+  assert.match(renderer, /chapterTextMatchesTitle/);
+});
