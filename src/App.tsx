@@ -5,6 +5,7 @@ import type { User } from "@supabase/supabase-js";
 import AuthPanel from "./components/AuthPanel";
 const LearningCenter = lazy(() => import("./components/LearningCenter"));
 const BusinessSimulator = lazy(() => import("./components/BusinessSimulator"));
+const RetailTycoonGame = lazy(() => import("./components/RetailTycoonGame"));
 const RetailOperations = lazy(() => import("./components/RetailOperations"));
 const CustomerMarketing = lazy(() => import("./components/CustomerMarketing"));
 const AccountSettings = lazy(() => import("./components/AccountSettings"));
@@ -19,10 +20,24 @@ import {
   Activity, ArrowUpRight, BookOpen, Boxes, BrainCircuit, Building2, Receipt,
   ChevronRight, CircleHelp, LayoutDashboard, Menu,
   Package, Settings2, ShieldCheck, Sparkles, Store,
-  Users, Wallet, X, Truck, ClipboardList
+  Users, Wallet, X, Truck, ClipboardList, Lock
 } from "lucide-react";
 
 type ModuleItem = { label: string; icon: typeof LayoutDashboard };
+type OrgEntitlement = { plan_code:string; plan_name:string; status:string; features:Record<string,boolean> };
+const moduleFeature:Record<string,string> = {
+  "AI Workspace":"ai_workspace","AI Assistant":"ai_workspace",
+  "Simulator Bisnis":"simulator_basic","Manajemen Bisnis":"simulator_basic","Simulator 3D":"simulator_3d",
+  "Kurikulum S1–S7":"academy","Analitik Ritel":"advanced_analytics","Keuangan":"finance_basic",
+  "Persediaan":"inventory","Produk & Merchandise":"inventory","Kasir & Penjualan":"basic_pos",
+  "Pemasok & Pembelian":"procurement","Tim & Tugas":"team_advanced","Pelanggan & Marketing":"customer_marketing"
+};
+const featureLabels:Record<string,string> = {
+  ai_workspace:"AI Workspace",simulator_3d:"Simulator 3D",advanced_analytics:"Analitik Ritel",
+  team_advanced:"Manajemen tim lanjutan",customer_marketing:"Customer & Marketing",
+  simulator_basic:"Simulator Bisnis",academy:"Akademi",finance_basic:"Keuangan",
+  inventory:"Persediaan",basic_pos:"Kasir & Penjualan",procurement:"Pemasok & Pembelian"
+};
 const navigationGroups: { title: string; items: ModuleItem[] }[] = [
   { title: "UTAMA", items: [
     { label: "Beranda", icon: LayoutDashboard },
@@ -33,6 +48,7 @@ const navigationGroups: { title: string; items: ModuleItem[] }[] = [
   ]},
   { title: "PRAKTIK BISNIS", items: [
     { label: "Simulator Bisnis", icon: Store },
+    { label: "Simulator 3D", icon: Store },
     { label: "Manajemen Bisnis", icon: Building2 }
   ]},
   { title: "OPERASIONAL", items: [
@@ -161,6 +177,49 @@ function App() {
 
   const [active, setActive] = useState("Beranda");
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [entitlement, setEntitlement] = useState<OrgEntitlement | null>(null);
+  const [entitlementLoading, setEntitlementLoading] = useState(false);
+  const [entitlementError, setEntitlementError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    setEntitlement(null);
+    setEntitlementError("");
+    if (!authUser || !supabase) {
+      setEntitlementLoading(false);
+      return () => { active = false; };
+    }
+    setEntitlementLoading(true);
+    void (async () => {
+      try {
+        const { data: memberships, error: membershipError } = await supabase
+          .from("memberships").select("organization_id").eq("user_id", authUser.id)
+          .order("created_at", { ascending: true }).limit(1);
+        if (!active) return;
+        if (membershipError) throw membershipError;
+        const orgId = memberships?.[0]?.organization_id as string | undefined;
+        if (!orgId) {
+          setEntitlement({ plan_code:"free", plan_name:"Free", status:"active", features:{ academy:true, simulator_basic:true } });
+          return;
+        }
+        const { data, error } = await supabase
+          .from("retail_organization_entitlements")
+          .select("plan_code,plan_name,status,features")
+          .eq("organization_id", orgId).maybeSingle();
+        if (!active) return;
+        if (error || !data) throw error ?? new Error("Paket organisasi tidak ditemukan.");
+        setEntitlement(data as OrgEntitlement);
+      } catch {
+        if (active) {
+          setEntitlementError("Paket organisasi belum dapat diverifikasi. Fitur berbayar dikunci sementara.");
+          setEntitlement({ plan_code:"unverified", plan_name:"Belum terverifikasi", status:"inactive", features:{} });
+        }
+      } finally {
+        if (active) setEntitlementLoading(false);
+      }
+    })();
+    return () => { active = false; };
+  }, [authUser?.id]);
   
   if (!authReady) {
     return <div className="flex min-h-screen items-center justify-center bg-[#f7f9fc] text-sm text-slate-500">Menyiapkan ORBITRA…</div>;
@@ -222,11 +281,15 @@ function App() {
               <section key={group.title}>
                 <div className="mb-2 px-3 text-[9px] font-bold tracking-[.18em] text-slate-400">{group.title}</div>
                 <div className="space-y-1">
-                  {group.items.map(({label, icon: Icon}) => (
+                  {group.items.map(({label, icon: Icon}) => {
+                    const requiredFeature = moduleFeature[label];
+                    const locked = Boolean(requiredFeature && !entitlementLoading && (entitlement?.status !== "active" || entitlement.features?.[requiredFeature] !== true));
+                    return (
                     <button key={label} aria-current={active === label ? "page" : undefined} onClick={() => {setActive(label); setMobileMenu(false);}} className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] transition-colors ${active === label ? "bg-blue-600 font-semibold text-white shadow-sm shadow-blue-200" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"}`}>
                       <Icon size={17} strokeWidth={active === label ? 2.4 : 1.8}/><span className="min-w-0 flex-1">{label}</span>{active === label && <ChevronRight size={14}/>}
                     </button>
-                  ))}
+                    );
+                  })}
                 </div>
               </section>
             ))}
@@ -256,7 +319,19 @@ function App() {
             </section>
           )}
 
-          {active === "Beranda" ? (
+          {active !== "Beranda" && moduleFeature[active] && entitlementLoading ? (
+            <section role="status" className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">Memeriksa hak paket organisasi…</section>
+          ) : active !== "Beranda" && moduleFeature[active] && (entitlement?.status !== "active" || entitlement.features?.[moduleFeature[active]] !== true) ? (
+            <section className="rounded-2xl border border-amber-200 bg-white p-6 sm:p-8">
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1 text-[10px] font-semibold text-amber-800"><Lock size={12}/> Fitur paket terkunci</div>
+              <h2 className="font-display text-xl font-bold text-slate-900">{featureLabels[moduleFeature[active]] ?? active}</h2>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">{entitlementError || `Fitur ini belum termasuk paket ${entitlement?.plan_name ?? "organisasi"} yang aktif. Akses data tetap dibatasi oleh kebijakan organisasi.`}</p>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">Paket: {entitlement?.plan_name ?? "Belum terverifikasi"}</span>
+                <button onClick={() => setActive("Pengaturan")} className="rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white">Lihat pengaturan organisasi</button>
+              </div>
+            </section>
+          ) : active === "Beranda" ? (
             <RetailDashboard client={supabase} userId={authUser.id} roleTitle={currentRoleGuidance.title} roleDescription={currentRoleGuidance.description} />
            ) : active === "Simulator Bisnis" ? (
             <BusinessSimulator client={supabase} userId={authUser.id} />
