@@ -434,3 +434,10 @@ test("six additional cold-chain, ethics, database, brand and promotion chapters 
   ]) assert.ok(migration.includes(heading), `Missing section: ${heading}`);
   for (const kind of ["process_flow","argument_map","audience_matrix","dashboard"]) assert.ok(migration.includes(`"kind":"${kind}"`));
 });
+
+test("Pancasila chapter explicitly teaches basic, instrumental and practical values", async () => {
+  const migration = await read("supabase/migrations/20261221191000_correct_pancasila_values_chapter_content.sql");
+  for (const term of ["Nilai dasar","Nilai instrumental","Nilai praksis","Pembahasan acuan","Matriks empat kolom"]) {
+    assert.ok(migration.includes(term), `Missing Pancasila teaching element: ${term}`);
+  }
+});
