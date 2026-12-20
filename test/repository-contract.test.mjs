@@ -295,6 +295,7 @@ test("KaTeX dependency and override use the patched compatible release", async (
   assert.equal(packageJson.dependencies.katex, "^0.19.1");
   assert.equal(packageJson.overrides.katex, "^0.19.1");
   assert.equal(packageJson.overrides.tar, "^8.1.5");
+  assert.equal(packageJson.allowScripts["esbuild@0.25.12"], true);
 });
 
 test("business simulator supports cash and bank balances with immutable double-entry journals", async () => {
