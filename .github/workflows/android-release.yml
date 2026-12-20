@@ -289,8 +289,29 @@ jobs:
         run: |
           curl --fail --silent --show-error --location --retry 3 --retry-delay 2 "$ORBITRA_PRODUCTION_URL" --output /tmp/orbitra-production.html
           grep -q 'id="root"' /tmp/orbitra-production.html
-          ASSET_PATH="$(grep -oE 'src="[^"]+\.js([?][^"]*)?"' /tmp/orbitra-production.html | head -n 1 | sed -E 's/^src="([^"]+)".*/\1/')"
-          test -n "$ASSET_PATH"
+          ASSET_PATH="$(python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.sources=[]
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      src=dict(attrs).get("src","")
+                      if src and ".js" in src:
+                          self.sources.append(src)
+          parser=Scripts()
+          parser.feed(Path("/tmp/orbitra-production.html").read_text())
+          print(parser.sources[0] if parser.sources else "")
+          PY
+          )"
+          if [ -z "$ASSET_PATH" ]; then
+            echo "No JavaScript entry script found in production HTML"
+            sed -n '1,60p' /tmp/orbitra-production.html
+            exit 1
+          fi
+          echo "Production entry script: $ASSET_PATH"
           case "$ASSET_PATH" in
             http://*|https://*) ASSET_URL="$ASSET_PATH" ;;
             /*) ASSET_URL="$ORBITRA_PRODUCTION_URL$ASSET_PATH" ;;
