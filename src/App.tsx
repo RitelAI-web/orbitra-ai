@@ -286,7 +286,7 @@ function App() {
                     const locked = Boolean(requiredFeature && !entitlementLoading && (entitlement?.status !== "active" || entitlement.features?.[requiredFeature] !== true));
                     return (
                     <button key={label} aria-current={active === label ? "page" : undefined} onClick={() => {setActive(label); setMobileMenu(false);}} className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] transition-colors ${active === label ? "bg-blue-600 font-semibold text-white shadow-sm shadow-blue-200" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"}`}>
-                      <Icon size={17} strokeWidth={active === label ? 2.4 : 1.8}/><span className="min-w-0 flex-1">{label}</span>{active === label && <ChevronRight size={14}/>}
+                      <Icon size={17} strokeWidth={active === label ? 2.4 : 1.8}/><span className="min-w-0 flex-1">{label}</span>{locked ? <Lock size={12} className="shrink-0 text-amber-500"/> : active === label && <ChevronRight size={14}/>}
                     </button>
                     );
                   })}
