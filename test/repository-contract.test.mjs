@@ -307,7 +307,8 @@ test("business simulator supports cash and bank balances with immutable double-e
   assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.simulation_ledger_entries/);
   assert.match(migration, /p_payment_method text DEFAULT 'cash'/);
   assert.match(migration, /cost_amount/);
-  assert.match(migration, /simulation_ledger_entries_balance_check/);
+  assert.match(migration, /AFTER INSERT ON public\.simulations/);
+  assert.match(migration, /NEW\.initial_capital/);
   assert.match(migration, /REVOKE ALL ON public\.simulation_ledger_entries FROM anon,authenticated/);
   assert.match(hardened, /pg_catalog\.gen_random_uuid\(\)/);
   assert.match(simulator, /bank_balance/);
