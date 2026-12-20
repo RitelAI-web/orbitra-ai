@@ -58,6 +58,7 @@ function App() {
   useEffect(() => {
     const client = supabase;
     let deepLinkListener: { remove: () => Promise<void> } | undefined;
+    const notifyOAuthFailure = (message: string) => window.dispatchEvent(new CustomEvent("orbitra:oauth-failed", { detail: message }));
     const handleOAuthCallback = async (url: string) => {
       try {
         const callback = new URL(url);
@@ -68,6 +69,7 @@ function App() {
         const oauthError = callback.searchParams.get("error_description") ?? callback.searchParams.get("error");
         if (oauthError) {
           console.error("ORBITRA Google login was rejected:", oauthError);
+          notifyOAuthFailure(oauthError);
           await Browser.close().catch(() => undefined);
           return;
         }
@@ -82,6 +84,7 @@ function App() {
           });
           if (error) {
             console.error("ORBITRA OAuth token callback failed:", error.message);
+            notifyOAuthFailure(error.message);
             return;
           }
           await Browser.close().catch(() => undefined);
@@ -90,12 +93,14 @@ function App() {
         }
         if (!code) {
           console.error("ORBITRA OAuth callback did not contain an authorization code.");
+          notifyOAuthFailure("Callback Google tidak membawa kode otorisasi. Coba masuk kembali.");
           await Browser.close().catch(() => undefined);
           return;
         }
         const { data, error } = await client.auth.exchangeCodeForSession(code);
         if (error) {
           console.error("ORBITRA OAuth callback failed:", error.message);
+          notifyOAuthFailure(error.message);
           return;
         }
         if (data.session) {
@@ -104,7 +109,9 @@ function App() {
           console.info("ORBITRA login completed inside the Android app.");
         }
       } catch (error) {
+        const message = error instanceof Error ? error.message : "Callback login tidak valid.";
         console.error("Invalid ORBITRA deep link:", error);
+        notifyOAuthFailure(message);
       }
     };
     void CapacitorApp.addListener("appUrlOpen", ({ url }) => {
