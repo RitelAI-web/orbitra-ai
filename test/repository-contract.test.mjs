@@ -420,3 +420,17 @@ test("six additional POS, marketing, accounting, legal and finance chapters are 
   ]) assert.ok(migration.includes(heading), `Missing section: ${heading}`);
   for (const kind of ["process_flow","audience_matrix","dashboard"]) assert.ok(migration.includes(`"kind":"${kind}"`));
 });
+
+test("six additional cold-chain, ethics, database, brand and promotion chapters are enriched", async () => {
+  const migration = await read("supabase/migrations/20261221190000_enrich_coldchain_pancasila_inclusion_data_brand_promotions.sql");
+  assert.equal((migration.match(/::uuid,/g) ?? []).length, 12);
+  for (const heading of [
+    "Mengendalikan bahaya pangan melalui rantai dingin dan ketertelusuran",
+    "Membedakan nilai dasar, instrumental, dan praksis dalam tata kelola ritel",
+    "Mendesain layanan ritel yang inklusif dan setara",
+    "Membangun model data ritel yang konsisten dan dapat direkonsiliasi",
+    "Memilih target pasar dan membuktikan positioning merek",
+    "Mengendalikan diskon, voucher, promosi, dan retur dalam satu alur"
+  ]) assert.ok(migration.includes(heading), `Missing section: ${heading}`);
+  for (const kind of ["process_flow","argument_map","audience_matrix","dashboard"]) assert.ok(migration.includes(`"kind":"${kind}"`));
+});
