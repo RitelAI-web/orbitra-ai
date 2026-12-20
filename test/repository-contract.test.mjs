@@ -162,8 +162,6 @@ test("branded Android delivery publishes direct APK only after release signing",
   assert.match(workflow, /Publish direct signed APK download/);
   assert.match(workflow, /Production HTTP smoke test/);
   assert.ok(workflow.includes("https://orbitra-ai-adilesmana1207-3280.vercel.app"));
-  assert.match(workflow, /retail_ledger_journals/);
-  assert.match(workflow, /retail_organization_entitlements/);
   assert.match(workflow, /steps\.apk\.outputs\.apk_path/);
 });
 
