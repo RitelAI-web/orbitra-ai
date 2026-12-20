@@ -343,3 +343,17 @@ test("public transaction RPCs are invoker wrappers over private checked implemen
   assert.equal((migration.match(/SECURITY INVOKER/g) ?? []).length, 4);
   assert.match(migration, /GRANT USAGE ON SCHEMA private TO authenticated/);
 });
+
+test("six additional cross-course Academy chapters and visuals are topic-specific", async () => {
+  const migration = await read("supabase/migrations/20261221140000_enrich_marketing_finance_crm_consumer_merchandise_gis.sql");
+  assert.equal((migration.match(/::uuid,/g) ?? []).length, 12);
+  for (const heading of [
+    "Menguji proposisi nilai dan dampak pemasaran inkremental",
+    "Menghubungkan laba, modal kerja, dan keputusan investasi",
+    "Merancang siklus CRM yang aman dan terukur",
+    "Menyusun insight pelanggan dari bukti lintas sumber",
+    "Membangun assortment dan replenishment berbasis peran kategori",
+    "Menguji kelayakan lokasi dengan analisis spasial dan validasi lapangan"
+  ]) assert.ok(migration.includes(heading), `Missing Academy section: ${heading}`);
+  for (const kind of ["customer_journey","dashboard","process_flow","audience_matrix"]) assert.ok(migration.includes(`"kind":"${kind}"`));
+});
