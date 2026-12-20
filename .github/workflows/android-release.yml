@@ -11,6 +11,7 @@ on:
       - "package.json"
       - "capacitor.config.ts"
       - "supabase/migrations/**"
+      - "test/**"
       - ".github/workflows/android-release.yml"
 
 permissions:
