@@ -68,3 +68,34 @@ test("academy renderer handles structured headings, lists, tables, and accessibl
   assert.match(renderer, /STUDI KASUS BAB INI/);
   assert.match(renderer, /chapterTextMatchesTitle/);
 });
+
+test("simulator rejects non-finite cash, price, and transaction inputs", async () => {
+  const simulator = await read("src/components/BusinessSimulator.tsx");
+  assert.match(simulator, /!Number\.isFinite\(Number\(capital\)\)/);
+  assert.match(simulator, /!Number\.isFinite\(Number\(cost\)\)/);
+  assert.match(simulator, /!Number\.isFinite\(Number\(price\)\)/);
+  assert.match(simulator, /!Number\.isFinite\(amount\)/);
+  assert.match(simulator, /!Number\.isFinite\(Number\(expenseAmount\)\)/);
+});
+
+test("Android workflow supports signed release only with all keystore secrets", async () => {
+  const workflow = await read(".github/workflows/android-apk.yml");
+  for (const secret of [
+    "ORBITRA_ANDROID_KEYSTORE_BASE64",
+    "ORBITRA_ANDROID_KEYSTORE_PASSWORD",
+    "ORBITRA_ANDROID_KEY_ALIAS",
+    "ORBITRA_ANDROID_KEY_PASSWORD"
+  ]) assert.ok(workflow.includes(secret), `Missing Android signing input: ${secret}`);
+  assert.match(workflow, /assembleRelease/);
+  assert.match(workflow, /apksigner verify/);
+  assert.match(workflow, /gh release create/);
+  assert.match(workflow, /assembleDebug/);
+  assert.match(workflow, /Signing secrets not configured/);
+});
+
+test("retail transaction RPC migration hardens search paths and anon grants", async () => {
+  const migration = await read("supabase/migrations/20261221052500_harden_retail_transaction_rpc_search_paths.sql");
+  assert.equal((migration.match(/SET search_path = pg_catalog, public, private, pg_temp/g) ?? []).length, 3);
+  assert.equal((migration.match(/REVOKE ALL ON FUNCTION/g) ?? []).length, 6);
+  assert.equal((migration.match(/TO authenticated/g) ?? []).length, 3);
+});
