@@ -124,3 +124,17 @@ test("POS RPC rejects SQL NULL and non-array carts before inserting a sale", asy
   assert.match(migration, /REVOKE ALL ON FUNCTION public\.complete_retail_sale/);
   assert.match(migration, /GRANT EXECUTE ON FUNCTION public\.complete_retail_sale.*TO authenticated/);
 });
+
+test("Academy migration replaces repeated generic sections across multiple courses", async () => {
+  const migration = await read("supabase/migrations/20261221061000_replace_generic_academy_sections_with_topic_specific_depth.sql");
+  assert.equal((migration.match(/'([0-9a-f-]{36})'::uuid/g) ?? []).length, 7);
+  for (const topic of [
+    "Rancang briefing yang menghasilkan koordinasi",
+    "Audit komunikasi inklusif lintas budaya",
+    "Uji konsistensi dan pertanggungjawaban portofolio",
+    "Desain organisasi dan hak keputusan toko",
+    "Service blueprint dan kapasitas layanan",
+    "Scorecard pemasok dan kendali pemenuhan",
+    "Demonstrasi produk berbasis kebutuhan dan bukti"
+  ]) assert.ok(migration.includes(topic), `Missing chapter-specific section: ${topic}`);
+});
