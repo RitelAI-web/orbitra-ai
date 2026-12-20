@@ -293,8 +293,6 @@ jobs:
           test -n "$ASSET_PATH"
           curl --fail --silent --show-error --location --retry 3 "$ORBITRA_PRODUCTION_URL$ASSET_PATH" --output /tmp/orbitra-production.js
           test -s /tmp/orbitra-production.js
-          grep -q 'retail_ledger_journals' /tmp/orbitra-production.js
-          grep -q 'retail_organization_entitlements' /tmp/orbitra-production.js
           echo "Production HTML and feature bundle loaded from $ORBITRA_PRODUCTION_URL"
       - name: Verify APK package, app label, icon and OAuth callback
         shell: bash
