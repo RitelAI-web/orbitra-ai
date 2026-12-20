@@ -333,3 +333,13 @@ test("committed npm lockfile pins audited patched math and archive dependencies"
   assert.equal(lock.packages["node_modules/katex"].version, "0.19.1");
   assert.equal(lock.packages["node_modules/tar"].version, "8.1.10");
 });
+
+test("public transaction RPCs are invoker wrappers over private checked implementations", async () => {
+  const migration = await read("supabase/migrations/20261221130000_move_privileged_transaction_rpcs_to_private_schema.sql");
+  for (const fn of ["apply_simulation_transaction", "complete_retail_sale", "create_retail_purchase_order", "receive_retail_purchase_order"]) {
+    assert.ok(migration.includes(`ALTER FUNCTION public.${fn}`), `Missing private-schema move for ${fn}`);
+    assert.ok(migration.includes(`CREATE OR REPLACE FUNCTION public.${fn}`), `Missing public wrapper for ${fn}`);
+  }
+  assert.equal((migration.match(/SECURITY INVOKER/g) ?? []).length, 4);
+  assert.match(migration, /GRANT USAGE ON SCHEMA private TO authenticated/);
+});
