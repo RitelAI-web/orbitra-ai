@@ -86,6 +86,9 @@ test("Android workflow supports signed release only with all keystore secrets", 
     "ORBITRA_ANDROID_KEY_ALIAS",
     "ORBITRA_ANDROID_KEY_PASSWORD"
   ]) assert.ok(workflow.includes(secret), `Missing Android signing input: ${secret}`);
+  assert.match(workflow, /Report dependency audit findings/);
+  assert.match(workflow, /npm audit --json/);
+  assert.match(workflow, /AUDIT_PACKAGE=/);
   assert.match(workflow, /assembleRelease/);
   assert.match(workflow, /APKSIGNER=.*apksigner/);
   assert.match(workflow, /verify --verbose/);
