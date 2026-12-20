@@ -406,3 +406,17 @@ test("database simulator records opening capital as a balanced journal", async (
   assert.match(migration, /AFTER INSERT ON public\.simulations/);
   assert.match(migration, /NEW\.initial_capital/);
 });
+
+test("six additional POS, marketing, accounting, legal and finance chapters are enriched", async () => {
+  const migration = await read("supabase/migrations/20261221180000_enrich_pos_marketing_accounting_legal_finance_chapters.sql");
+  assert.equal((migration.match(/::uuid,/g) ?? []).length, 12);
+  for (const heading of [
+    "Merancang integrasi POS, ERP, CRM, dan sistem operasional",
+    "Menyusun riset pasar dan segmentasi yang dapat ditindaklanjuti",
+    "Mencatat transaksi ritel dari dokumen sumber ke buku besar",
+    "Merekonsiliasi pengakuan pendapatan, retur, dan settlement",
+    "Membangun checklist perizinan ritel berbasis aktivitas dan risiko",
+    "Membangun proyeksi keuangan dari driver dan skenario"
+  ]) assert.ok(migration.includes(heading), `Missing section: ${heading}`);
+  for (const kind of ["process_flow","audience_matrix","dashboard"]) assert.ok(migration.includes(`"kind":"${kind}"`));
+});
