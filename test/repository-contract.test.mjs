@@ -314,3 +314,15 @@ test("business simulator supports cash and bank balances with immutable double-e
   assert.match(simulator, /simulation_ledger_journals/);
   assert.match(simulator, /Buku besar simulasi/);
 });
+
+test("simulator bank settlement and ledger are rendered from persisted journal entries", async () => {
+  const simulator = await read("src/components/BusinessSimulator.tsx");
+  const migration = await read("supabase/migrations/20261221120000_add_simulation_bank_balance_and_double_entry_ledger.sql");
+  assert.match(simulator, /Saldo bank/);
+  assert.match(simulator, /Transfer \/ QRIS · Bank/);
+  assert.match(simulator, /simulation_ledger_entries\(line_number,account_code,account_name,debit,credit,memo\)/);
+  assert.match(simulator, /Buku besar simulasi/);
+  assert.match(migration, /p_payment_method text DEFAULT 'cash'/);
+  assert.match(migration, /bank_balance=v_next_bank/);
+  assert.match(migration, /NEW\.cost_amount/);
+});
