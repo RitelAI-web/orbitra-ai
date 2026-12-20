@@ -276,3 +276,13 @@ test("POS cash and bank settlement flows into the corresponding ledger account",
   assert.match(pos, /Transfer \/ QRIS · Bank/);
   assert.match(finance, /payment_method/);
 });
+
+test("manual inventory adjustments post opening balance or shrinkage journals without double-posting POS and PO movements", async () => {
+  const migration = await read("supabase/migrations/20261221110000_post_manual_inventory_adjustments_to_ledger.sql");
+  assert.match(migration, /source_type IN \('sale','purchase_receipt','expense','inventory_adjustment'\)/);
+  assert.match(migration, /NEW\.reference IS NOT NULL/);
+  assert.match(migration, /'3000','Saldo awal persediaan'/);
+  assert.match(migration, /'3900','Keuntungan penyesuaian persediaan'/);
+  assert.match(migration, /'5900','Kerugian\/penyesuaian persediaan'/);
+  assert.match(migration, /retail_inventory_movements_post_ledger/);
+});
