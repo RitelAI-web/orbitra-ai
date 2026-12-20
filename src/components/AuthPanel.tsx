@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Browser } from "@capacitor/browser";
 import { Capacitor } from "@capacitor/core";
 import { Chrome, ShieldCheck } from "lucide-react";
@@ -10,6 +10,16 @@ export default function AuthPanel({ supabase, configured }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    const handleOAuthFailure = (event: Event) => {
+      const message = (event as CustomEvent<string>).detail;
+      setError(message || "Login Google tidak berhasil. Silakan coba lagi.");
+      setBusy(false);
+    };
+    window.addEventListener("orbitra:oauth-failed", handleOAuthFailure);
+    return () => window.removeEventListener("orbitra:oauth-failed", handleOAuthFailure);
+  }, []);
+
   async function continueWithGoogle() {
     setError("");
     if (!supabase || !configured) {
@@ -18,32 +28,24 @@ export default function AuthPanel({ supabase, configured }: Props) {
     }
     setBusy(true);
     const native = Capacitor.isNativePlatform();
-    const { data, error: authError } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: native ? "com.orbitra.ai://login-callback" : window.location.origin + "/",
-        skipBrowserRedirect: native,
-        queryParams: { prompt: "select_account" }
-      }
-    });
-    if (authError) {
-      setError(authError.message);
-      setBusy(false);
-      return;
-    }
-    if (native && !data.url) {
-      setError("Google tidak mengembalikan alamat login. Coba lagi.");
-      setBusy(false);
-      return;
-    }
-    if (native && data.url) {
-      try {
+    try {
+      const { data, error: authError } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: native ? "com.orbitra.ai://login-callback" : window.location.origin + "/",
+          skipBrowserRedirect: native,
+          queryParams: { prompt: "select_account" }
+        }
+      });
+      if (authError) throw authError;
+      if (native && !data.url) throw new Error("Google tidak mengembalikan alamat login. Coba lagi.");
+      if (native && data.url) {
         await Browser.open({ url: data.url, presentationStyle: "fullscreen" });
-      } catch (browserError) {
-        setError(browserError instanceof Error ? browserError.message : "Tidak dapat membuka browser login.");
+      } else if (!native) {
         setBusy(false);
       }
-    } else if (!native) {
+    } catch (loginError) {
+      setError(loginError instanceof Error ? loginError.message : "Tidak dapat memulai login Google. Periksa koneksi lalu coba lagi.");
       setBusy(false);
     }
   }
