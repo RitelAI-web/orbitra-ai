@@ -99,3 +99,19 @@ test("retail transaction RPC migration hardens search paths and anon grants", as
   assert.equal((migration.match(/REVOKE ALL ON FUNCTION/g) ?? []).length, 6);
   assert.equal((migration.match(/TO authenticated/g) ?? []).length, 3);
 });
+
+test("POS rejects invalid catalog prices and cart totals before checkout", async () => {
+  const pos = await read("src/components/RetailPOS.tsx");
+  assert.match(pos, /!Number\.isFinite\(Number\(p\.selling_price\)\)/);
+  assert.match(pos, /!Number\.isFinite\(total\)/);
+  assert.match(pos, /Number\.isInteger\(item\.quantity\)/);
+  assert.match(pos, /complete_retail_sale/);
+});
+
+test("academy visualization renderer has dedicated branches for core visual types", async () => {
+  const renderer = await read("src/components/LearningCenter.tsx");
+  for (const kind of ["customer_journey", "process_flow", "dashboard", "audience_matrix"]) {
+    assert.ok(renderer.includes(`visualType === "${kind}"`) || renderer.includes(`visualType==="${kind}"`), `Missing visualization renderer: ${kind}`);
+  }
+  assert.match(renderer, /Visualisasi khusus bab belum tersedia/);
+});
