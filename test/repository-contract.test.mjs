@@ -313,6 +313,7 @@ test("business simulator supports cash and bank balances with immutable double-e
   assert.match(simulator, /p_payment_method:paymentMethod/);
   assert.match(simulator, /simulation_ledger_journals/);
   assert.match(simulator, /Buku besar simulasi/);
+  assert.match(simulator, /Histori sebelum fitur ledger aktif tidak di-backfill/);
 });
 
 test("simulator bank settlement and ledger are rendered from persisted journal entries", async () => {
