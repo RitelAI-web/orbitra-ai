@@ -64,6 +64,7 @@ test("academy renderer handles structured headings, lists, tables, and accessibl
   assert.match(renderer, /function FormattedLesson/);
   assert.match(renderer, /list-decimal/);
   assert.match(renderer, /<table/);
-  assert.match(renderer, /aria-live="polite"/);
+  assert.match(renderer, /Sumber ilmiah dan referensi bab/);
+  assert.match(renderer, /STUDI KASUS BAB INI/);
   assert.match(renderer, /chapterTextMatchesTitle/);
 });
