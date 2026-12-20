@@ -13,7 +13,7 @@ const initialProducts:Item[] = [
  {id:"soap",name:"Sabun Mandi",category:"Perawatan",cost:4500,price:7000,stock:0,demand:10},
  {id:"coffee",name:"Kopi Siap Minum",category:"Minuman",cost:5000,price:8000,stock:0,demand:15}
 ];
-const freshGame=(storeName:string,format:string,location:string,capital:number):Game=>({storeName,format,location,day:1,level:1,xp:0,cash:capital,reputation:50,satisfaction:75,staff:1,marketing:0,capacity:1,products:initialProducts.map(p=>({...p})),history:[],ledger:[],log:["Toko dibuka. Isi rak sebelum memulai hari operasional."]});
+const freshGame=(storeName:string,format:string,location:string,capital:number):Game=>{const initial:Game={storeName,format,location,day:1,level:1,xp:0,cash:capital,reputation:50,satisfaction:75,staff:1,marketing:0,capacity:1,products:initialProducts.map(p=>({...p})),history:[],ledger:[],log:["Toko dibuka. Isi rak sebelum memulai hari operasional."]};return {...initial,ledger:postGameJournal(initial,"Setoran modal awal 3D",[{accountCode:"1000",accountName:"Kas",debit:capital,credit:0},{accountCode:"3000",accountName:"Modal pemilik",debit:0,credit:capital}])};};
 const normalizeGame=(raw:Game):Game=>({...raw,ledger:Array.isArray(raw.ledger)?raw.ledger:[]});
 const postGameJournal=(game:Game,description:string,lines:Array<{accountCode:string;accountName:string;debit:number;credit:number}>):GameLedgerLine[]=>{
  const debit=lines.reduce((sum,line)=>sum+line.debit,0),credit=lines.reduce((sum,line)=>sum+line.credit,0);
