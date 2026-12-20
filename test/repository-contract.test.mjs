@@ -289,3 +289,9 @@ test("manual inventory adjustments post opening balance or shrinkage journals wi
   assert.match(migration, /v_offset_name:='Kerugian\/penyesuaian persediaan'/);
   assert.match(migration, /retail_inventory_movements_post_ledger/);
 });
+
+test("KaTeX dependency and override use the patched compatible release", async () => {
+  const packageJson = JSON.parse(await read("package.json"));
+  assert.equal(packageJson.dependencies.katex, "^0.19.1");
+  assert.equal(packageJson.overrides.katex, "^0.19.1");
+});
