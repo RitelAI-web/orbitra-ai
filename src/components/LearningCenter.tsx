@@ -106,6 +106,7 @@ function RetailCapstone({client,userId}:{client:SupabaseClient|null;userId:strin
  const [stage,setStage]=useState(0);
  const [loading,setLoading]=useState(true);
  const [saving,setSaving]=useState(false);
+ const saveLock=useRef(false);
  const [notice,setNotice]=useState("");
  useEffect(()=>{let alive=true;(async()=>{
   if(!client){setLoading(false);return;}
@@ -117,17 +118,22 @@ function RetailCapstone({client,userId}:{client:SupabaseClient|null;userId:strin
  })();return()=>{alive=false}},[client,userId]);
  const completed=capstoneStages.filter((_,i)=>(stageWork[String(i)]??"").trim().length>=80).length;
  async function save(submit=false){
-  if(!client)return;
+  if(saveLock.current||!client)return;
   if(submit&&completed!==7){setNotice("Lengkapi seluruh 7 tahap (minimal 80 karakter per tahap) sebelum mengirim proyek akhir.");return;}
-  setSaving(true);setNotice("");
-  const payload={user_id:userId,title:projectTitle.trim()||"Rencana Bisnis Ritel Saya",current_stage:stage+1,stage_work:stageWork,status:submit?"submitted":"in_progress",updated_at:new Date().toISOString()};
-  const result=projectId
-   ? await client.from("retail_learning_capstone_projects").update(payload).eq("id",projectId).eq("user_id",userId).select("id").single()
-   : await client.from("retail_learning_capstone_projects").insert(payload).select("id").single();
-  setSaving(false);
-  if(result.error){setNotice("Gagal menyimpan proyek: "+result.error.message);return;}
-  if(!projectId)setProjectId(result.data.id);
-  setNotice(submit?"Proyek akhir berhasil dikirim dan tersimpan.":"Tahap proyek berhasil disimpan ke akun.");
+  saveLock.current=true;setSaving(true);setNotice("");
+  try{
+   const payload={user_id:userId,title:projectTitle.trim()||"Rencana Bisnis Ritel Saya",current_stage:stage+1,stage_work:stageWork,status:submit?"submitted":"in_progress",updated_at:new Date().toISOString()};
+   const result=projectId
+    ? await client.from("retail_learning_capstone_projects").update(payload).eq("id",projectId).eq("user_id",userId).select("id").single()
+    : await client.from("retail_learning_capstone_projects").insert(payload).select("id").single();
+   if(result.error){setNotice("Gagal menyimpan proyek: "+result.error.message);return;}
+   if(!projectId)setProjectId(result.data.id);
+   setNotice(submit?"Proyek akhir berhasil dikirim dan tersimpan.":"Tahap proyek berhasil disimpan ke akun.");
+  }catch{
+   setNotice("Koneksi bermasalah. Status penyimpanan belum dapat dipastikan; periksa proyek sebelum mencoba kembali.");
+  }finally{
+   saveLock.current=false;setSaving(false);
+  }
  }
  const current=capstoneStages[stage];
  return <section className="panel soft-glow rounded-2xl p-5 sm:p-7">
