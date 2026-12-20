@@ -87,7 +87,8 @@ test("Android workflow supports signed release only with all keystore secrets", 
     "ORBITRA_ANDROID_KEY_PASSWORD"
   ]) assert.ok(workflow.includes(secret), `Missing Android signing input: ${secret}`);
   assert.match(workflow, /assembleRelease/);
-  assert.match(workflow, /apksigner verify/);
+  assert.match(workflow, /APKSIGNER=.*apksigner/);
+  assert.match(workflow, /verify --verbose/);
   assert.match(workflow, /gh release create/);
   assert.match(workflow, /assembleDebug/);
   assert.match(workflow, /Signing secrets not configured/);
@@ -110,10 +111,11 @@ test("POS rejects invalid catalog prices and cart totals before checkout", async
 
 test("academy visualization renderer has dedicated branches for core visual types", async () => {
   const renderer = await read("src/components/LearningCenter.tsx");
-  for (const kind of ["customer_journey", "process_flow", "dashboard", "audience_matrix", "fishbone", "editing_checklist", "argument_map"]) {
+  for (const kind of ["customer_journey", "process_flow", "dashboard", "audience_matrix", "editing_checklist", "argument_map"]) {
     assert.ok(renderer.includes(`visualType === "${kind}"`) || renderer.includes(`visualType==="${kind}"`), `Missing visualization renderer: ${kind}`);
   }
   assert.match(renderer, /Visualisasi khusus bab belum tersedia/);
+  assert.match(renderer, /visualType!=="fishbone" \|\| !Array\.isArray\(data\.branches\)/);
 });
 
 test("POS RPC rejects SQL NULL and non-array carts before inserting a sale", async () => {
