@@ -194,6 +194,15 @@ test("finance analytics reads journal lines and records cash or bank expense set
   assert.match(finance, /Buku besar · jurnal berpasangan/);
 });
 
+
+
+test("inventory balances are scoped to the selected branch instead of mixing locations", async () => {
+  const operations = await read("src/components/RetailOperations.tsx");
+  assert.match(operations, /if \(!locationId\) return totals;/);
+  assert.match(operations, /movements\.filter\(m => m\.location_id === locationId\)/);
+  assert.match(operations, /\}, \[movements, locationId\]\);/);
+});
+
 test("retail catalog and stock mutations reject invalid numeric inputs", async () => {
   const operations = await read("src/components/RetailOperations.tsx");
   assert.match(operations, /setProducts\(\[\]\);\s*setMovements\(\[\]\);\s*setLocationId\(""\)/);
