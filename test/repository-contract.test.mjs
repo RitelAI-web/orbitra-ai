@@ -496,7 +496,7 @@ test("academy dashboard, matrix, and argument-map visuals reject malformed struc
 
 
 test("AI adoption chapters are course-specific and include evaluated labs and renderer-compatible process flows", async () => {
-  const migration = await read("supabase/migrations/20261221210000_deepen_ai_automation_chapters_semester_3_and_7.sql");
+  const migration = await read("supabase/migrations/20261221165115_deepen_ai_automation_chapters_semester_3_and_7.sql");
   for (const marker of [
     "383c42f4-e7e8-4c81-bf31-04d262404db1",
     "4e5738ee-9399-430a-882a-d60d04c776ac",
