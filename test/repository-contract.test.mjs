@@ -27,6 +27,13 @@ test("auth profile synchronization ignores stale initial-session responses", asy
   assert.match(app, /if \(isCurrent\(\)\) setAuthUser\(user\)/);
 });
 
+test("stale rejected session bootstrap cannot sign out a newer auth event", async () => {
+  const app = await read("src/App.tsx");
+  assert.match(app, /const bootstrapRevision = profileSyncRevision/);
+  assert.match(app, /mounted && profileSyncRevision === bootstrapRevision/);
+  assert.doesNotMatch(app, /\.catch\(\(error: unknown\) => \{[\s\S]{0,500}if \(mounted\) \{\s*setAuthUser\(null\)/);
+});
+
 test("native OAuth callback is handled by the Capacitor app", async () => {
   const app = await read("src/App.tsx");
   const workflow = await read(".github/workflows/android-apk.yml");
