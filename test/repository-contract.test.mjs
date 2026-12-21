@@ -475,3 +475,12 @@ test("3D retail tycoon reset deletes the owner-scoped cloud save before clearing
   assert.match(game, /Reset gagal; progres cloud tetap dipertahankan/);
   assert.match(game, /onClick=\{\(\)=>void resetGame\(\)\}/);
 });
+
+test("academy dashboard, matrix, and argument-map visuals reject malformed structures safely", async () => {
+  const renderer = await read("src/components/LearningCenter.tsx");
+  assert.match(renderer, /Dashboard bab belum valid/);
+  assert.match(renderer, /Matriks bab belum valid/);
+  assert.match(renderer, /Peta argumentasi belum valid/);
+  assert.match(renderer, /nodeIds\.size!==nodes\.length/);
+  assert.match(renderer, /row\.length!==columns\.length/);
+});
