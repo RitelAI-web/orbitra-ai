@@ -25,6 +25,9 @@ test("native OAuth callback is handled by the Capacitor app", async () => {
   assert.match(app, /appUrlOpen/);
   assert.match(app, /com\.orbitra\.ai:/);
   assert.match(app, /exchangeCodeForSession/);
+  assert.match(app, /let disposed = false/);
+  assert.match(app, /if \(disposed\) void listener\.remove\(\)/);
+  assert.match(app, /disposed = true/);
   assert.match(workflow, /android:host="login-callback"/);
   assert.match(workflow, /android:launchMode="singleTask"/);
 });
