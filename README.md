@@ -75,3 +75,11 @@ Copy `.env.example` to `.env.local`. Never put a Supabase service-role key or AI
 - [x] Isolated Retail Business Simulator foundation
 - [x] Subscription and usage-control foundation
 - [ ] Full security review, cross-tenant tests, Android release validation, and production smoke tests
+
+## Deployment and Android verification — 22 December 2026 (recheck)
+
+A fresh Vercel Git-deployment-context lookup found **no Vercel project linked to this repository** in the connected Vercel account/team. This means the prior production alias and READY deployment recorded above must not be treated as evidence that the current `main` HEAD is deployed. Reconnect or create the intended Git-linked Vercel project before claiming a new production deployment; do not create a second project implicitly.
+
+GitHub Actions currently reports successful Android build workflows for commit `8451e968fc226305044eeff7ab9dd21b79b1ccc5` (21 December 2026), but the workflow run is not attached to the current `main` HEAD `6e4a9cb28396893f82cdb87a08f61afc0685fe62`. The published Android releases returned by the GitHub API are prereleases whose assets are named `app-debug.apk`; they are not signed production release APK evidence. Release signing, installation, and launch smoke tests remain open.
+
+The latest direct Supabase audit-status query still returns **796 needs_revision** and **68 pending** across the 864 audit rows. Do not promote these statuses without chapter-by-chapter subject review and renderer evidence. Current chapter, simulator, POS, tenant/RLS, and OAuth implementation remains subject to the release gates above.
