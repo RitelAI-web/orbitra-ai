@@ -130,11 +130,20 @@ function App() {
         notifyOAuthFailure(message);
       }
     };
+    let disposed = false;
     void CapacitorApp.addListener("appUrlOpen", ({ url }) => {
-      void handleOAuthCallback(url);
-    }).then(listener => { deepLinkListener = listener; });
+      if (!disposed) void handleOAuthCallback(url);
+    }).then(listener => {
+      // Listener registration is asynchronous; remove it if React already unmounted.
+      if (disposed) void listener.remove();
+      else deepLinkListener = listener;
+    }).catch(error => {
+      console.error("ORBITRA deep-link listener registration failed:", error);
+    });
     void CapacitorApp.getLaunchUrl().then(launch => {
-      if (launch?.url) void handleOAuthCallback(launch.url);
+      if (!disposed && launch?.url) void handleOAuthCallback(launch.url);
+    }).catch(error => {
+      console.error("ORBITRA launch URL lookup failed:", error);
     });
     if (!client) {
       setAuthReady(true);
@@ -207,6 +216,7 @@ function App() {
     });
     return () => {
       mounted = false;
+      disposed = true;
       listener.subscription.unsubscribe();
       void deepLinkListener?.remove();
     };
