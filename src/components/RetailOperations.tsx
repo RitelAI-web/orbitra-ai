@@ -63,9 +63,12 @@ export default function RetailOperations({ client, userId, mode }: { client: Sup
 
   const stockByProduct = useMemo(() => {
     const totals = new Map<string, number>();
-    movements.forEach(m => totals.set(m.product_id, (totals.get(m.product_id) ?? 0) + Number(m.quantity_change)));
+    if (!locationId) return totals;
+    movements.filter(m => m.location_id === locationId).forEach(m => {
+      totals.set(m.product_id, (totals.get(m.product_id) ?? 0) + Number(m.quantity_change));
+    });
     return totals;
-  }, [movements]);
+  }, [movements, locationId]);
 
   async function createOrganization() {
     if (!client || !orgName.trim()) return;
