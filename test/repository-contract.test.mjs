@@ -493,3 +493,22 @@ test("academy dashboard, matrix, and argument-map visuals reject malformed struc
   assert.match(renderer, /nodeIds\.size!==nodes\.length/);
   assert.match(renderer, /row\.length!==columns\.length/);
 });
+
+
+test("AI adoption chapters are course-specific and include evaluated labs and renderer-compatible process flows", async () => {
+  const migration = await read("supabase/migrations/20261221210000_deepen_ai_automation_chapters_semester_3_and_7.sql");
+  for (const marker of [
+    "383c42f4-e7e8-4c81-bf31-04d262404db1",
+    "4e5738ee-9399-430a-882a-d60d04c776ac",
+    "stock cover",
+    "MAE",
+    "WAPE",
+    "model card",
+    "total cost of ownership",
+    "human oversight",
+    '"type":"process_flow"',
+    '"success_criteria"'
+  ]) assert.ok(migration.includes(marker), `Missing course-specific Academy evidence: ${marker}`);
+  assert.match(migration, /UPDATE public\.retail_course_chapters[\s\S]*WHERE id = '383c42f4/);
+  assert.match(migration, /UPDATE public\.retail_course_chapters[\s\S]*WHERE id = '4e5738ee/);
+});
