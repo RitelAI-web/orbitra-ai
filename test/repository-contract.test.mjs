@@ -454,3 +454,14 @@ test("App enforces organization entitlements and routes the 3D simulator", async
   assert.match(app, /<RetailTycoonGame client=\{supabase\} userId=\{authUser\.id\} \/>/);
   assert.match(app, /Fitur paket terkunci/);
 });
+
+
+test("3D retail tycoon autosaves are serialized and cannot overwrite newer cloud state", async () => {
+  const game = await read("src/components/RetailTycoonGame.tsx");
+  assert.match(game, /const saveRevision=useRef\(0\)/);
+  assert.match(game, /const saveQueue=useRef<Promise<void>>\(Promise\.resolve\(\)\)/);
+  assert.match(game, /revision!==saveRevision\.current/);
+  assert.match(game, /saveQueue\.current=saveQueue\.current\.catch\(\(\)=>undefined\)\.then/);
+  assert.match(game, /localStorage\.setItem\(key,JSON\.stringify\(game\)\);\}catch\(error\)/);
+  assert.match(game, /local cache is unavailable; cloud sync will continue/);
+});
