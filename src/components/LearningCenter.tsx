@@ -250,6 +250,7 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
  }
  if(visualType==="dashboard" && Array.isArray(data.sections)) {
   const sections=data.sections as Array<{label:string;items:string[]}>;
+  if(sections.length===0||sections.some(section=>!section||typeof section.label!=="string"||!section.label.trim()||!Array.isArray(section.items)||section.items.some(item=>typeof item!=="string"||!item.trim()))) return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"><b>Dashboard bab belum valid.</b><p className="mt-1">Setiap bagian wajib memiliki label dan daftar indikator berupa teks.</p></div>;
   return <figure className="mt-4 rounded-2xl border border-violet-200 bg-white p-3 sm:p-4">
    <figcaption className="text-xs font-bold text-slate-900">{String(data.title??"Peta indikator bab")}</figcaption>
    <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -262,6 +263,7 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
  }
  if(visualType==="audience_matrix" && Array.isArray(data.columns) && Array.isArray(data.rows)) {
   const columns=data.columns as string[], rows=data.rows as string[][];
+  if(columns.length<2||columns.some(col=>typeof col!=="string"||!col.trim())||rows.length===0||rows.some(row=>!Array.isArray(row)||row.length!==columns.length||row.some(cell=>typeof cell!=="string"))) return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"><b>Matriks bab belum valid.</b><p className="mt-1">Matriks memerlukan minimal dua kolom dan baris dengan jumlah sel yang konsisten.</p></div>;
   return <figure className="mt-4 overflow-hidden rounded-2xl border border-sky-200 bg-white">
    <figcaption className="bg-sky-50 px-4 py-3 text-xs font-bold text-sky-950">{String(data.title??"Matriks analisis")}</figcaption>
    <div className="overflow-x-auto"><table className="min-w-full text-left text-[11px]"><thead><tr>{columns.map(col=><th key={col} className="border-y border-sky-100 bg-sky-50/60 px-3 py-2 font-bold text-sky-950">{col}</th>)}</tr></thead><tbody>{rows.map((row,i)=><tr key={i} className="odd:bg-white even:bg-slate-50">{columns.map((_,j)=><td key={j} className="border-b border-slate-100 px-3 py-2.5 leading-5 text-slate-700">{row[j]??"—"}</td>)}</tr>)}</tbody></table></div>
@@ -280,6 +282,8 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
  }
  if(visualType==="argument_map" && Array.isArray(data.nodes) && Array.isArray(data.edges)) {
   const nodes=data.nodes as Array<{id:string;label:string}>, edges=data.edges as Array<{from:string;to:string}>;
+  const nodeIds=new Set(nodes.filter(node=>node&&typeof node.id==="string"&&node.id.trim()&&typeof node.label==="string"&&node.label.trim()).map(node=>node.id));
+  if(nodes.length<2||nodeIds.size!==nodes.length||edges.length===0||edges.some(edge=>!edge||!nodeIds.has(edge.from)||!nodeIds.has(edge.to)||edge.from===edge.to)) return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"><b>Peta argumentasi belum valid.</b><p className="mt-1">Node harus memiliki ID unik dan label; setiap relasi harus menghubungkan dua node berbeda yang tersedia.</p></div>;
   const byId=new Map(nodes.map(node=>[node.id,node.label]));
   return <figure className="mt-4 rounded-2xl border border-amber-200 bg-white p-3 sm:p-4">
    <figcaption className="text-xs font-bold text-slate-900">{String(data.title??"Peta alur argumentasi")}</figcaption>
