@@ -512,3 +512,11 @@ test("AI adoption chapters are course-specific and include evaluated labs and re
   assert.match(migration, /UPDATE public\.retail_course_chapters[\s\S]*WHERE id = '383c42f4/);
   assert.match(migration, /UPDATE public\.retail_course_chapters[\s\S]*WHERE id = '4e5738ee/);
 });
+
+
+test("simulator expenses refresh both cash and bank balances and product form blocks invalid prices", async () => {
+  const simulator = await read("src/components/BusinessSimulator.tsx");
+  assert.match(simulator, /cash_balance:Number\(result\.cash_balance\),bank_balance:Number\(result\.bank_balance\?\?active\.bank_balance\)/);
+  assert.match(simulator, /!Number\.isFinite\(Number\(cost\)\)/);
+  assert.match(simulator, /!Number\.isFinite\(Number\(price\)\)\|\|Number\(price\)<=0/);
+});
