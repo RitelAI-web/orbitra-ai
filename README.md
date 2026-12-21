@@ -15,7 +15,7 @@ The interface and AI workflow adapt to role, permissions, and task. Users do not
 
 ## Product principles
 1. One AI orchestrator routes tasks to specialist retail capabilities.
-2. Semester I–VII coverage must include every listed subject; detailed chapters, outcomes, formulas, and references must be populated and verified before claiming complete coverage.
+2. Semester I–VII coverage includes 864 chapter records; content quality and subject-matter review are tracked separately from record existence and publication status.
 3. Human approval is required before actions affecting real transactions, money, purchasing, or inventory.
 4. Virtual simulation data is isolated from real company data.
 5. Organization data is tenant-isolated and protected by Supabase RLS.
@@ -26,9 +26,24 @@ The interface and AI workflow adapt to role, permissions, and task. Users do not
 - React + TypeScript + Vite; Tailwind CSS
 - Supabase Auth + Postgres + Storage + Edge Functions
 - PWA-first mobile experience; Vercel deployment
+- Capacitor Android application
 
-## Repository status
-This is the application foundation. The Supabase project and initial database migration exist separately. Authentication screens, production RLS verification, AI Edge Functions, and complete curriculum content are still pending. The current dashboard is not yet a connected AI product.
+## Verified production checkpoint — 22 December 2026
+
+The connected Supabase project `drkfrxudxepyyomlqmxh` reports `ACTIVE_HEALTHY`. A database inventory confirms that the platform schema includes organization memberships, locations, products, inventory movements, sales, POS records, purchase workflows, ledger journals/entries, organization subscriptions, simulation transactions, simulation ledger journals/entries, learning chapters, sources, and chapter quality audits. The inspected public tables have RLS enabled.
+
+Academy database snapshot (read-only query, 22 December 2026):
+- Chapter records: **864**
+- Records with missing titles: **0**
+- Records with content shorter than 500 characters: **0**
+- Records without a visualization payload: **0**
+- Published records: **848**
+- Not published: **16**
+- Quality audit: **796 needs_revision**, **68 pending**, **0 pass** in the returned status groups.
+
+These counts do **not** establish that all 864 chapters are academically complete or visually validated. In particular, the audit statuses remain unchanged; no status is promoted to pass without substantive review and renderer evidence. The remaining 864-chapter target therefore remains open.
+
+The latest inspected Vercel production deployment was **READY** and linked to GitHub commit `8451e968fc226305044eeff7ab9dd21b79b1ccc5` (21 December 2026). The production alias is [orbitra-ai-six.vercel.app](https://orbitra-ai-six.vercel.app). A public-page fetch through the available web reader failed, so READY is a deployment state, not a completed browser smoke test.
 
 ## Knowledge architecture
 See [Semester I–VII curriculum and AI knowledge blueprint](docs/curriculum-semester-1-7.md) for the subject register, shared AI capabilities, role access, source-ingestion requirements, and acceptance criteria.
@@ -40,13 +55,23 @@ npm run dev
 ```
 Copy `.env.example` to `.env.local`. Never put a Supabase service-role key or AI provider secret in browser code.
 
+## Remaining release gates
+- Review and improve the 864 chapter records against approved syllabus/source material; retain pending/needs-revision statuses until evidence is complete.
+- Verify every supported visualization payload against the React renderer with representative render tests and visual evidence.
+- Complete end-to-end simulator, POS, inventory, cash, and double-entry ledger tests, including failure and concurrency paths.
+- Verify organization isolation and role authorization with cross-tenant negative tests.
+- Verify subscription enforcement and billing/admin-only plan changes.
+- Complete Google OAuth callback verification on web and Android with production signing fingerprints.
+- Build, install, launch, and smoke-test a release APK/AAB; verify feature parity with web.
+- Run production browser smoke tests on the canonical alias and all critical flows before declaring release complete.
+
 ## Roadmap
-- [ ] Unified mobile-first app shell and adaptive navigation
-- [ ] Authentication, profiles, roles, and organization onboarding
-- [ ] Semester I–VII curriculum knowledge base and source ingestion
+- [x] Unified mobile-first app shell and adaptive navigation foundation
+- [x] Authentication, profiles, roles, and organization onboarding foundation
+- [ ] Semester I–VII curriculum quality review and source validation
 - [ ] Server-side AI orchestration and source-grounded responses
 - [ ] Student and lecturer workflows inside the same app
-- [ ] Business dashboard and tenant-safe data access
-- [ ] Isolated Retail Business Simulator
-- [ ] Subscription and usage controls
-- [ ] Security review, RLS cross-tenant tests, and deployment verification
+- [x] Business dashboard and tenant-safe data access foundation
+- [x] Isolated Retail Business Simulator foundation
+- [x] Subscription and usage-control foundation
+- [ ] Full security review, cross-tenant tests, Android release validation, and production smoke tests
