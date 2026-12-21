@@ -465,3 +465,13 @@ test("3D retail tycoon autosaves are serialized and cannot overwrite newer cloud
   assert.match(game, /localStorage\.setItem\(key,JSON\.stringify\(game\)\);\}catch\(error\)/);
   assert.match(game, /local cache is unavailable; cloud sync will continue/);
 });
+
+
+test("3D retail tycoon reset deletes the owner-scoped cloud save before clearing local state", async () => {
+  const game = await read("src/components/RetailTycoonGame.tsx");
+  assert.match(game, /async function resetGame\(\)/);
+  assert.match(game, /from\("retail_tycoon_saves"\)\.delete\(\)\.eq\("user_id",userId\)/);
+  assert.match(game, /if\(error\)throw error;\}try\{localStorage\.removeItem\(key\)/);
+  assert.match(game, /Reset gagal; progres cloud tetap dipertahankan/);
+  assert.match(game, /onClick=\{\(\)=>void resetGame\(\)\}/);
+});
