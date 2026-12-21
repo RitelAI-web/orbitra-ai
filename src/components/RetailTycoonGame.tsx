@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import RetailGameWorld3D from "./RetailGameWorld3D";
 import { Activity, Banknote, Building2, CalendarDays, Megaphone, PackagePlus, Play, ShoppingBag, Sparkles, Store, Users, Wrench } from "lucide-react";
@@ -54,6 +54,8 @@ export default function RetailTycoonGame({client,userId}:{client:SupabaseClient|
  const [busy,setBusy]=useState(false);
  const [cloudReady,setCloudReady]=useState(false);
  const [syncStatus,setSyncStatus]=useState("Memuat progres cloud…");
+ const saveRevision=useRef(0);
+ const saveQueue=useRef<Promise<void>>(Promise.resolve());
  const [dailyStrategy,setDailyStrategy]=useState<"value"|"service"|"display">("value");
  const [activity,setActivity]=useState<{zone:string;question:string;options:string[];correct:number;reward:number}|null>(null);
  const [activityFeedback,setActivityFeedback]=useState("");
@@ -73,7 +75,7 @@ export default function RetailTycoonGame({client,userId}:{client:SupabaseClient|
   if(correct)setActivity(null);
  }
  useEffect(()=>{let alive=true;(async()=>{if(client){const {data,error}=await client.from("retail_tycoon_saves").select("game_state").eq("user_id",userId).maybeSingle();if(!alive)return;if(data?.game_state){setGame(normalizeGame(data.game_state as Game));setSyncStatus("Progres tersinkron ke cloud");}else if(error){setSyncStatus("Cloud belum tersedia: "+error.message);try{const raw=localStorage.getItem(key);if(raw)setGame(normalizeGame(JSON.parse(raw) as Game));}catch{setGame(null);}}else{setGame(null);localStorage.removeItem(key);setSyncStatus("Game baru · cloud siap (tidak memakai cache lama)");}setCloudReady(true);}else{setSyncStatus("Database belum terhubung");setCloudReady(true);}})();return()=>{alive=false;}},[client,userId]);
- useEffect(()=>{if(!cloudReady||!game)return;localStorage.setItem(key,JSON.stringify(game));if(!client)return;const timer=window.setTimeout(async()=>{const {error}=await client.from("retail_tycoon_saves").upsert({user_id:userId,game_state:game,updated_at:new Date().toISOString()},{onConflict:"user_id"});setSyncStatus(error?"Gagal sinkron cloud: "+error.message:"Progres tersimpan di cloud");},700);return()=>window.clearTimeout(timer);},[game,key,client,userId,cloudReady]);
+ useEffect(()=>{if(!cloudReady||!game)return;const revision=++saveRevision.current;try{localStorage.setItem(key,JSON.stringify(game));}catch(error){console.warn("ORBITRA local cache is unavailable; cloud sync will continue:",error);}if(!client)return;const snapshot=game;const timer=window.setTimeout(()=>{saveQueue.current=saveQueue.current.catch(()=>undefined).then(async()=>{if(revision!==saveRevision.current)return;const {error}=await client.from("retail_tycoon_saves").upsert({user_id:userId,game_state:snapshot,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(revision===saveRevision.current)setSyncStatus(error?"Gagal sinkron cloud: "+error.message:"Progres tersimpan di cloud");});},700);return()=>window.clearTimeout(timer);},[game,key,client,userId,cloudReady]);
  const inventory=useMemo(()=>game?.products.reduce((s,p)=>s+p.stock*p.cost,0)??0,[game]);
  const totalRevenue=game?.history.reduce((s,d)=>s+d.revenue,0)??0;
  const totalProfit=game?.history.reduce((s,d)=>s+d.profit,0)??0;
