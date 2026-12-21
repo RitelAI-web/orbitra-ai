@@ -19,6 +19,14 @@ test("browser Supabase client never embeds a service-role credential", async () 
   assert.match(source, /flowType:\s*"pkce"/);
 });
 
+test("auth profile synchronization ignores stale initial-session responses", async () => {
+  const app = await read("src/App.tsx");
+  assert.match(app, /let profileSyncRevision = 0/);
+  assert.match(app, /const revision = \+\+profileSyncRevision/);
+  assert.match(app, /const isCurrent = \(\) => mounted && revision === profileSyncRevision/);
+  assert.match(app, /if \(isCurrent\(\)\) setAuthUser\(user\)/);
+});
+
 test("native OAuth callback is handled by the Capacitor app", async () => {
   const app = await read("src/App.tsx");
   const workflow = await read(".github/workflows/android-apk.yml");
