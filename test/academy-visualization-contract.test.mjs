@@ -17,3 +17,13 @@ test("twelve cross-course Academy visuals use topic-specific structures supporte
   assert.ok(explicitBranch || guardedFallback, "Renderer missing: " + kind);
  }
 });
+
+
+test("academy practice and simulation expose honest local storage failure states", async () => {
+  const renderer = await read("src/components/LearningCenter.tsx");
+  assert.match(renderer, /function save\(index:number\)\{const next=\[\.\.\.new Set\(\[\.\.\.saved,index\]\)\];try\{localStorage\.setItem/);
+  assert.match(renderer, /Penyimpanan perangkat tidak tersedia/);
+  assert.match(renderer, /function persist\(\)\{try\{localStorage\.setItem/);
+  assert.match(renderer, /Penyimpanan perangkat gagal/);
+  assert.match(renderer, /Draf lokal tidak dapat dibaca/);
+});
