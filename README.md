@@ -78,7 +78,7 @@ Copy `.env.example` to `.env.local`. Never put a Supabase service-role key or AI
 
 ## Deployment and Android verification — 22 December 2026 (recheck)
 
-A fresh Vercel Git-deployment-context lookup found **no Vercel project linked to this repository** in the connected Vercel account/team. This means the prior production alias and READY deployment recorded above must not be treated as evidence that the current `main` HEAD is deployed. Reconnect or create the intended Git-linked Vercel project before claiming a new production deployment; do not create a second project implicitly.
+A fresh Vercel project lookup on 22 December 2026 found the intended project `orbitra-ai` (`prj_6oEPJ0PJXERp1MEsuD8JlVpTKXck`) in the connected account. Deployment `dpl_9N92vEGUosgDmPDqCzA8vbjortVt` is **READY**, targets production, and is linked to repository `RitelAI-web/orbitra-ai`, branch `main`, commit `6e4a9cb28396893f82cdb87a08f61afc0685fe62`. Its aliases include [orbitra-ai-six.vercel.app](https://orbitra-ai-six.vercel.app). This confirms deployment state and source linkage, but not a browser-level functional smoke test: the public-page reader request failed during this run.
 
 GitHub Actions currently reports successful Android build workflows for commit `8451e968fc226305044eeff7ab9dd21b79b1ccc5` (21 December 2026), but the workflow run is not attached to the current `main` HEAD `6e4a9cb28396893f82cdb87a08f61afc0685fe62`. The published Android releases returned by the GitHub API are prereleases whose assets are named `app-debug.apk`; they are not signed production release APK evidence. Release signing, installation, and launch smoke tests remain open.
 
