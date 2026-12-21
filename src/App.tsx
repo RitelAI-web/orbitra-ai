@@ -189,7 +189,19 @@ function App() {
         if (mounted) setAuthReady(true);
       }
     };
-    client.auth.getSession().then(({ data }) => syncProfile(data.session?.user ?? null));
+    client.auth.getSession()
+      .then(({ data }) => syncProfile(data.session?.user ?? null))
+      .catch((error: unknown) => {
+        // A rejected session bootstrap must not leave the entire application
+        // permanently on the loading screen. Keep the user signed out and
+        // expose the auth panel so they can retry.
+        console.error("ORBITRA session bootstrap failed:", error);
+        if (mounted) {
+          setAuthUser(null);
+          setAccountType("public");
+          setAuthReady(true);
+        }
+      });
     const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
       void syncProfile(session?.user ?? null);
     });
