@@ -150,9 +150,14 @@ function App() {
       return;
     }
     let mounted = true;
+    let profileSyncRevision = 0;
     const syncProfile = async (user: User | null) => {
+      // Initial getSession and onAuthStateChange can resolve out of order.
+      // Only the most recent auth event may update the visible profile.
+      const revision = ++profileSyncRevision;
+      const isCurrent = () => mounted && revision === profileSyncRevision;
       if (!user) {
-        if (mounted) {
+        if (isCurrent()) {
           setAuthUser(null);
           setAccountType("public");
           setAuthReady(true);
@@ -160,7 +165,7 @@ function App() {
         return;
       }
 
-      if (mounted) setAuthUser(user);
+      if (isCurrent()) setAuthUser(user);
       try {
         const { data, error } = await client
           .from("profiles")
@@ -184,18 +189,18 @@ function App() {
             .select("account_type")
             .maybeSingle();
           if (createError) throw createError;
-          if (mounted) setAccountType(created?.account_type ?? "public");
-        } else if (mounted) {
+          if (isCurrent()) setAccountType(created?.account_type ?? "public");
+        } else if (isCurrent()) {
           setAccountType(data.account_type ?? "public");
         }
       } catch (error) {
         // A profile read failure must not be mistaken for a missing profile:
         // inserting in that case can mask RLS/network faults and leave auth booting.
         console.error("ORBITRA profile sync failed:", error);
-        if (mounted) setAccountType("public");
+        if (isCurrent()) setAccountType("public");
       } finally {
         // Keep the app shell usable even when profile metadata is temporarily unavailable.
-        if (mounted) setAuthReady(true);
+        if (isCurrent()) setAuthReady(true);
       }
     };
     client.auth.getSession()
