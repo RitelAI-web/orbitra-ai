@@ -150,19 +150,44 @@ function App() {
         }
         return;
       }
+
       if (mounted) setAuthUser(user);
-      const { data } = await client.from("profiles").select("account_type").eq("id", user.id).maybeSingle();
-      if (!data) {
-        const { data: created } = await client.from("profiles").insert({
-          id: user.id,
-          display_name: user.user_metadata?.display_name ?? user.user_metadata?.full_name ?? user.user_metadata?.name ?? user.email?.split("@")[0] ?? "Pengguna",
-          account_type: "public"
-        }).select("account_type").maybeSingle();
-        if (mounted) setAccountType(created?.account_type ?? "public");
-      } else if (mounted) {
-        setAccountType(data.account_type ?? "public");
+      try {
+        const { data, error } = await client
+          .from("profiles")
+          .select("account_type")
+          .eq("id", user.id)
+          .maybeSingle();
+        if (error) throw error;
+
+        if (!data) {
+          const { data: created, error: createError } = await client
+            .from("profiles")
+            .insert({
+              id: user.id,
+              display_name: user.user_metadata?.display_name
+                ?? user.user_metadata?.full_name
+                ?? user.user_metadata?.name
+                ?? user.email?.split("@")[0]
+                ?? "Pengguna",
+              account_type: "public"
+            })
+            .select("account_type")
+            .maybeSingle();
+          if (createError) throw createError;
+          if (mounted) setAccountType(created?.account_type ?? "public");
+        } else if (mounted) {
+          setAccountType(data.account_type ?? "public");
+        }
+      } catch (error) {
+        // A profile read failure must not be mistaken for a missing profile:
+        // inserting in that case can mask RLS/network faults and leave auth booting.
+        console.error("ORBITRA profile sync failed:", error);
+        if (mounted) setAccountType("public");
+      } finally {
+        // Keep the app shell usable even when profile metadata is temporarily unavailable.
+        if (mounted) setAuthReady(true);
       }
-      if (mounted) setAuthReady(true);
     };
     client.auth.getSession().then(({ data }) => syncProfile(data.session?.user ?? null));
     const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
