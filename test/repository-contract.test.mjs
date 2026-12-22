@@ -580,3 +580,18 @@ test("POS does not misreport failed organization loading as an empty organizatio
   assert.match(pos, /:notice\?<p role="alert"[^>]*>Organisasi belum dapat dimuat/);
   assert.match(pos, /Jangan membuat organisasi baru sebelum daftar berhasil dimuat/);
 });
+
+
+test("live retail and simulation RPC signatures have explicit authenticated-only grants", async () => {
+  const migration = await read("supabase/migrations/20261222182500_harden_live_retail_and_simulation_rpc_signatures.sql");
+  for (const signature of [
+    "public.complete_retail_sale(uuid, uuid, jsonb, text, text)",
+    "private.complete_retail_sale(uuid, uuid, jsonb, text, text)",
+    "public.apply_simulation_transaction(uuid, text, numeric, text, numeric, uuid, numeric, text)",
+    "private.apply_simulation_transaction(uuid, text, numeric, text, numeric, uuid, numeric, text)"
+  ]) {
+    assert.ok(migration.includes(`REVOKE ALL ON FUNCTION ${signature} FROM PUBLIC, anon`), `Missing anon revoke for ${signature}`);
+    assert.ok(migration.includes(`GRANT EXECUTE ON FUNCTION ${signature} TO authenticated`), `Missing authenticated grant for ${signature}`);
+  }
+  assert.equal((migration.match(/SET search_path = pg_catalog, public, private, pg_temp/g) ?? []).length, 4);
+});
