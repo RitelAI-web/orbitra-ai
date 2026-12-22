@@ -563,3 +563,12 @@ test("POS distinguishes organization and workspace loading from genuinely empty 
   assert.match(pos, /Memuat cabang, katalog produk, dan riwayat transaksi/);
   assert.match(pos, /if\(!client\|\|!orgId\)\{setLoadingWorkspace\(false\);return;\}/);
 });
+
+
+test("POS query failures and thrown network exceptions always release loading states", async () => {
+  const pos = await read("src/components/RetailPOS.tsx");
+  assert.match(pos, /catch\{if\(alive\)setNotice\("Koneksi organisasi terputus/);
+  assert.match(pos, /finally\{if\(alive\)setLoadingOrganizations\(false\);\}/);
+  assert.match(pos, /catch\{if\(alive\)setNotice\("Koneksi cabang atau katalog terputus/);
+  assert.match(pos, /finally\{if\(alive\)setLoadingWorkspace\(false\);\}/);
+});
