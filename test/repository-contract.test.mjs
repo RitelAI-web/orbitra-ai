@@ -547,3 +547,9 @@ test("POS requires an explicit organization choice when a user belongs to multip
   assert.match(pos, /<option value="">Pilih organisasi<\/option>/);
   assert.match(pos, /if\(checkoutLock\.current\|\|!client\|\|!orgId\|\|!locationId/);
 });
+
+
+test("POS requires an explicit location when an organization has multiple branches", async () => {
+  const source = await readFile(new URL("../src/components/RetailPOS.tsx", import.meta.url), "utf8");
+  assert.match(source, /setLocationId\(locationRows\.length===1\?locationRows\[0\]\.id:""\)/);
+});
