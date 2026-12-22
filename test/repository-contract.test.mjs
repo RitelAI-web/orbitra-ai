@@ -553,3 +553,13 @@ test("POS requires an explicit location when an organization has multiple branch
   const source = await readFile(new URL("../src/components/RetailPOS.tsx", import.meta.url), "utf8");
   assert.match(source, /setLocationId\(locationRows\.length===1\?locationRows\[0\]\.id:""\)/);
 });
+
+
+test("POS distinguishes organization and workspace loading from genuinely empty states", async () => {
+  const pos = await read("src/components/RetailPOS.tsx");
+  assert.match(pos, /loadingOrganizations,setLoadingOrganizations/);
+  assert.match(pos, /loadingWorkspace,setLoadingWorkspace/);
+  assert.match(pos, /Memuat organisasi bisnis/);
+  assert.match(pos, /Memuat cabang, katalog produk, dan riwayat transaksi/);
+  assert.match(pos, /if\(!client\|\|!orgId\)\{setLoadingWorkspace\(false\);return;\}/);
+});
