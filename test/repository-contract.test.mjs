@@ -572,3 +572,11 @@ test("POS query failures and thrown network exceptions always release loading st
   assert.match(pos, /catch\{if\(alive\)setNotice\("Koneksi cabang atau katalog terputus/);
   assert.match(pos, /finally\{if\(alive\)setLoadingWorkspace\(false\);\}/);
 });
+
+
+test("POS does not misreport failed organization loading as an empty organization list", async () => {
+  const pos = await read("src/components/RetailPOS.tsx");
+  assert.match(pos, /!client\\?<p role="alert"[^>]*>Layanan data belum terhubung/);
+  assert.match(pos, /:notice\\?<p role="alert"[^>]*>Organisasi belum dapat dimuat/);
+  assert.match(pos, /Jangan membuat organisasi baru sebelum daftar berhasil dimuat/);
+});
