@@ -595,3 +595,13 @@ test("live retail and simulation RPC signatures have explicit authenticated-only
   }
   assert.equal((migration.match(/SET search_path = pg_catalog, public, private, pg_temp/g) ?? []).length, 4);
 });
+
+
+test("POS blocks checkout while workspace data is loading and explains empty catalog or branch states", async () => {
+  const pos = await read("src/components/RetailPOS.tsx");
+  assert.match(pos, /disabled=\{busy\|\|loadingWorkspace\|\|!cart\.length\|\|!locationId\}/);
+  assert.match(pos, /!loadingWorkspace&&!products\.length/);
+  assert.match(pos, /Belum ada produk di organisasi dan cabang terpilih/);
+  assert.match(pos, /!loadingWorkspace&&!locations\.length/);
+  assert.match(pos, /belum memiliki cabang aktif/);
+});
