@@ -104,6 +104,8 @@ jobs:
             }
           }
           settingsEvaluated { settings ->
+            redirectCentral(settings.pluginManagement.repositories)
+            redirectCentral(settings.buildscript.repositories)
             redirectCentral(settings.dependencyResolutionManagement.repositories)
           }
           allprojects {
