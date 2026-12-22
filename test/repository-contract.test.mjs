@@ -538,3 +538,12 @@ test("simulator expenses refresh both cash and bank balances and product form bl
   assert.match(simulator, /!Number\.isFinite\(Number\(cost\)\)/);
   assert.match(simulator, /!Number\.isFinite\(Number\(price\)\)\|\|Number\(price\)<=0/);
 });
+
+
+test("POS requires an explicit organization choice when a user belongs to multiple tenants", async () => {
+  const pos = await read("src/components/RetailPOS.tsx");
+  assert.match(pos, /setOrgId\(rows\.length===1\?rows\[0\]\.id:""\)/);
+  assert.match(pos, /aria-label="Pilih organisasi"/);
+  assert.match(pos, /<option value="">Pilih organisasi<\/option>/);
+  assert.match(pos, /if\(checkoutLock\.current\|\|!client\|\|!orgId\|\|!locationId/);
+});
