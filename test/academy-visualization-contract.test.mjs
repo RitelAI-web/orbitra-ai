@@ -30,7 +30,7 @@ test("academy practice and simulation expose honest local storage failure states
 
 test("process-flow chapter steps are keyboard-accessible selectable controls", async () => {
  const renderer = await read("src/components/LearningCenter.tsx");
- assert.match(renderer, /const \\[activeFlowStep,setActiveFlowStep\\]=useState<number>\\(0\\);/);
- assert.match(renderer, /aria-pressed=\\{activeFlowStep===i\\} onClick=\\{\\(\\)=>setActiveFlowStep\\(i\\)\\}/);
- assert.match(renderer, /if\\(visualType==="process_flow" && Array\\.isArray\\(data\\.steps\\)\\)/);
+ assert.ok(renderer.includes("const [activeFlowStep,setActiveFlowStep]=useState<number>(0);"));
+ assert.ok(renderer.includes("aria-pressed={activeFlowStep===i} onClick={()=>setActiveFlowStep(i)}"));
+ assert.ok(renderer.includes('if(visualType==="process_flow" && Array.isArray(data.steps))'));
 });
