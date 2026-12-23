@@ -363,50 +363,54 @@ jobs:
           emulator-boot-timeout: 900
           disable-animations: false
           script: |
-            set -euo pipefail
-            APK="${{ steps.apk.outputs.apk_path }}"
-            adb wait-for-device
-            booted=false
-            for boot_wait in 1 2 3 4 5 6 7 8 9 10 11 12; do
-              if adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | grep -q '^1$'; then
-                booted=true
-                break
-              fi
-              sleep 5
-            done
-            if [ "$booted" != "true" ]; then
-              adb -s emulator-5554 logcat -d -t 300 || true
-              echo "Emulator did not finish booting." >&2
-              exit 1
-            fi
-            installed=false
-            for attempt in 1 2 3; do
-              echo "APK install attempt ${attempt}/3"
-              if adb -s emulator-5554 install -r "$APK"; then
-                installed=true
-                break
-              fi
-              echo "ADB install failed; restarting ADB transport before retry." >&2
-              adb kill-server || true
-              sleep 3
-              adb start-server
-              adb wait-for-device
-              for boot_check in 1 2 3 4 5 6; do
-                if adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | grep -q '^1$'; then
-                  break
-                fi
-                sleep 5
-              done
-            done
-            if [ "$installed" != "true" ]; then
-              adb -s emulator-5554 logcat -d -t 500 || true
-              echo "APK installation failed after three attempts." >&2
-              exit 1
-            fi
-            adb -s emulator-5554 shell monkey -p com.orbitra.ai 1
-            adb -s emulator-5554 shell am start -W -a android.intent.action.VIEW -d 'com.orbitra.ai://login-callback?code=smoke-test' com.orbitra.ai
-            sleep 5
-            adb -s emulator-5554 shell pidof com.orbitra.ai
+            python3 - <<'PY'
+            import subprocess
+            import time
+            from pathlib import Path
+
+            apk = Path("${{ steps.apk.outputs.apk_path }}")
+            if not apk.is_file():
+                raise SystemExit(f"APK not found: {apk}")
+
+            def adb(*args, check=True):
+                return subprocess.run(["adb", "-s", "emulator-5554", *args], check=check, text=True, capture_output=True)
+
+            booted = False
+            for _ in range(180):
+                result = adb("shell", "getprop", "sys.boot_completed", check=False)
+                if result.returncode == 0 and result.stdout.strip() == "1":
+                    booted = True
+                    break
+                time.sleep(5)
+            if not booted:
+                adb("logcat", "-d", "-t", "300", check=False)
+                raise SystemExit("Emulator did not finish booting.")
+
+            installed = False
+            for attempt in range(1, 4):
+                print(f"APK install attempt {attempt}/3")
+                result = adb("install", "-r", str(apk), check=False)
+                if result.returncode == 0:
+                    installed = True
+                    break
+                print(result.stdout, result.stderr)
+                subprocess.run(["adb", "kill-server"], check=False)
+                time.sleep(3)
+                subprocess.run(["adb", "start-server"], check=True)
+                subprocess.run(["adb", "wait-for-device"], check=True)
+                time.sleep(5)
+            if not installed:
+                adb("logcat", "-d", "-t", "500", check=False)
+                raise SystemExit("APK installation failed after three attempts.")
+
+            adb("shell", "monkey", "-p", "com.orbitra.ai", "1")
+            adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d", "com.orbitra.ai://login-callback?code=smoke-test", "com.orbitra.ai")
+            time.sleep(5)
+            pid = adb("shell", "pidof", "com.orbitra.ai")
+            if not pid.stdout.strip():
+                raise SystemExit("ORBITRA process is not running after launch.")
+            print(f"ORBITRA Android smoke test passed; PID {pid.stdout.strip()}.")
+            PY
       - name: Verify signed APK when release signing is configured
         if: steps.signing.outputs.release_signing == 'true'
         run: |
