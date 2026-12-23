@@ -87,13 +87,13 @@ test("academy renderer handles structured headings, lists, tables, and accessibl
   assert.match(renderer, /chapterTextMatchesTitle/);
 });
 
-test("simulator rejects non-finite cash, price, and transaction inputs", async () => {
+test("simulator accepts only safe whole-rupiah cash, price, and expense inputs", async () => {
   const simulator = await read("src/components/BusinessSimulator.tsx");
-  assert.match(simulator, /!Number\.isFinite\(Number\(capital\)\)/);
-  assert.match(simulator, /!Number\.isFinite\(Number\(cost\)\)/);
-  assert.match(simulator, /!Number\.isFinite\(Number\(price\)\)/);
+  assert.match(simulator, /!Number\.isSafeInteger\(Number\(capital\)\)/);
+  assert.match(simulator, /!Number\.isSafeInteger\(Number\(cost\)\)/);
+  assert.match(simulator, /!Number\.isSafeInteger\(Number\(price\)\)/);
   assert.match(simulator, /!Number\.isFinite\(amount\)/);
-  assert.match(simulator, /!Number\.isFinite\(Number\(expenseAmount\)\)/);
+  assert.match(simulator, /!Number\.isSafeInteger\(Number\(expenseAmount\)\)/);
 });
 
 test("Android workflow supports signed release only with all keystore secrets", async () => {
