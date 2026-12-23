@@ -35,19 +35,43 @@ else:
     run("logcat", "-d", "-t", "400", check=False)
     raise SystemExit("Emulator did not finish booting within 15 minutes.")
 
+def wait_for_android_services(attempts: int = 30) -> bool:
+    """Wait until the booted emulator's package manager is responsive."""
+    for _ in range(attempts):
+        device = subprocess.run(
+            ["adb", "get-state"],
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            check=False,
+        )
+        if device.returncode == 0 and device.stdout.strip() == "device":
+            package_service = run(
+                "shell", "cmd", "package", "list", "packages", "android", check=False
+            )
+            if package_service.returncode == 0 and "package:android" in package_service.stdout:
+                return True
+        time.sleep(2)
+    return False
+
+
+if not wait_for_android_services():
+    run("logcat", "-d", "-t", "600", check=False)
+    raise SystemExit("Emulator booted but Android package manager did not become responsive.")
+
 installed = False
 for attempt in range(1, 4):
+    if not wait_for_android_services():
+        print("Android services are temporarily unavailable; waiting before install retry.")
+        continue
     print(f"APK install attempt {attempt}/3")
     result = run("install", "-r", str(apk), check=False)
     print(result.stdout)
     if result.returncode == 0 and "Success" in result.stdout:
         installed = True
         break
-    subprocess.run(["adb", "kill-server"], check=False)
-    time.sleep(2)
-    subprocess.run(["adb", "start-server"], check=True)
-    subprocess.run(["adb", "wait-for-device"], check=True)
-    time.sleep(5)
+    # Do not restart adb while Android framework services are recovering.
+    # Re-check device and package-manager readiness on the next attempt.
 
 if not installed:
     run("logcat", "-d", "-t", "600", check=False)
