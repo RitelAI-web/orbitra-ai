@@ -34,6 +34,8 @@ jobs:
           java-version: "21"
       - name: Install dependencies
         run: npm install
+      - name: Run automated application tests
+        run: npm test
       - name: Build web app
         env:
           VITE_SUPABASE_URL: https://drkfrxudxepyyomlqmxh.supabase.co
