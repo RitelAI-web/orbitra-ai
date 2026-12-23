@@ -13,3 +13,10 @@ test("simulator resets payment and expense drafts when switching simulations", a
   const simulator = await read("src/components/BusinessSimulator.tsx");
   assert.match(simulator, /setChosen\("?"?\);setQty\("10"\);setTender\("0"\);setPaymentMethod\("cash"\);setExpense\("?"?\);setExpenseAmount\("?"?\)/);
 });
+
+test("POS ignores a history reload response after the active workspace changes", async () => {
+  const pos = await read("src/components/RetailPOS.tsx");
+  assert.match(pos, /historyRequest=useRef\(0\)/);
+  assert.match(pos, /const requestId=\+\+historyRequest\.current;const requestedOrgId=orgId/);
+  assert.match(pos, /if\(requestId!==historyRequest\.current\)return/);
+});
