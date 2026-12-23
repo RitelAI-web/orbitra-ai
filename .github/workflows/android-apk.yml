@@ -8,9 +8,15 @@ on:
       - "src/**"
       - "test/**"
       - "public/**"
+      - "supabase/**"
       - "package.json"
       - "package-lock.json"
-      - "capacitor.config.ts"
+      - "index.html"
+      - "vite.config.*"
+      - "tsconfig*.json"
+      - "postcss.config.*"
+      - "tailwind.config.*"
+      - "capacitor.config.*"
       - ".github/workflows/android-apk.yml"
 
 permissions:
