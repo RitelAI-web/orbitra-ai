@@ -20,3 +20,10 @@ test("POS ignores a history reload response after the active workspace changes",
   assert.match(pos, /const requestId=\+\+historyRequest\.current;const requestedOrgId=orgId/);
   assert.match(pos, /if\(requestId!==historyRequest\.current\)return/);
 });
+
+test("Android emulator smoke test waits for package-manager readiness without restarting adb", async () => {
+  const smoke = await read(".github/scripts/android-emulator-smoke.py");
+  assert.match(smoke, /def wait_for_android_services/);
+  assert.match(smoke, /cmd", "package", "list", "packages", "android"/);
+  assert.doesNotMatch(smoke, /adb", "kill-server"/);
+});
