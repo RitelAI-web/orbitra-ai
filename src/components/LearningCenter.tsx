@@ -160,6 +160,7 @@ function RetailCapstone({client,userId}:{client:SupabaseClient|null;userId:strin
 
 function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
  const [checkedSteps,setCheckedSteps]=useState<Record<number,boolean>>({});
+ const [activeFlowStep,setActiveFlowStep]=useState<number>(0);
  if(!data) return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><b>Visualisasi khusus bab belum tersedia atau belum tervalidasi.</b><p className="mt-1">Diagram tidak diganti ilustrasi generik.</p></div>;
  const visualType = String(data.kind ?? data.type ?? "");
  if(visualType==="customer_journey" && Array.isArray(data.stages)) {
@@ -236,12 +237,14 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
      const heading=typeof step==="string"?step:String(structured?.title??structured?.label??"Langkah "+(i+1));
      const detail=String(structured?.description??structured?.detail??"");
      const outcome=String(structured?.outcome??"");
-     return <li key={i} className="flex items-start gap-3 rounded-xl border border-cyan-100 bg-cyan-50/60 p-3">
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cyan-700 text-[11px] font-bold text-white">{i+1}</span>
-      <div className="min-w-0 pt-0.5"><div className="text-xs font-semibold leading-5 text-slate-800">{heading}</div>
-       {detail&&<p className="mt-1 text-[11px] leading-5 text-slate-600">{detail}</p>}
-       {outcome&&<p className="mt-1 rounded-lg bg-white/80 px-2 py-1.5 text-[10px] leading-4 text-cyan-900"><b>Hasil:</b> {outcome}</p>}
-      </div>
+     return <li key={i}>
+      <button type="button" aria-pressed={activeFlowStep===i} onClick={()=>setActiveFlowStep(i)} className={"flex w-full items-start gap-3 rounded-xl border p-3 text-left transition-colors "+(activeFlowStep===i?"border-cyan-400 bg-cyan-100/80 ring-2 ring-cyan-100":"border-cyan-100 bg-cyan-50/60 hover:border-cyan-300")}>
+       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cyan-700 text-[11px] font-bold text-white">{i+1}</span>
+       <div className="min-w-0 pt-0.5"><div className="text-xs font-semibold leading-5 text-slate-800">{heading}</div>
+        {detail&&<p className="mt-1 text-[11px] leading-5 text-slate-600">{detail}</p>}
+        {outcome&&<p className="mt-1 rounded-lg bg-white/80 px-2 py-1.5 text-[10px] leading-4 text-cyan-900"><b>Hasil:</b> {outcome}</p>}
+       </div>
+      </button>
      </li>;
     })}
    </ol>
