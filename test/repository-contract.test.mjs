@@ -244,7 +244,7 @@ test("organization switches clear prior tenant data before loading new records",
   assert.match(finance, /setSales\(\[\]\);setExpenses\(\[\]\);setLedger\(\[\]\)/);
   assert.match(operations, /setProducts\(\[\]\);\s*setMovements\(\[\]\);\s*setLocationId\(""\)/);
   assert.match(procurement, /setOrders\(\[\]\);\s*setLocationId\(""\)/);
-  assert.match(pos, /setSales\(\[\]\);setCart\(\[\]\)/);
+  assert.match(pos, /setSales\(\[\]\);(?:setSalesLoadFailed\(false\);)?setCart\(\[\]\)/);
 });
 
 test("procurement UI blocks non-finite and fractional purchase quantities", async () => {
