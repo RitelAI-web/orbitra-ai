@@ -17,6 +17,7 @@ on:
       - "postcss.config.*"
       - "tailwind.config.*"
       - "capacitor.config.*"
+      - ".github/scripts/**"
       - ".github/workflows/android-apk.yml"
 
 permissions:
