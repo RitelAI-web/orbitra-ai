@@ -366,37 +366,19 @@ jobs:
             set -euo pipefail
             APK="${{ steps.apk.outputs.apk_path }}"
             adb wait-for-device
-            adb -s emulator-5554 shell getprop sys.boot_completed | grep -q '^1
-      - name: Verify signed APK when release signing is configured
-        if: steps.signing.outputs.release_signing == 'true'
-        run: |
-          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
-          test -n "$APKSIGNER"
-          "$APKSIGNER" verify --verbose "${{ steps.apk.outputs.apk_path }}"
-      - name: Archive verified Android APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ORBITRA-Android-APK-${{ steps.apk.outputs.build_type }}
-          path: ${{ steps.apk.outputs.apk_path }}
-          if-no-files-found: error
-          retention-days: 30
-      - name: Publish direct signed APK download
-        if: steps.signing.outputs.release_signing == 'true'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: android-beta
-          name: ORBITRA Android Beta
-          prerelease: true
-          make_latest: false
-          overwrite_files: true
-          files: ${{ steps.apk.outputs.apk_path }}
-      - name: Verify direct APK download
-        if: steps.signing.outputs.release_signing == 'true'
-        run: |
-          URL="https://github.com/$GITHUB_REPOSITORY/releases/download/android-beta/app-release.apk"
-          curl --fail --location --retry 3 "$URL" --output /tmp/orbitra-beta-download.apk
-          cmp "${{ steps.apk.outputs.apk_path }}" /tmp/orbitra-beta-download.apk
-
+            booted=false
+            for boot_wait in 1 2 3 4 5 6 7 8 9 10 11 12; do
+              if adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | grep -q '^1$'; then
+                booted=true
+                break
+              fi
+              sleep 5
+            done
+            if [ "$booted" != "true" ]; then
+              adb -s emulator-5554 logcat -d -t 300 || true
+              echo "Emulator did not finish booting." >&2
+              exit 1
+            fi
             installed=false
             for attempt in 1 2 3; do
               echo "APK install attempt ${attempt}/3"
@@ -404,50 +386,21 @@ jobs:
                 installed=true
                 break
               fi
-              echo "ADB install failed; restarting the ADB transport before retry." >&2
+              echo "ADB install failed; restarting ADB transport before retry." >&2
               adb kill-server || true
               sleep 3
               adb start-server
               adb wait-for-device
-              for boot_check in 1 2 3 4 5; do
-                if adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | grep -q '^1
-      - name: Verify signed APK when release signing is configured
-        if: steps.signing.outputs.release_signing == 'true'
-        run: |
-          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
-          test -n "$APKSIGNER"
-          "$APKSIGNER" verify --verbose "${{ steps.apk.outputs.apk_path }}"
-      - name: Archive verified Android APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ORBITRA-Android-APK-${{ steps.apk.outputs.build_type }}
-          path: ${{ steps.apk.outputs.apk_path }}
-          if-no-files-found: error
-          retention-days: 30
-      - name: Publish direct signed APK download
-        if: steps.signing.outputs.release_signing == 'true'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: android-beta
-          name: ORBITRA Android Beta
-          prerelease: true
-          make_latest: false
-          overwrite_files: true
-          files: ${{ steps.apk.outputs.apk_path }}
-      - name: Verify direct APK download
-        if: steps.signing.outputs.release_signing == 'true'
-        run: |
-          URL="https://github.com/$GITHUB_REPOSITORY/releases/download/android-beta/app-release.apk"
-          curl --fail --location --retry 3 "$URL" --output /tmp/orbitra-beta-download.apk
-          cmp "${{ steps.apk.outputs.apk_path }}" /tmp/orbitra-beta-download.apk
-; then
+              for boot_check in 1 2 3 4 5 6; do
+                if adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | grep -q '^1$'; then
                   break
                 fi
                 sleep 5
               done
             done
             if [ "$installed" != "true" ]; then
-              adb -s emulator-5554 logcat -d -t 300 || true
+              adb -s emulator-5554 logcat -d -t 500 || true
+              echo "APK installation failed after three attempts." >&2
               exit 1
             fi
             adb -s emulator-5554 shell monkey -p com.orbitra.ai 1
