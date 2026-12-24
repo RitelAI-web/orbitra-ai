@@ -124,7 +124,7 @@ test("retail transaction RPC migration hardens search paths and anon grants", as
 
 test("POS rejects invalid catalog prices and cart totals before checkout", async () => {
   const pos = await read("src/components/RetailPOS.tsx");
-  assert.match(pos, /!Number\.isFinite\(Number\(p\.selling_price\)\)/);
+  assert.match(pos, /!Number\.isSafeInteger\(Number\(p\.selling_price\)\)/);
   assert.match(pos, /!Number\.isFinite\(total\)/);
   assert.match(pos, /Number\.isInteger\(item\.quantity\)/);
   assert.match(pos, /complete_retail_sale/);
@@ -532,8 +532,8 @@ test("AI adoption chapters are course-specific and include evaluated labs and re
 test("simulator expenses refresh both cash and bank balances and product form blocks invalid prices", async () => {
   const simulator = await read("src/components/BusinessSimulator.tsx");
   assert.match(simulator, /cash_balance:Number\(result\.cash_balance\),bank_balance:Number\(result\.bank_balance\?\?active\.bank_balance\)/);
-  assert.match(simulator, /!Number\.isFinite\(Number\(cost\)\)/);
-  assert.match(simulator, /!Number\.isFinite\(Number\(price\)\)\|\|Number\(price\)<=0/);
+  assert.match(simulator, /!Number\.isSafeInteger\(Number\(cost\)\)/);
+  assert.match(simulator, /!Number\.isSafeInteger\(Number\(price\)\)\|\|Number\(price\)<=0/);
 });
 
 
