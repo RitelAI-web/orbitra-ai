@@ -624,3 +624,23 @@ test("POS refuses to increment a cart line beyond safe integer quantity", async 
   assert.ok(pos.includes("current&&!Number.isSafeInteger(current.quantity+1)"));
   assert.match(pos, /Jumlah unit melampaui batas transaksi yang aman/);
 });
+
+
+test("Semester 2 applied-computing chapter has a course-specific lesson, exercise, and renderer-supported process flow", async () => {
+  const migration = await read("supabase/migrations/20261225012000_enrich_semester_2_applied_computing_chapter.sql");
+  for (const marker of [
+    "alur kerja digital",
+    "kamus data",
+    "rekonsiliasi",
+    "least privilege",
+    "Rekap penerimaan yang tampak seimbang",
+    "Kuantitas layak jual",
+    "Alur kerja data penerimaan yang terkendali",
+    "publication_status = 'review'",
+    "changed_rows <> 1"
+  ]) assert.ok(migration.includes(marker), `Missing applied-computing lesson evidence: ${marker}`);
+  assert.match(migration, /"type":"process_flow"/);
+  assert.match(migration, /"steps"/);
+  assert.match(migration, /semantic_status/);
+  assert.doesNotMatch(migration, /semantic_status\s*=\s*'pass'/i);
+});
