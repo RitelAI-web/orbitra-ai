@@ -4,8 +4,8 @@ import { readFile } from "node:fs/promises";
 
 test("simulator disables stock purchase for fractional or non-positive quantities", async () => {
   const source = await readFile(new URL("../src/components/BusinessSimulator.tsx", import.meta.url), "utf8");
-  assert.match(source, /async function movement\(kind:"purchase"\|"sale"\).*?Number\.isInteger\(Number\(qty\)\)/s);
-  assert.match(source, /disabled=\{busy\|\|!selectedProduct\|\|!Number\.isInteger\(Number\(qty\)\)\|\|Number\(qty\)<=0\} onClick=\{\(\)=>void movement\("purchase"\)\}/);
+  assert.match(source, /async function movement\(kind:"purchase"\|"sale"\).*?Number\.isSafeInteger\(Number\(qty\)\)/s);
+  assert.match(source, /disabled=\{busy\|\|!selectedProduct\|\|!Number\.isSafeInteger\(Number\(qty\)\)\|\|Number\(qty\)<=0\} onClick=\{\(\)=>void movement\("purchase"\)\}/);
 });
 
 test("simulator rejects zero-cost products and invalidates in-flight list loads on unmount", async () => {
