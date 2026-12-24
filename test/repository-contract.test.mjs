@@ -122,6 +122,14 @@ test("retail transaction RPC migration hardens search paths and anon grants", as
   assert.equal((migration.match(/TO authenticated/g) ?? []).length, 3);
 });
 
+test("POS rejects unsafe line and aggregate totals while editing the cart", async () => {
+  const pos = await read("src/components/RetailPOS.tsx");
+  assert.match(pos, /function hasSafeCartTotal\(items:Cart\[\]\)/);
+  assert.match(pos, /Number\.isSafeInteger\(lineTotal\)/);
+  assert.match(pos, /Number\.isSafeInteger\(total\)/);
+  assert.match(pos, /if\(!hasSafeCartTotal\(nextCart\)\)/);
+});
+
 test("POS rejects invalid catalog prices and cart totals before checkout", async () => {
   const pos = await read("src/components/RetailPOS.tsx");
   assert.match(pos, /!Number\.isSafeInteger\(Number\(p\.selling_price\)\)/);
