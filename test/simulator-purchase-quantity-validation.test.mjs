@@ -17,5 +17,5 @@ test("simulator rejects zero-cost products and invalidates in-flight list loads 
 
 test("simulator rejects fractional and unsafe cash tender before sale", async () => {
   const source = await readFile(new URL("../src/components/BusinessSimulator.tsx", import.meta.url), "utf8");
-  assert.match(source, /!Number\\.isSafeInteger\\(Number\\(tender\\)\\)\\|\\|Number\\(tender\\)<amount/);
+  assert.ok(source.includes("!Number.isSafeInteger(Number(tender))||Number(tender)<amount"));
 });
