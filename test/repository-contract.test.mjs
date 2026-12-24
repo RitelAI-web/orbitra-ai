@@ -147,7 +147,6 @@ test("POS RPC rejects SQL NULL and non-array carts before inserting a sale", asy
   assert.match(migration, /REVOKE ALL ON FUNCTION public\.complete_retail_sale/);
   assert.match(migration, /GRANT EXECUTE ON FUNCTION public\.complete_retail_sale.*TO authenticated/);
 });
-
 test("Academy migrations replace generic sections with topic-specific material across courses", async () => {
   const migration = await read("supabase/migrations/20261221062000_apply_topic_specific_academy_section_replacements.sql");
   assert.match(migration, /left\(c\.content, strpos\(c\.content/);
@@ -297,8 +296,7 @@ test("POS cash and bank settlement flows into the corresponding ledger account",
   assert.match(migration, /ADD COLUMN IF NOT EXISTS payment_method text NOT NULL DEFAULT 'cash'/);
   assert.match(migration, /p_payment_method text DEFAULT 'cash'/);
   assert.match(migration, /NEW\.payment_method='bank'/);
-  assert.match(migration, /v_cash_code:='1100'/);
-  assert.match(migration, /v_cash_code:='1000'/);
+  assert.match(migration, /v_cash_code:='1100'/);  assert.match(migration, /v_cash_code:='1000'/);
   assert.match(pos, /p_payment_method:paymentMethod/);
   assert.match(pos, /Transfer \/ QRIS · Bank/);
   assert.match(finance, /payment_method/);
@@ -447,7 +445,6 @@ test("six additional POS, marketing, accounting, legal and finance chapters are 
   ]) assert.ok(migration.includes(heading), `Missing section: ${heading}`);
   for (const kind of ["process_flow","audience_matrix","dashboard"]) assert.ok(migration.includes(`"kind":"${kind}"`));
 });
-
 test("six additional cold-chain, ethics, database, brand and promotion chapters are enriched", async () => {
   const migration = await read("supabase/migrations/20261221190000_enrich_coldchain_pancasila_inclusion_data_brand_promotions.sql");
   assert.equal((migration.match(/::uuid,/g) ?? []).length, 12);
@@ -597,8 +594,7 @@ test("live retail and simulation RPC signatures have explicit authenticated-only
 });
 
 
-test("POS blocks checkout while workspace data is loading and explains empty catalog or branch states", async () => {
-  const pos = await read("src/components/RetailPOS.tsx");
+test("POS blocks checkout while workspace data is loading and explains empty catalog or branch states", async () => {  const pos = await read("src/components/RetailPOS.tsx");
   assert.match(pos, /disabled=\{busy\|\|loadingWorkspace\|\|!cart\.length\|\|!locationId\}/);
   assert.match(pos, /!loadingWorkspace&&!products\.length/);
   assert.match(pos, /Belum ada produk di organisasi dan cabang terpilih/);
@@ -608,6 +604,6 @@ test("POS blocks checkout while workspace data is loading and explains empty cat
 
 test("simulator rejects transaction totals outside the safe integer range", async () => {
   const simulator = await read("src/components/BusinessSimulator.tsx");
-  assert.match(simulator, /!Number\\.isSafeInteger\\(amount\\)\\|\\|amount<=0/);
+  assert.match(simulator, /!Number\.isSafeInteger\(amount\)\|\|amount<=0/);
   assert.match(simulator, /Nilai transaksi harus berupa rupiah bulat yang aman/);
 });
