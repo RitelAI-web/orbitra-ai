@@ -130,6 +130,13 @@ test("POS rejects invalid catalog prices and cart totals before checkout", async
   assert.match(pos, /complete_retail_sale/);
 });
 
+test("simulator disables actions when rupiah inputs exceed safe integer bounds", async () => {
+  const simulator = await read("src/components/BusinessSimulator.tsx");
+  assert.match(simulator, /disabled=\{busy\|\|!title\.trim\(\)\|\|!Number\.isSafeInteger\(Number\(capital\)\)/);
+  assert.match(simulator, /disabled=\{busy\|\|!selectedProduct\|\|!Number\.isSafeInteger\(Number\(qty\)\)/);
+  assert.match(simulator, /disabled=\{busy\|\|!expense\.trim\(\)\|\|!Number\.isSafeInteger\(Number\(expenseAmount\)\)/);
+});
+
 test("academy visualization renderer has dedicated branches for core visual types", async () => {
   const renderer = await read("src/components/LearningCenter.tsx");
   for (const kind of ["customer_journey", "process_flow", "dashboard", "audience_matrix", "editing_checklist", "argument_map"]) {
