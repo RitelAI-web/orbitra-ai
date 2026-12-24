@@ -152,8 +152,14 @@ $lesson$,
     }'::jsonb,
     publication_status = 'review',
     updated_at = now()
-  WHERE id = 'aec3cd5a-6c52-445b-9048-d2af8ee740c0'
-    AND title = 'AI, Otomasi, dan Batas Penggunaan';
+  WHERE id IN (
+    SELECT c.id
+    FROM public.retail_course_chapters c
+    JOIN public.retail_knowledge_documents d ON d.id = c.document_id
+    WHERE d.title = 'Semester 2 — Komputer Terapan'
+      AND c.chapter_number = 13
+      AND c.title = 'AI, Otomasi, dan Batas Penggunaan'
+  );
   GET DIAGNOSTICS changed_rows = ROW_COUNT;
   IF changed_rows <> 1 THEN
     RAISE EXCEPTION 'Expected to enrich exactly one Semester 2 chapter, updated % rows', changed_rows;
