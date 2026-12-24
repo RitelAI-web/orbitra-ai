@@ -92,7 +92,7 @@ test("simulator accepts only safe whole-rupiah cash, price, and expense inputs",
   assert.match(simulator, /!Number\.isSafeInteger\(Number\(capital\)\)/);
   assert.match(simulator, /!Number\.isSafeInteger\(Number\(cost\)\)/);
   assert.match(simulator, /!Number\.isSafeInteger\(Number\(price\)\)/);
-  assert.match(simulator, /!Number\.isFinite\(amount\)/);
+  assert.match(simulator, /!Number\.isSafeInteger\(amount\)/);
   assert.match(simulator, /!Number\.isSafeInteger\(Number\(expenseAmount\)\)/);
 });
 
