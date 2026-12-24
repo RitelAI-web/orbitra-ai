@@ -641,6 +641,8 @@ test("Semester 2 applied-computing chapter has a course-specific lesson, exercis
   ]) assert.ok(migration.includes(marker), `Missing applied-computing lesson evidence: ${marker}`);
   assert.match(migration, /"type":"process_flow"/);
   assert.match(migration, /"steps"/);
-  assert.match(migration, /semantic_status/);
+  assert.match(migration, /without changing semantic audit status/);
+  assert.match(migration, /d\\.title = 'Semester 2 — Komputer Terapan'/);
+  assert.doesNotMatch(migration, /WHERE id = '[0-9a-f-]{36}'/i);
   assert.doesNotMatch(migration, /semantic_status\s*=\s*'pass'/i);
 });
