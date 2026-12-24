@@ -605,3 +605,9 @@ test("POS blocks checkout while workspace data is loading and explains empty cat
   assert.match(pos, /!loadingWorkspace&&!locations\.length/);
   assert.match(pos, /belum memiliki cabang aktif/);
 });
+
+test("simulator rejects transaction totals outside the safe integer range", async () => {
+  const simulator = await read("src/components/BusinessSimulator.tsx");
+  assert.match(simulator, /!Number\\.isSafeInteger\\(amount\\)\\|\\|amount<=0/);
+  assert.match(simulator, /Nilai transaksi harus berupa rupiah bulat yang aman/);
+});
