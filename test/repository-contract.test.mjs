@@ -646,3 +646,17 @@ test("Semester 2 applied-computing chapter has a course-specific lesson, exercis
   assert.doesNotMatch(migration, /WHERE id = '[0-9a-f-]{36}'/i);
   assert.doesNotMatch(migration, /semantic_status\s*=\s*'pass'/i);
 });
+
+
+test("applied-computing AI chapter explains safe automation and human review", async () => {
+  const migration = await read("supabase/migrations/20261225022000_align_applied_computing_ai_chapter_scope.sql");
+  for (const marker of [
+    "AI dan otomasi: gunakan dengan batas yang dapat diuji",
+    "data sintetis atau tersamarkan",
+    "AI tidak boleh menjadi satu-satunya pemberi keputusan",
+    "jalur manual",
+    "Expected at most one target chapter"
+  ]) assert.ok(migration.includes(marker), `Missing AI governance lesson marker: ${marker}`);
+  assert.match(migration, /c\.content NOT LIKE/);
+  assert.doesNotMatch(migration, /publication_status\s*=\s*'published'/i);
+});
