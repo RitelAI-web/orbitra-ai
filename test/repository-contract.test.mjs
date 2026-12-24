@@ -602,7 +602,7 @@ test("live retail and simulation RPC signatures have explicit authenticated-only
 
 
 test("POS blocks checkout while workspace data is loading and explains empty catalog or branch states", async () => {  const pos = await read("src/components/RetailPOS.tsx");
-  assert.match(pos, /disabled=\{busy\|\|loadingWorkspace\|\|!cart\.length\|\|!locationId\}/);
+  assert.ok(pos.includes("disabled={busy||loadingWorkspace||!cart.length||!locationId||!Number.isSafeInteger(total)||total<=0}"));
   assert.match(pos, /!loadingWorkspace&&!products\.length/);
   assert.match(pos, /Belum ada produk di organisasi dan cabang terpilih/);
   assert.match(pos, /!loadingWorkspace&&!locations\.length/);
