@@ -11,6 +11,6 @@ test("simulator disables stock purchase for fractional or non-positive quantitie
 test("simulator rejects zero-cost products and invalidates in-flight list loads on unmount", async () => {
   const source = await readFile(new URL("../src/components/BusinessSimulator.tsx", import.meta.url), "utf8");
   assert.match(source, /Number\(cost\)<=0/);
-  assert.match(source, /disabled=\{busy\|\|!name\.trim\(\)\|\|!Number\.isFinite\(Number\(cost\)\)\|\|Number\(cost\)<=0\|\|!Number\.isFinite\(Number\(price\)\)\|\|Number\(price\)<=0\}/);
+  assert.match(source, /disabled=\{busy\|\|!name\.trim\(\)\|\|!Number\.isSafeInteger\(Number\(cost\)\)\|\|Number\(cost\)<=0\|\|!Number\.isSafeInteger\(Number\(price\)\)\|\|Number\(price\)<=0\}/);
   assert.match(source, /return\(\)=>\{alive=false;simsRequest\.current\+\+\}/);
 });
