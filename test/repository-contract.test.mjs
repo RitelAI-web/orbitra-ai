@@ -614,6 +614,11 @@ test("simulator rejects transaction totals outside the safe integer range", asyn
   assert.match(simulator, /!Number\.isSafeInteger\(amount\)\|\|amount<=0/);
   assert.match(simulator, /Nilai transaksi harus berupa rupiah bulat yang aman/);
 });
+test("POS disables checkout when a computed cart total is not a positive safe integer", async () => {
+  const pos = await read("src/components/RetailPOS.tsx");
+  assert.match(pos, /disabled=\\{busy\\|\\|loadingWorkspace\\|\\|!cart\\.length\\|\\|!locationId\\|\\|!Number\\.isSafeInteger\\(total\\)\\|\\|total<=0\\}/);
+});
+
 test("POS refuses to increment a cart line beyond safe integer quantity", async () => {
   const pos = await read("src/components/RetailPOS.tsx");
   assert.ok(pos.includes("current&&!Number.isSafeInteger(current.quantity+1)"));
