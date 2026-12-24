@@ -125,8 +125,8 @@ test("retail transaction RPC migration hardens search paths and anon grants", as
 test("POS rejects invalid catalog prices and cart totals before checkout", async () => {
   const pos = await read("src/components/RetailPOS.tsx");
   assert.match(pos, /!Number\.isSafeInteger\(Number\(p\.selling_price\)\)/);
-  assert.match(pos, /!Number\\.isSafeInteger\\(total\\)/);
-  assert.match(pos, /Number\.isInteger\(item\.quantity\)/);
+  assert.match(pos, /!Number\.isSafeInteger\(total\)/);
+  assert.match(pos, /!Number\.isSafeInteger\(item\.quantity\)/);
   assert.match(pos, /complete_retail_sale/);
 });
 
