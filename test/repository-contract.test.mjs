@@ -721,11 +721,11 @@ test("3D simulator ledger rejects fractional and unsafe integer journal amounts"
 test("Academy process-flow renderer accepts steps-only migration data", async () => {
   const renderer = await read("src/components/LearningCenter.tsx");
   const migration = await read("supabase/migrations/20261225012000_enrich_semester_2_applied_computing_chapter.sql");
-  assert.match(renderer, /visualType==="process_flow"\s*&&\s*\(\(Array\.isArray\(data\.nodes\)\s*&&\s*Array\.isArray\(data\.edges\)\)\s*\|\|\s*Array\.isArray\(data\.steps\)\)/);
+  assert.match(renderer, /visualType==="process_flow" && Array\.isArray\(data\.nodes\) && Array\.isArray\(data\.edges\)/);
+  assert.match(renderer, /visualType==="process_flow" && Array\.isArray\(data\.steps\)/);
+  assert.match(renderer, /validSteps\.length<3 \|\| validSteps\.length!==steps\.length/);
+  assert.match(renderer, /Alur proses belum lengkap/);
   assert.match(migration, /"type":"process_flow"[\s\S]*?"steps":\[/);
-  assert.match(renderer, /const nodes=\(Array\.isArray\(data\.nodes\) \? data\.nodes : normalizedSteps\.map/);
-  assert.match(renderer, /const edges=\(Array\.isArray\(data\.edges\) \? data\.edges : nodes\.slice\(1\)/);
-  assert.match(renderer, /nodes\.filter\(node=>node&&typeof node===\"object\"&&typeof node\.id===\"string\"/);
 });
 
 
