@@ -204,7 +204,7 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
   const stepDetails=new Map(normalizedSteps.filter(step=>step.label).map(step=>[step.id,step.detail]));
   const nodes=(Array.isArray(data.nodes) ? data.nodes : normalizedSteps.map(({id,label})=>({id,label}))) as Array<{id:string;label:string}>;
   const edges=(Array.isArray(data.edges) ? data.edges : nodes.slice(1).map((node,i)=>({from:nodes[i].id,to:node.id}))) as Array<{from:string;to:string}>;
-  const labels=new Map(nodes.filter(node=>typeof node.id==="string"&&node.id.trim()&&typeof node.label==="string"&&node.label.trim()).map(node=>[node.id,node.label]));
+  const labels=new Map(nodes.filter(node=>node&&typeof node==="object"&&typeof node.id==="string"&&node.id.trim()&&typeof node.label==="string"&&node.label.trim()).map(node=>[node.id,node.label]));
   const validEdges=edges.filter(edge=>!!edge&&typeof edge.from==="string"&&typeof edge.to==="string"&&edge.from!==edge.to&&labels.has(edge.from)&&labels.has(edge.to));
   const duplicateIds=nodes.length-labels.size;
   if(labels.size<3||validEdges.length<2||duplicateIds>0||validEdges.length!==edges.length) {
