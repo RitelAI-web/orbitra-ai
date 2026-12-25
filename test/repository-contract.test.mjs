@@ -691,6 +691,13 @@ test("zero-cost simulator sales omit zero-value COGS lines while preserving bala
 });
 
 
+test("3D zero-cost sales omit zero-value COGS entries and retain revenue lines", async () => {
+  const game = await read("src/components/RetailTycoonGame.tsx");
+  assert.match(game, /const saleLines=\[\{accountCode:"1000",accountName:"Kas",debit:product\.price,credit:0\}/);
+  assert.match(game, /\.\.\.\(product\.cost>0\?\[/);
+  assert.match(game, /postGameJournal\(game,`Penjualan POS 3D · \$\{product\.name\}`,saleLines\)/);
+});
+
 test("POS revalidates the entire cart at the checkout boundary", async () => {
   const pos = await read("src/components/RetailPOS.tsx");
   assert.match(pos, /if\(!hasSafeCartTotal\(cart\)\|\|!Number\.isSafeInteger\(total\)/);
