@@ -668,3 +668,14 @@ test("applied-computing AI chapter explains safe automation and human review", a
   assert.match(migration, /c\.content NOT LIKE/);
   assert.doesNotMatch(migration, /publication_status\s*=\s*'published'/i);
 });
+
+
+test("zero-cost simulator sales omit zero-value COGS lines while preserving balanced revenue entries", async () => {
+  const migration = await read("supabase/migrations/20261225132000_skip_zero_cost_simulation_cogs_lines.sql");
+  assert.match(migration, /IF NEW\.cost_amount > 0 THEN/);
+  assert.match(migration, /'4000','Pendapatan penjualan',0,NEW\.amount/);
+  assert.match(migration, /'5000','Harga pokok penjualan',NEW\.cost_amount,0/);
+  assert.match(migration, /'1200','Persediaan',0,NEW\.cost_amount/);
+  assert.match(migration, /SET search_path = ''/);
+  assert.match(migration, /REVOKE ALL ON FUNCTION private\.post_simulation_ledger_journal\(\) FROM PUBLIC,anon,authenticated/);
+});
