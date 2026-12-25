@@ -704,3 +704,12 @@ test("POS revalidates the entire cart at the checkout boundary", async () => {
   assert.ok(pos.includes("!hasSafeCartTotal(cart)||!Number.isSafeInteger(total)"));
   assert.match(pos, /hasSafeCartTotal\(nextCart\)/);
 });
+
+
+test("3D simulator ledger rejects fractional and unsafe integer journal amounts", async () => {
+  const simulator = await read("src/components/RetailTycoonGame.tsx");
+  assert.match(simulator, /Number\\.isSafeInteger\\(line\\.debit\\)/);
+  assert.match(simulator, /Number\\.isSafeInteger\\(line\\.credit\\)/);
+  assert.match(simulator, /Number\\.isSafeInteger\\(debit\\)/);
+  assert.match(simulator, /Number\\.isSafeInteger\\(credit\\)/);
+});
