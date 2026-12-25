@@ -753,3 +753,12 @@ test("academy steps-only process flows use strict step validation instead of gra
   assert.match(renderer, /validSteps\.length<3 \|\| validSteps\.length!==steps\.length/);
   assert.match(renderer, /Alur proses belum lengkap/);
 });
+
+
+test("academy customer-journey renderer rejects null and malformed stages before reading fields", async () => {
+  const renderer = await read("src/components/LearningCenter.tsx");
+  assert.match(renderer, /stages\.some\(stage=>!stage \|\| typeof stage!==\"object\"/);
+  assert.match(renderer, /stage\.touchpoints\.some\(point=>typeof point!==\"string\" \|\| !point\.trim\(\)\)/);
+  assert.match(renderer, /typeof stage\.pain_point!==\"string\"/);
+  assert.match(renderer, /typeof stage\.opportunity!==\"string\"/);
+});
