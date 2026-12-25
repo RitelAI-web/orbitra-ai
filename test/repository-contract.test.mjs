@@ -154,7 +154,17 @@ test("academy visualization renderer has dedicated branches for core visual type
   assert.match(renderer, /visualType!=="fishbone" \|\| !Array\.isArray\(data\.branches\)/);
 });
 
-test("retail simulator reset invalidates queued saves before deleting cloud progress", async () => {\n  const simulator = await read("src/components/RetailTycoonGame.tsx");\n  assert.match(simulator, /saveRevision\\.current\\+\\+;await saveQueue\\.current\\.catch\\(\\(\\)=>undefined\\)/);\n  assert.match(simulator, /await saveQueue\\.current\\.catch\\(\\(\\)=>undefined\\);try\\{if\\(client\\)\\{const \\{error\\}=await client\\.from\\(\\"retail_tycoon_saves\\"\\)\\.delete\\(\\)/);\n});\n\ntest("POS RPC rejects SQL NULL and non-array carts before inserting a sale", async () => {
+test("retail simulator reset invalidates queued saves before deleting cloud progress", async () => {
+  const simulator = await read("src/components/RetailTycoonGame.tsx");
+  const invalidation = simulator.indexOf("saveRevision.current++");
+  const queueDrain = simulator.indexOf("await saveQueue.current.catch(()=>undefined)", invalidation);
+  const cloudDelete = simulator.indexOf('.from("retail_tycoon_saves").delete()', queueDrain);
+  assert.ok(invalidation >= 0, "Reset must invalidate pending save revisions");
+  assert.ok(queueDrain > invalidation, "Reset must drain an in-flight cloud save");
+  assert.ok(cloudDelete > queueDrain, "Cloud deletion must happen after queued saves finish");
+});
+
+test("POS RPC rejects SQL NULL and non-array carts before inserting a sale", async () => {
   const migration = await read("supabase/migrations/20261221054500_reject_null_pos_cart_and_zero_value_sales.sql");
   assert.match(migration, /p_items IS NULL OR jsonb_typeof\(p_items\) IS DISTINCT FROM 'array'/);
   assert.match(migration, /jsonb_array_length\(p_items\) = 0/);
