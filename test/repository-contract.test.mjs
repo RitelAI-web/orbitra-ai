@@ -679,3 +679,11 @@ test("zero-cost simulator sales omit zero-value COGS lines while preserving bala
   assert.match(migration, /SET search_path = ''/);
   assert.match(migration, /REVOKE ALL ON FUNCTION private\.post_simulation_ledger_journal\(\) FROM PUBLIC,anon,authenticated/);
 });
+
+
+test("POS revalidates the entire cart at the checkout boundary", async () => {
+  const pos = await read("src/components/RetailPOS.tsx");
+  assert.match(pos, /if\(!hasSafeCartTotal\(cart\)\|\|!Number\.isSafeInteger\(total\)/);
+  assert.ok(pos.includes("!hasSafeCartTotal(cart)||!Number.isSafeInteger(total)"));
+  assert.match(pos, /hasSafeCartTotal\(nextCart\)/);
+});
