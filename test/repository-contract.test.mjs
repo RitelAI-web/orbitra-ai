@@ -716,3 +716,13 @@ test("3D simulator ledger rejects fractional and unsafe integer journal amounts"
   assert.match(simulator, /line\.accountName\.trim\(\)\.length>0/);
   assert.match(simulator, /new Set\(accountCodes\)\.size===accountCodes\.length/);
 });
+
+
+test("Academy process-flow renderer accepts steps-only migration data", async () => {
+  const renderer = await read("src/components/LearningCenter.tsx");
+  const migration = await read("supabase/migrations/20261225012000_enrich_semester_2_applied_computing_chapter.sql");
+  assert.match(renderer, /visualType==="process_flow"\s*&&\s*\(\(Array\.isArray\(data\.nodes\)\s*&&\s*Array\.isArray\(data\.edges\)\)\s*\|\|\s*Array\.isArray\(data\.steps\)\)/);
+  assert.match(migration, /"type":"process_flow"[\s\S]*?"steps":\[/);
+  assert.match(renderer, /const nodes=\(Array\.isArray\(data\.nodes\) \? data\.nodes : normalizedSteps\.map/);
+  assert.match(renderer, /const edges=\(Array\.isArray\(data\.edges\) \? data\.edges : nodes\.slice\(1\)/);
+});
