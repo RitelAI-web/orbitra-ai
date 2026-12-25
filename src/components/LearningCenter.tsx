@@ -189,7 +189,7 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
    </div>
   </figure>;
  }
- if(visualType==="process_flow" && ((Array.isArray(data.nodes) && Array.isArray(data.edges)) || Array.isArray(data.steps))) {
+ if(visualType==="process_flow" && Array.isArray(data.nodes) && Array.isArray(data.edges)) {
   // Accept both explicit graph data and the linear steps format used by Academy chapter migrations.
   // Steps are normalized into a connected graph so saved learning visuals render instead of failing validation.
   const stepItems=Array.isArray(data.steps) ? data.steps : [];
