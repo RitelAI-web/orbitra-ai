@@ -17,7 +17,8 @@ const freshGame=(storeName:string,format:string,location:string,capital:number):
 const normalizeGame=(raw:Game):Game=>({...raw,ledger:Array.isArray(raw.ledger)?raw.ledger:[]});
 const postGameJournal=(game:Game,description:string,lines:Array<{accountCode:string;accountName:string;debit:number;credit:number}>):GameLedgerLine[]=>{
  const debit=lines.reduce((sum,line)=>sum+line.debit,0),credit=lines.reduce((sum,line)=>sum+line.credit,0);
- const valid=lines.every(line=>Number.isSafeInteger(line.debit)&&Number.isSafeInteger(line.credit)&&line.debit>=0&&line.credit>=0&&((line.debit>0&&line.credit===0)||(line.credit>0&&line.debit===0)))&&Number.isSafeInteger(debit)&&Number.isSafeInteger(credit);
+ const accountCodes=lines.map(line=>line.accountCode.trim());
+ const valid=lines.every(line=>line.accountCode.trim().length>0&&line.accountName.trim().length>0&&Number.isSafeInteger(line.debit)&&Number.isSafeInteger(line.credit)&&line.debit>=0&&line.credit>=0&&((line.debit>0&&line.credit===0)||(line.credit>0&&line.debit===0)))&&new Set(accountCodes).size===accountCodes.length&&Number.isSafeInteger(debit)&&Number.isSafeInteger(credit);
  if(!lines.length||!valid||debit!==credit||debit<=0)return game.ledger??[];
  const journalId=`D${game.day}-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
  const combined=[...(game.ledger??[]),...lines.map((line,index)=>({...line,id:`${journalId}-${index+1}`,journalId,day:game.day,description}))];const keep=new Set([...new Set(combined.map(line=>line.journalId))].slice(-120));return combined.filter(line=>keep.has(line.journalId));
