@@ -712,4 +712,7 @@ test("3D simulator ledger rejects fractional and unsafe integer journal amounts"
   assert.match(simulator, /Number\.isSafeInteger\(line\.credit\)/);
   assert.match(simulator, /Number\.isSafeInteger\(debit\)/);
   assert.match(simulator, /Number\.isSafeInteger\(credit\)/);
+  assert.match(simulator, /line\.accountCode\.trim\(\)\.length>0/);
+  assert.match(simulator, /line\.accountName\.trim\(\)\.length>0/);
+  assert.match(simulator, /new Set\(accountCodes\)\.size===accountCodes\.length/);
 });
