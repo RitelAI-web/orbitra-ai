@@ -745,3 +745,11 @@ test("three foundation-course chapters receive renderer-supported, topic-specifi
   ]) assert.ok(migration.includes(marker), `Missing course-specific flow evidence: ${marker}`);
   assert.equal((migration.match(/'type','process_flow'/g) ?? []).length, 3);
 });
+
+test("academy steps-only process flows use strict step validation instead of graph normalization", async () => {
+  const renderer = await read("src/components/LearningCenter.tsx");
+  assert.match(renderer, /if\(visualType==="process_flow" && Array\.isArray\(data\.nodes\) && Array\.isArray\(data\.edges\)\)/);
+  assert.match(renderer, /if\(visualType==="process_flow" && Array\.isArray\(data\.steps\)\)/);
+  assert.match(renderer, /validSteps\.length<3 \|\| validSteps\.length!==steps\.length/);
+  assert.match(renderer, /Alur proses belum lengkap/);
+});
