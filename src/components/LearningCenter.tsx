@@ -165,7 +165,7 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
  const visualType = String(data.kind ?? data.type ?? "");
  if(visualType==="customer_journey" && Array.isArray(data.stages)) {
   const stages=data.stages as Array<{name:string;action:string;touchpoints:string[];emotion:string;pain_point:string;opportunity:string;owner:string;metric:string}>;
-  if(stages.length<5 || stages.some(stage=>!stage.name||!stage.action||!Array.isArray(stage.touchpoints)||!stage.pain_point||!stage.opportunity)) {
+  if(stages.length<5 || stages.some(stage=>!stage || typeof stage!=="object" || typeof stage.name!=="string" || !stage.name.trim() || typeof stage.action!=="string" || !stage.action.trim() || !Array.isArray(stage.touchpoints) || stage.touchpoints.some(point=>typeof point!=="string" || !point.trim()) || typeof stage.pain_point!=="string" || !stage.pain_point.trim() || typeof stage.opportunity!=="string" || !stage.opportunity.trim())) {
    return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"><b>Journey map belum lengkap.</b><p className="mt-1">Setiap tahap perlu aktivitas, touchpoint, pain point, dan peluang perbaikan.</p></div>;
   }
   return <figure className="mt-4 rounded-2xl border border-fuchsia-200 bg-gradient-to-br from-fuchsia-50 via-white to-cyan-50 p-3 sm:p-4">
