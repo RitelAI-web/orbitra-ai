@@ -726,3 +726,21 @@ test("Academy process-flow renderer accepts steps-only migration data", async ()
   assert.match(renderer, /const nodes=\(Array\.isArray\(data\.nodes\) \? data\.nodes : normalizedSteps\.map/);
   assert.match(renderer, /const edges=\(Array\.isArray\(data\.edges\) \? data\.edges : nodes\.slice\(1\)/);
 });
+
+
+test("three foundation-course chapters receive renderer-supported, topic-specific process flows", async () => {
+  const migration = await read("supabase/migrations/20261226002000_add_process_flows_to_three_foundation_chapters.sql");
+  for (const marker of [
+    "Komunikasi Lisan dan Briefing Tim",
+    "Keamanan pangan dan rantai dingin",
+    "Pengorganisasian dan desain struktur",
+    "Siklus briefing shift yang memastikan pemahaman",
+    "Pengendalian rantai dingin dari pemasok ke rak",
+    "Menerjemahkan strategi ritel menjadi struktur kerja",
+    "publication_status='review'",
+    "Expected one briefing chapter",
+    "Expected one cold-chain chapter",
+    "Expected one organization-design chapter"
+  ]) assert.ok(migration.includes(marker), `Missing course-specific flow evidence: ${marker}`);
+  assert.equal((migration.match(/'type','process_flow'/g) ?? []).length, 3);
+});
