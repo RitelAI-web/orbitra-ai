@@ -725,6 +725,7 @@ test("Academy process-flow renderer accepts steps-only migration data", async ()
   assert.match(migration, /"type":"process_flow"[\s\S]*?"steps":\[/);
   assert.match(renderer, /const nodes=\(Array\.isArray\(data\.nodes\) \? data\.nodes : normalizedSteps\.map/);
   assert.match(renderer, /const edges=\(Array\.isArray\(data\.edges\) \? data\.edges : nodes\.slice\(1\)/);
+  assert.match(renderer, /nodes\.filter\(node=>node&&typeof node===\"object\"&&typeof node\.id===\"string\"/);
 });
 
 
