@@ -22,4 +22,11 @@ test("cross-course Academy revisions are reproducible and do not self-approve re
   assert.match(auditMigration, /This is not a PASS decision/);
   assert.doesNotMatch(auditMigration, /SET semantic_status\s*=/i);
   assert.doesNotMatch(auditMigration, /audited_at\s*=/i);
+
+  const exerciseMigration = await readFile(new URL("../supabase/migrations/20261226210905_normalize_komunikasi_bisnis_ritel_chapter1_exercises.sql", import.meta.url), "utf8");
+  assert.match(exerciseMigration, /b8488ce9-39b4-4e31-9b8e-0e44ff8688b4/);
+  assert.match(exerciseMigration, /jsonb_typeof\(e\.item\) = 'array'/);
+  assert.match(exerciseMigration, /jsonb_build_object/);
+  assert.doesNotMatch(exerciseMigration, /SET\s+semantic_status\s*=/i);
+  assert.doesNotMatch(exerciseMigration, /SET\s+publication_status\s*=/i);
 });
