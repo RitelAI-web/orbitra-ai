@@ -40,7 +40,7 @@ test("cash and bank POS payments post to distinct ledger asset accounts without 
 });
 
 test("simulation transaction locks the owner workspace and product before changing balances or stock", async () => {
-  const simulator = await read("supabase/migrations/20261221060000_create_simulation_transaction_rpc.sql");
+  const simulator = await read("supabase/migrations/20261221120000_add_simulation_bank_balance_and_double_entry_ledger.sql");
   const zeroCost = await read("supabase/migrations/20261225132000_skip_zero_cost_simulation_cogs_lines.sql");
 
   assert.match(simulator, /auth\.uid\(\) IS NULL/);
