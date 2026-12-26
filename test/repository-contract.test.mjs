@@ -832,7 +832,9 @@ test("subscription entitlements keep plan catalog readable and organization subs
   assert.match(migration, /ALTER TABLE public\.retail_subscription_plans ENABLE ROW LEVEL SECURITY/);
   assert.match(migration, /ALTER TABLE public\.retail_organization_subscriptions ENABLE ROW LEVEL SECURITY/);
   assert.match(migration, /private\.is_org_member/);
-  assert.match(migration, /private\.has_org_role/);
+  assert.match(migration, /private\.is_org_member/);
+  assert.match(migration, /BEFORE INSERT OR UPDATE OF organization_id ON public\.locations/);
+  assert.doesNotMatch(migration, /GRANT (?:INSERT|UPDATE|DELETE|ALL) ON public\.retail_organization_subscriptions TO authenticated/);
   assert.match(migration, /REVOKE ALL ON public\.retail_organization_subscriptions FROM anon, authenticated/);
   assert.match(migration, /GRANT SELECT ON public\.retail_subscription_plans TO authenticated/);
 });
