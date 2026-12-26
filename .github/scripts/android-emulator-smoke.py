@@ -35,7 +35,7 @@ else:
     run("logcat", "-d", "-t", "400", check=False)
     raise SystemExit("Emulator did not finish booting within 15 minutes.")
 
-def wait_for_android_services(attempts: int = 30) -> bool:
+def wait_for_android_services(attempts: int = 90) -> bool:
     """Wait until the booted emulator's package manager is responsive."""
     for _ in range(attempts):
         device = subprocess.run(
@@ -50,7 +50,10 @@ def wait_for_android_services(attempts: int = 30) -> bool:
                 "shell", "cmd", "package", "list", "packages", "android", check=False
             )
             if package_service.returncode == 0 and "package:android" in package_service.stdout:
-                return True
+                settings_service = run("shell", "settings", "get", "global", "device_provisioned", check=False)
+                boot_animation = run("shell", "getprop", "init.svc.bootanim", check=False)
+                if settings_service.returncode == 0 and settings_service.stdout.strip() in {"0", "1"} and boot_animation.returncode == 0 and boot_animation.stdout.strip() == "stopped":
+                    return True
         time.sleep(2)
     return False
 
@@ -60,11 +63,11 @@ if not wait_for_android_services():
     raise SystemExit("Emulator booted but Android package manager did not become responsive.")
 
 installed = False
-for attempt in range(1, 4):
+for attempt in range(1, 6):
     if not wait_for_android_services():
         print("Android services are temporarily unavailable; waiting before install retry.")
         continue
-    print(f"APK install attempt {attempt}/3")
+    print(f"APK install attempt {attempt}/5")
     result = run("install", "-r", str(apk), check=False)
     print(result.stdout)
     if result.returncode == 0 and "Success" in result.stdout:
@@ -75,7 +78,7 @@ for attempt in range(1, 4):
 
 if not installed:
     run("logcat", "-d", "-t", "600", check=False)
-    raise SystemExit("APK installation failed after three attempts.")
+    raise SystemExit("APK installation failed after five readiness-checked attempts.")
 
 run("shell", "monkey", "-p", "com.orbitra.ai", "1")
 time.sleep(3)
