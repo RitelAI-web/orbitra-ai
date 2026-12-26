@@ -813,3 +813,15 @@ test("academy visualization renderer accepts both persisted kind and type discri
     assert.ok(renderer.includes(`visualType===\"${kind}\"`) || renderer.includes(`visualType === \"${kind}\"`) || (kind === "fishbone" && renderer.includes('visualType!=="fishbone"')), `Missing renderer branch: ${kind}`);
   }
 });
+
+
+test("Android emulator smoke test waits for package, settings, and boot-animation readiness before retrying APK install", async () => {
+  const smoke = await read(".github/scripts/android-emulator-smoke.py");
+  assert.match(smoke, /def wait_for_android_services\(attempts: int = 90\)/);
+  assert.match(smoke, /cmd", "package", "list", "packages", "android"/);
+  assert.match(smoke, /settings", "get", "global", "device_provisioned"/);
+  assert.match(smoke, /init\.svc\.bootanim/);
+  assert.match(smoke, /boot_animation\.stdout\.strip\(\) == "stopped"/);
+  assert.match(smoke, /for attempt in range\(1, 6\)/);
+  assert.match(smoke, /APK installation failed after five readiness-checked attempts/);
+});
