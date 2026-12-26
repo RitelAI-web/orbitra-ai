@@ -229,6 +229,22 @@ function App() {
 
   const [active, setActive] = useState("Beranda");
   const [mobileMenu, setMobileMenu] = useState(false);
+
+  // Keep the mobile drawer dismissible and prevent the page behind it from
+  // scrolling while it is open. Restore the exact prior body style on close.
+  useEffect(() => {
+    if (!mobileMenu) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenu(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mobileMenu]);
   const [entitlement, setEntitlement] = useState<OrgEntitlement | null>(null);
   const [entitlementLoading, setEntitlementLoading] = useState(false);
   const [entitlementError, setEntitlementError] = useState("");
@@ -301,7 +317,7 @@ function App() {
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
         <div className="mx-auto flex h-[68px] max-w-[1500px] items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <button className="rounded-xl border border-slate-200 p-2 md:hidden" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Buka menu">
+            <button className="rounded-xl border border-slate-200 p-2 md:hidden" onClick={() => setMobileMenu(!mobileMenu)} aria-label={mobileMenu ? "Tutup menu" : "Buka menu"} aria-expanded={mobileMenu} aria-controls="orbitra-mobile-navigation">
               {mobileMenu ? <X size={19}/> : <Menu size={19}/>}
             </button>
             <div className="h-10 w-10 overflow-hidden rounded-xl shadow-lg shadow-blue-900/20"><img src="/icon.svg?v=2" alt="ORBITRA" className="h-full w-full object-cover"/></div>
@@ -321,7 +337,7 @@ function App() {
       </header>
 
       <div className="mx-auto flex max-w-[1500px]">
-        <aside className={`fixed inset-y-[68px] left-0 z-20 w-[260px] border-r border-slate-200 bg-white p-4 transition-transform md:sticky md:top-[68px] md:block md:h-[calc(100vh-68px)] md:translate-x-0 ${mobileMenu ? "translate-x-0" : "-translate-x-full"}`}>
+        <aside id="orbitra-mobile-navigation" className={`fixed inset-y-[68px] left-0 z-20 w-[260px] border-r border-slate-200 bg-white p-4 transition-transform md:sticky md:top-[68px] md:block md:h-[calc(100vh-68px)] md:translate-x-0 ${mobileMenu ? "translate-x-0" : "-translate-x-full"}`}>
           <div className="mb-5 rounded-2xl border border-blue-100 bg-blue-50 p-3">
             <div className="mb-1 flex items-center gap-2 text-[10px] font-bold tracking-[.16em] text-blue-600"><Building2 size={13}/> Platform</div>
             <div className="brand-wordmark font-display text-base font-bold tracking-[-.035em]">ORBITRA</div>
