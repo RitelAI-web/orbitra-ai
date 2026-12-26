@@ -64,12 +64,19 @@ export default function SubscriptionStatus({
   if (loading) return <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-[10px] text-slate-500">Memuat paket organisasi…</div>;
   if (error || !entitlement) return <div role="status" className="rounded-xl border border-amber-100 bg-amber-50 px-3 py-2 text-[10px] text-amber-800">{error || "Paket Free belum tersedia untuk organisasi ini."}</div>;
 
+  const periodEnd = entitlement.current_period_end ? Date.parse(entitlement.current_period_end) : null;
+  const isEntitlementActive =
+    ["active", "trialing"].includes(entitlement.status.toLowerCase()) &&
+    (periodEnd === null || (Number.isFinite(periodEnd) && periodEnd > Date.now()));
   const locationLimit = entitlement.max_locations == null
     ? "tanpa batas"
     : `${locationCount}/${entitlement.max_locations} cabang`;
   const locked = Object.entries(premiumLabels)
-    .filter(([feature]) => entitlement.features?.[feature] !== true)
+    .filter(([feature]) => !isEntitlementActive || entitlement.features?.[feature] !== true)
     .map(([, label]) => label);
+  const statusTone = isEntitlementActive
+    ? "bg-emerald-50 text-emerald-700"
+    : "bg-amber-50 text-amber-800";
 
   return (
     <section className="rounded-xl border border-slate-200 bg-white px-3 py-3" aria-label="Status langganan organisasi">
@@ -78,9 +85,10 @@ export default function SubscriptionStatus({
           <p className="text-[9px] font-bold uppercase tracking-[.14em] text-slate-400">Paket organisasi</p>
           <p className="mt-0.5 text-xs font-semibold text-slate-800">{entitlement.plan_name}</p>
         </div>
-        <span className="rounded-full bg-emerald-50 px-2 py-1 text-[9px] font-semibold text-emerald-700">{entitlement.status}</span>
+        <span className={`rounded-full px-2 py-1 text-[9px] font-semibold ${statusTone}`} aria-label={isEntitlementActive ? "Langganan aktif" : "Langganan tidak aktif"}>{entitlement.status}</span>
         <span className="text-[10px] text-slate-600">{locationLimit}</span>
       </div>
+      {!isEntitlementActive && <p role="status" className="mt-2 text-[10px] leading-5 text-amber-800">Langganan tidak aktif atau telah berakhir; fitur paket lanjutan ditandai terkunci.</p>}
       {locked.length > 0 && <p className="mt-2 text-[10px] leading-5 text-slate-500">Fitur paket lanjutan: {locked.join(" · ")}. Hubungi administrator untuk perubahan paket.</p>}
       {entitlement.current_period_end && <p className="mt-1 text-[9px] text-slate-400">Periode berakhir {new Date(entitlement.current_period_end).toLocaleDateString("id-ID")}</p>}
     </section>
