@@ -161,6 +161,7 @@ function RetailCapstone({client,userId}:{client:SupabaseClient|null;userId:strin
 function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
  const [checkedSteps,setCheckedSteps]=useState<Record<number,boolean>>({});
  const [activeFlowStep,setActiveFlowStep]=useState<number>(0);
+ const [activeFlowNode,setActiveFlowNode]=useState<string>("");
  if(!data) return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><b>Visualisasi khusus bab belum tersedia atau belum tervalidasi.</b><p className="mt-1">Diagram tidak diganti ilustrasi generik.</p></div>;
  const visualType = String(data.kind ?? data.type ?? "");
  if(visualType==="customer_journey" && Array.isArray(data.stages)) {
@@ -201,11 +202,16 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
    }
    return {id:`step-${i+1}`,label:"",detail:""};
   });
-  const stepDetails=new Map(normalizedSteps.filter(step=>step.label).map(step=>[step.id,step.detail]));
-  const nodes=(Array.isArray(data.nodes) ? data.nodes : normalizedSteps.map(({id,label})=>({id,label}))) as Array<{id:string;label:string}>;
+  const nodes=(Array.isArray(data.nodes) ? data.nodes : normalizedSteps.map(({id,label})=>({id,label}))) as Array<{id:string;label:string;description?:string;detail?:string;outcome?:string}>;
   const edges=(Array.isArray(data.edges) ? data.edges : nodes.slice(1).map((node,i)=>({from:nodes[i].id,to:node.id}))) as Array<{from:string;to:string}>;
   const labels=new Map(nodes.filter(node=>node&&typeof node==="object"&&typeof node.id==="string"&&node.id.trim()&&typeof node.label==="string"&&node.label.trim()).map(node=>[node.id,node.label]));
   const validEdges=edges.filter(edge=>!!edge&&typeof edge.from==="string"&&typeof edge.to==="string"&&edge.from!==edge.to&&labels.has(edge.from)&&labels.has(edge.to));
+  const nodeDetails=new Map(nodes.filter(node=>node&&labels.has(node.id)).map((node,index)=>{
+   const step=normalizedSteps[index];
+   const direct=String(node.description??node.detail??node.outcome??"").trim();
+   return [node.id,direct||(step?.label===node.label?step.detail:"")];
+  }));
+  const selectedFlowNode=labels.has(activeFlowNode)?activeFlowNode:(nodes.find(node=>node&&typeof node.id==="string"&&labels.has(node.id))?.id??"");
   const duplicateIds=nodes.length-labels.size;
   if(labels.size<3||validEdges.length<2||duplicateIds>0||validEdges.length!==edges.length) {
    return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><b>Diagram proses belum layak ditampilkan.</b><p className="mt-1">Diperlukan minimal tiga node ber-ID unik dan berlabel, serta dua relasi valid. Relasi harus menghubungkan dua node berbeda yang tersedia.</p></div>;
@@ -214,12 +220,22 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
   const isolated=nodes.filter(node=>labels.has(node.id)&&!connected.has(node.id));
   return <figure className="mt-4 rounded-2xl border border-cyan-200 bg-white p-3 sm:p-4">
    <figcaption className="text-xs font-bold text-slate-900">{String(data.title??"Alur proses bab")}</figcaption>
-   <div className="mt-3 space-y-2">
-    {validEdges.map((edge,i)=><div key={edge.from+"-"+edge.to+"-"+i} className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
-     <div className="rounded-xl border border-cyan-100 bg-cyan-50/70 p-3 text-center text-xs font-semibold leading-5 text-slate-800">{labels.get(edge.from)}{stepDetails.get(edge.from)&&<p className="mt-1 text-[10px] font-normal leading-4 text-slate-600">{stepDetails.get(edge.from)}</p>}</div>
-     <span aria-hidden="true" className="text-sm font-bold text-cyan-700">→</span>
-     <div className="rounded-xl border border-teal-100 bg-teal-50/70 p-3 text-center text-xs font-semibold leading-5 text-slate-800">{labels.get(edge.to)}{stepDetails.get(edge.to)&&<p className="mt-1 text-[10px] font-normal leading-4 text-slate-600">{stepDetails.get(edge.to)}</p>}</div>
-    </div>)}
+   <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+    {nodes.filter(node=>labels.has(node.id)).map(node=><button key={node.id} type="button" aria-pressed={selectedFlowNode===node.id} onClick={()=>setActiveFlowNode(node.id)} className={"rounded-xl border p-3 text-left transition-colors "+(selectedFlowNode===node.id?"border-cyan-400 bg-cyan-100/80 ring-2 ring-cyan-100":"border-cyan-100 bg-cyan-50/60 hover:border-cyan-300")}>
+     <span className="block text-xs font-semibold leading-5 text-slate-800">{node.label}</span>
+     <span className="mt-1 block text-[9px] font-semibold text-cyan-800">{selectedFlowNode===node.id?"Tahap dipilih":"Pilih tahap"}</span>
+    </button>)}
+   </div>
+   {selectedFlowNode&&<div role="status" aria-live="polite" className="mt-3 rounded-xl border border-cyan-200 bg-cyan-50/70 p-3">
+    <p className="text-[10px] font-bold tracking-wider text-cyan-900">DETAIL TAHAP TERPILIH</p>
+    <p className="mt-1 text-sm font-bold text-slate-900">{labels.get(selectedFlowNode)}</p>
+    <p className="mt-1 text-xs leading-5 text-slate-700">{nodeDetails.get(selectedFlowNode)||"Detail tahap belum dicantumkan pada data visualisasi ini."}</p>
+   </div>}
+   <div className="mt-3 rounded-xl border border-slate-100 bg-slate-50 p-3">
+    <p className="mb-2 text-[10px] font-bold tracking-wider text-slate-500">HUBUNGAN PROSES</p>
+    <div className="space-y-2">{validEdges.map((edge,i)=><div key={edge.from+"-"+edge.to+"-"+i} className="flex flex-wrap items-center gap-2 text-[11px]">
+     <span className="rounded-lg bg-white px-2.5 py-1.5 font-semibold text-slate-700">{labels.get(edge.from)}</span><span aria-hidden="true" className="font-bold text-cyan-700">→</span><span className="rounded-lg bg-white px-2.5 py-1.5 font-semibold text-slate-700">{labels.get(edge.to)}</span>
+    </div>)}</div>
    </div>
    {isolated.length>0&&<div className="mt-3 border-t border-slate-100 pt-3"><p className="mb-2 text-[10px] font-semibold text-slate-500">Node tanpa relasi yang dinyatakan</p><div className="flex flex-wrap gap-2">{isolated.map(node=><span key={node.id} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-700">{node.label}</span>)}</div></div>}
    <p className="mt-2 text-[10px] leading-5 text-slate-600">{String(data.caption??"")}</p>
@@ -229,6 +245,11 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
   const steps=data.steps as Array<string|{title?:string;label?:string;description?:string;detail?:string;outcome?:string}>;
   const validSteps=steps.filter(step=>typeof step==="string"?step.trim().length>=3:!!(step.title?.trim()||step.label?.trim())&&!!(step.description?.trim()||step.detail?.trim()||step.outcome?.trim()));
   if(validSteps.length<3 || validSteps.length!==steps.length) return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"><b>Alur proses belum lengkap.</b><p className="mt-1">Minimal tiga langkah harus memiliki label dan penjelasan atau hasil yang dapat dibaca.</p></div>;
+  const activeIndex=Math.min(activeFlowStep,steps.length-1);
+  const selectedStep=steps[activeIndex];
+  const selectedTitle=typeof selectedStep==="string"?selectedStep:String(selectedStep.title??selectedStep.label??"Langkah "+(activeIndex+1));
+  const selectedDetail=typeof selectedStep==="string"?"":String(selectedStep.description??selectedStep.detail??"");
+  const selectedOutcome=typeof selectedStep==="string"?"":String(selectedStep.outcome??"");
   return <figure className="mt-4 rounded-2xl border border-cyan-200 bg-white p-3 sm:p-4">
    <figcaption className="text-xs font-bold text-slate-900">{String(data.title??"Alur proses bab")}</figcaption>
    <ol className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -238,7 +259,7 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
      const detail=String(structured?.description??structured?.detail??"");
      const outcome=String(structured?.outcome??"");
      return <li key={i}>
-      <button type="button" aria-pressed={activeFlowStep===i} onClick={()=>setActiveFlowStep(i)} className={"flex w-full items-start gap-3 rounded-xl border p-3 text-left transition-colors "+(activeFlowStep===i?"border-cyan-400 bg-cyan-100/80 ring-2 ring-cyan-100":"border-cyan-100 bg-cyan-50/60 hover:border-cyan-300")}>
+      <button type="button" aria-pressed={activeIndex===i} onClick={()=>setActiveFlowStep(i)} className={"flex w-full items-start gap-3 rounded-xl border p-3 text-left transition-colors "+(activeFlowStep===i?"border-cyan-400 bg-cyan-100/80 ring-2 ring-cyan-100":"border-cyan-100 bg-cyan-50/60 hover:border-cyan-300")}>
        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cyan-700 text-[11px] font-bold text-white">{i+1}</span>
        <div className="min-w-0 pt-0.5"><div className="text-xs font-semibold leading-5 text-slate-800">{heading}</div>
         {detail&&<p className="mt-1 text-[11px] leading-5 text-slate-600">{detail}</p>}
@@ -248,6 +269,12 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
      </li>;
     })}
    </ol>
+   <div role="status" aria-live="polite" className="mt-3 rounded-xl border border-cyan-200 bg-cyan-50/70 p-3">
+    <p className="text-[10px] font-bold tracking-wider text-cyan-900">LANGKAH TERPILIH · {activeIndex+1}/{steps.length}</p>
+    <p className="mt-1 text-sm font-bold text-slate-900">{selectedTitle}</p>
+    {selectedDetail&&<p className="mt-1 text-xs leading-5 text-slate-700">{selectedDetail}</p>}
+    {selectedOutcome&&<p className="mt-2 rounded-lg bg-white px-2.5 py-2 text-[11px] leading-5 text-cyan-900"><b>Hasil yang diharapkan:</b> {selectedOutcome}</p>}
+   </div>
    <p className="mt-2 text-[10px] leading-5 text-slate-600">{String(data.caption??"")}</p>
   </figure>;
  }
@@ -384,6 +411,7 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
  const [assessments,setAssessments]=useState<Assessment[]>([]);
  const [selected,setSelected]=useState<Course|null>(null);
  const [chapters,setChapters]=useState<Chapter[]>([]);
+ const [chaptersLoading,setChaptersLoading]=useState(false);
  const [activeChapter,setActiveChapter]=useState<Chapter|null>(null);
  const [chapterSources,setChapterSources]=useState<ChapterSource[]>([]);
  const [chapterProgress,setChapterProgress]=useState<string[]>([]);
@@ -407,20 +435,37 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
   setLoading(false);
  } void load();return()=>{alive=false}},[client,semester,userId]);
  useEffect(()=>{let alive=true;async function loadChapters(){
-  if(!client||!selected){setChapters([]);setActiveChapter(null);setChapterSources([]);return;}
-  const {data,error}=await client.from("retail_course_chapters").select("id,document_id,chapter_number,title,learning_objectives,content,key_terms,case_study,exercises,simulation,visualization,publication_status").eq("document_id",selected.id).eq("publication_status","published").order("chapter_number");
-  if(!alive)return;
-  if(error){setError("Struktur 16 bab belum dapat dimuat: "+error.message);return;}
-  const rows=(data??[]) as Chapter[];setChapters(rows);
-  const current=rows.find(x=>x.id===activeChapter?.id)??rows[0]??null;setActiveChapter(current);
-  if(rows.length){const {data:refs}=await client.from("retail_course_sources").select("id,chapter_id,source_type,title,authors,publication,publication_year,doi,url,citation,access_note").in("chapter_id",rows.map(x=>x.id));if(alive)setChapterSources((refs??[]) as ChapterSource[]);}
-  const [{data:progress},{data:auditRows}] = await Promise.all([
-   client.from("retail_learning_chapter_progress").select("chapter_id,status").eq("user_id",userId).in("chapter_id",rows.map(x=>x.id)),
-   client.from("retail_course_chapter_quality_status").select("chapter_id,semantic_status").in("chapter_id",rows.map(x=>x.id))
-  ]);
-  if(alive){
-   setChapterProgress((progress??[]).filter((x:any)=>x.status==="completed").map((x:any)=>x.chapter_id));
-   setChapterAuditStatuses(Object.fromEntries((auditRows??[]).map((x:any)=>[x.chapter_id,x.semantic_status])));
+  setChapters([]);
+  setActiveChapter(null);
+  setChapterSources([]);
+  setChapterProgress([]);
+  setChapterAuditStatuses({});
+  if(!client||!selected){setChaptersLoading(false);return;}
+  setChaptersLoading(true);
+  setError("");
+  try{
+   const {data,error:chapterError}=await client.from("retail_course_chapters").select("id,document_id,chapter_number,title,learning_objectives,content,key_terms,case_study,exercises,simulation,visualization,publication_status").eq("document_id",selected.id).eq("publication_status","published").order("chapter_number");
+   if(!alive)return;
+   if(chapterError){setError("Struktur 16 bab belum dapat dimuat: "+chapterError.message);return;}
+   const rows=(data??[]) as Chapter[];
+   setChapters(rows);
+   setActiveChapter(rows[0]??null);
+   const chapterIds=rows.map(row=>row.id);
+   if(chapterIds.length===0)return;
+   const [refsResult,progressResult,auditResult]=await Promise.all([
+    client.from("retail_course_sources").select("id,chapter_id,source_type,title,authors,publication,publication_year,doi,url,citation,access_note").in("chapter_id",chapterIds),
+    client.from("retail_learning_chapter_progress").select("chapter_id,status").eq("user_id",userId).in("chapter_id",chapterIds),
+    client.from("retail_course_chapter_quality_status").select("chapter_id,semantic_status").in("chapter_id",chapterIds)
+   ]);
+   if(!alive)return;
+   if(refsResult.error||progressResult.error||auditResult.error)setError("Sebagian referensi, progres, atau status audit bab belum dapat dimuat.");
+   setChapterSources((refsResult.data??[]) as ChapterSource[]);
+   setChapterProgress((progressResult.data??[]).filter((row:any)=>row.status==="completed").map((row:any)=>row.chapter_id));
+   setChapterAuditStatuses(Object.fromEntries((auditResult.data??[]).map((row:any)=>[row.chapter_id,row.semantic_status])));
+  }catch{
+   if(alive)setError("Koneksi struktur bab gagal. Pilih ulang mata kuliah untuk mencoba kembali.");
+  }finally{
+   if(alive)setChaptersLoading(false);
   }
  }void loadChapters();return()=>{alive=false}},[client,selected?.id,userId]);
  const filtered=useMemo(()=>courses.filter(c=>!query||c.title.toLowerCase().includes(query.toLowerCase())),[courses,query]);
@@ -501,6 +546,8 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
      <div className="my-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-6"><FormattedLesson content={selected.content}/></div>
      <section className="my-5 rounded-2xl border border-blue-100 bg-white p-4">
       <div className="flex flex-wrap items-center justify-between gap-2"><div><div className="text-[10px] font-bold tracking-[.15em] text-blue-700">STRUKTUR KURIKULUM</div><h4 className="mt-1 text-sm font-bold text-slate-900">16 Bab Pembelajaran</h4><p className="mt-1 text-[10px] text-slate-500">Jumlah ini hanya menunjukkan naskah tersimpan, bukan kelulusan audit mutu, kesesuaian topik, visualisasi, atau kelengkapan evaluasi.</p></div><span className="rounded-full bg-blue-50 px-3 py-1 text-[10px] font-semibold text-blue-800">{chapters.filter(ch=>ch.content.trim().length>0).length}/16 bab memiliki naskah</span></div>
+      {chaptersLoading&&<div role="status" aria-live="polite" className="mt-4 rounded-xl border border-blue-100 bg-blue-50 px-3 py-3 text-xs text-blue-800">Memuat 16 bab dan status audit…</div>}
+      {!chaptersLoading&&chapters.length===0&&<div role="status" className="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-xs text-slate-600">Belum ada bab berstatus published pada mata kuliah ini.</div>}
       <div className="mt-4 grid gap-2 sm:grid-cols-2">{chapters.map(ch=><button key={ch.id} onClick={()=>setActiveChapter(ch)} className={"rounded-xl border p-3 text-left "+(activeChapter?.id===ch.id?"border-blue-400 bg-blue-50":"border-slate-200 bg-white hover:bg-slate-50")}><div className="flex items-center gap-2"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[10px] font-bold text-slate-600">{String(ch.chapter_number).padStart(2,"0")}</span><span className="min-w-0 flex-1 text-xs font-semibold text-slate-800">{ch.title.replace(/^Bab [0-9]+ — /,"")}</span><span className="text-[9px] text-amber-700">{chapterProgress.includes(ch.id)?"Selesai":chapterAuditStatuses[ch.id]==="audited_pass"?"Audit pass":chapterAuditStatuses[ch.id]==="needs_revision"?"Perlu revisi": "Audit pending"}</span></div></button>)}</div>
       {activeChapter&&<div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4"><div className="text-[10px] font-bold tracking-wider text-blue-700">BAB {activeChapter.chapter_number} · {activeChapter.publication_status.toUpperCase()}</div><h5 className="mt-1 text-sm font-bold text-slate-900">{activeChapter.title}</h5><div className="mt-3"><p className="text-[10px] font-bold text-slate-600">Capaian pembelajaran</p><ul className="mt-2 list-disc space-y-1 pl-4 text-xs leading-5 text-slate-600">{activeChapter.learning_objectives.map((o,i)=><li key={i}>{o}</li>)}</ul></div><div className="mt-4 rounded-xl border border-cyan-100 bg-cyan-50/40 p-3"><p className="text-[10px] font-bold tracking-wider text-cyan-800">BELAJAR DENGAN VISUAL & PRAKTIK</p><p className="mt-1 text-xs leading-5 text-slate-600">Pahami alur konsep, coba lab interaktif, lalu uji pemahaman dengan studi kasus dan quick check.</p></div>{activeChapter.content.trim()&&chapterTextMatchesTitle(activeChapter)?<><ChapterVisualization data={activeChapter.visualization}/><div className="mt-4 rounded-lg bg-white p-3"><FormattedLesson content={activeChapter.content}/></div></>:<><div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><b>Judul awal naskah belum cocok dengan judul bab.</b><p className="mt-1">Naskah tetap ditampilkan agar tidak hilang dari proses belajar. Visual dan kartu istilah ditahan sampai kecocokan materi diverifikasi.</p></div><div className="mt-4 rounded-lg bg-white p-3"><FormattedLesson content={activeChapter.content}/></div></>}
 
