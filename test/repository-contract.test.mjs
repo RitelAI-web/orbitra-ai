@@ -804,3 +804,12 @@ test("3D simulator aborts capacity expansion when safe bounds or journal validat
   assert.match(simulator, /Jurnal ekspansi tidak valid; kas dan kapasitas tidak berubah/);
   assert.match(simulator, /if\(ledger===game\.ledger\)\{setNotice/);
 });
+
+
+test("academy visualization renderer accepts both persisted kind and type discriminators", async () => {
+  const renderer = await read("src/components/LearningCenter.tsx");
+  assert.match(renderer, /const visualType = String\(data\.kind \?\? data\.type \?\? ""\)/);
+  for (const kind of ["customer_journey", "process_flow", "dashboard", "audience_matrix", "editing_checklist", "argument_map", "fishbone"]) {
+    assert.ok(renderer.includes(`visualType===\"${kind}\"`) || renderer.includes(`visualType === \"${kind}\"`), `Missing renderer branch: ${kind}`);
+  }
+});
