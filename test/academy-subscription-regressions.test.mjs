@@ -21,9 +21,7 @@ test("Academy clears prior-course state and exposes an explicit loading state wh
 test("Academy process-flow graph and linear views expose selectable steps and announced detail panels", async () => {
   const source = await read("src/components/LearningCenter.tsx");
 
-  assert.match(source, /const \[activeFlowNode,setActiveFlowNode\]=useState<string>\(" "\)/.test(source)
-    ? /const \[activeFlowNode,setActiveFlowNode\]/
-    : /const \[activeFlowNode,setActiveFlowNode\]=useState<string>\(" "\)/);
+  assert.match(source, /const \\[activeFlowNode,setActiveFlowNode\\]=useState<string>\\(\"\"\\)/);
   assert.match(source, /aria-pressed=\{selectedFlowNode===node\.id\}/);
   assert.match(source, /onClick=\{\(\)=>setActiveFlowNode\(node\.id\)\}/);
   assert.match(source, /DETAIL TAHAP TERPILIH/);
