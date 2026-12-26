@@ -714,7 +714,9 @@ test("3D simulator ledger rejects fractional and unsafe integer journal amounts"
   assert.match(simulator, /Number\.isSafeInteger\(credit\)/);
   assert.match(simulator, /line\.accountCode\.trim\(\)\.length>0/);
   assert.match(simulator, /line\.accountName\.trim\(\)\.length>0/);
-  assert.match(simulator, /new Set\(accountCodes\)\.size===accountCodes\.length/);
+  assert.doesNotMatch(simulator, /new Set\(accountCodes\)/);
+  assert.match(simulator, /if\(ledger===game\.ledger\)\{setActivityFeedback\("Jurnal bonus tidak valid/);
+  assert.match(simulator, /if\(ledger===game\.ledger\)\{setNotice\("Jurnal operasional tidak valid/);
 });
 
 
