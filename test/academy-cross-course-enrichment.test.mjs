@@ -20,6 +20,6 @@ test("cross-course enrichment adds evidence-based supplier operations and FX dec
   assert.match(migration, /jsonb_build_object\(\s*'kind'\s*,\s*'process_flow'/);
   assert.match(migration, /jsonb_build_object\(\s*'kind'\s*,\s*'argument_map'/);
   assert.match(migration, /publication_status = 'review'/);
-  assert.match(migration, /semantic_status='needs_revision'/);
+  assert.match(migration, /semantic_status\s*=\s*'needs_revision'/);
   assert.doesNotMatch(migration, /semantic_status\s*=\s*'pass'/i);
 });
