@@ -17,8 +17,8 @@ test("cross-course enrichment adds evidence-based supplier operations and FX dec
     "eksposur bersih",
     "trigger risiko"
   ]) assert.ok(migration.includes(topic), `Missing topic-specific content: ${topic}`);
-  assert.match(migration, /jsonb_build_object\('kind','process_flow'/);
-  assert.match(migration, /jsonb_build_object\('kind','argument_map'/);
+  assert.match(migration, /jsonb_build_object\(\s*'kind'\s*,\s*'process_flow'/);
+  assert.match(migration, /jsonb_build_object\(\s*'kind'\s*,\s*'argument_map'/);
   assert.match(migration, /publication_status = 'review'/);
   assert.match(migration, /semantic_status='needs_revision'/);
   assert.doesNotMatch(migration, /semantic_status\s*=\s*'pass'/i);
