@@ -259,7 +259,7 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
      const detail=String(structured?.description??structured?.detail??"");
      const outcome=String(structured?.outcome??"");
      return <li key={i}>
-      <button type="button" aria-pressed={activeIndex===i} onClick={()=>setActiveFlowStep(i)} className={"flex w-full items-start gap-3 rounded-xl border p-3 text-left transition-colors "+(activeFlowStep===i?"border-cyan-400 bg-cyan-100/80 ring-2 ring-cyan-100":"border-cyan-100 bg-cyan-50/60 hover:border-cyan-300")}>
+      <button type="button" aria-pressed={activeIndex===i} onClick={()=>setActiveFlowStep(i)} className={"flex w-full items-start gap-3 rounded-xl border p-3 text-left transition-colors "+(activeIndex===i?"border-cyan-400 bg-cyan-100/80 ring-2 ring-cyan-100":"border-cyan-100 bg-cyan-50/60 hover:border-cyan-300")}>
        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cyan-700 text-[11px] font-bold text-white">{i+1}</span>
        <div className="min-w-0 pt-0.5"><div className="text-xs font-semibold leading-5 text-slate-800">{heading}</div>
         {detail&&<p className="mt-1 text-[11px] leading-5 text-slate-600">{detail}</p>}
@@ -423,16 +423,25 @@ export default function LearningCenter({client, userId}:{client:SupabaseClient|n
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
  useEffect(()=>{let alive=true; async function load(){
+  setSelected(null);
+  setCourses([]);
+  setAssessments([]);
   if(!client){setError("Database belum dikonfigurasi.");setLoading(false);return;}
   setLoading(true);
-  const [{data:docs,error:de},{data:asData,error:ae}] = await Promise.all([
-   client.from("retail_knowledge_documents").select("id,title,summary,content,publication_status").eq("content_kind","course_material").like("title",`Semester ${semester} —%`).order("title"),
-   client.from("retail_learning_assessments").select("id,document_id,title,questions,passing_score")
-  ]);
-  if(!alive)return;
-  if(de||ae)setError("Materi atau evaluasi belum dapat dimuat. Periksa izin tabel dan koneksi.");
-  else {setCourses((docs??[]) as Course[]);setAssessments((asData??[]) as Assessment[]);setSelected(null);setError("");}
-  setLoading(false);
+  setError("");
+  try{
+   const [{data:docs,error:de},{data:asData,error:ae}] = await Promise.all([
+    client.from("retail_knowledge_documents").select("id,title,summary,content,publication_status").eq("content_kind","course_material").like("title",`Semester ${semester} —%`).order("title"),
+    client.from("retail_learning_assessments").select("id,document_id,title,questions,passing_score")
+   ]);
+   if(!alive)return;
+   if(de||ae)setError("Materi atau evaluasi belum dapat dimuat. Periksa izin tabel dan koneksi.");
+   else {setCourses((docs??[]) as Course[]);setAssessments((asData??[]) as Assessment[]);}
+  }catch{
+   if(alive)setError("Koneksi materi atau evaluasi gagal. Coba muat ulang semester ini.");
+  }finally{
+   if(alive)setLoading(false);
+  }
  } void load();return()=>{alive=false}},[client,semester,userId]);
  useEffect(()=>{let alive=true;async function loadChapters(){
   setChapters([]);
