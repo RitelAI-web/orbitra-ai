@@ -829,20 +829,20 @@ test("Android emulator smoke test waits for package, settings, and boot-animatio
 
 test("subscription entitlements keep plan catalog readable and organization subscriptions tenant-scoped", async () => {
   const migration = await read("supabase/migrations/20261221080000_add_organization_subscription_entitlements.sql");
-  assert.match(migration, /ALTER TABLE public\\.retail_subscription_plans ENABLE ROW LEVEL SECURITY/);
-  assert.match(migration, /ALTER TABLE public\\.retail_organization_subscriptions ENABLE ROW LEVEL SECURITY/);
-  assert.match(migration, /private\\.is_org_member/);
-  assert.match(migration, /private\\.has_org_role/);
-  assert.match(migration, /REVOKE ALL ON public\\.retail_organization_subscriptions FROM anon, authenticated/);
-  assert.match(migration, /GRANT SELECT ON public\\.retail_subscription_plans TO authenticated/);
+  assert.match(migration, /ALTER TABLE public\.retail_subscription_plans ENABLE ROW LEVEL SECURITY/);
+  assert.match(migration, /ALTER TABLE public\.retail_organization_subscriptions ENABLE ROW LEVEL SECURITY/);
+  assert.match(migration, /private\.is_org_member/);
+  assert.match(migration, /private\.has_org_role/);
+  assert.match(migration, /REVOKE ALL ON public\.retail_organization_subscriptions FROM anon, authenticated/);
+  assert.match(migration, /GRANT SELECT ON public\.retail_subscription_plans TO authenticated/);
 });
 
 test("ledger journal entries remain readable only through an authorized organization journal", async () => {
   const migration = await read("supabase/migrations/20261221070000_add_double_entry_retail_ledger.sql");
   assert.match(migration, /CREATE POLICY retail_ledger_journals_member_read/);
-  assert.match(migration, /private\\.is_org_member\\(organization_id\\)/);
+  assert.match(migration, /private\.is_org_member\(organization_id\)/);
   assert.match(migration, /CREATE POLICY retail_ledger_entries_member_read/);
-  assert.match(migration, /WHERE j\\.id = journal_id/);
-  assert.match(migration, /private\\.is_org_member\\(j\\.organization_id\\)/);
+  assert.match(migration, /WHERE j\.id = journal_id/);
+  assert.match(migration, /private\.is_org_member\(j\.organization_id\)/);
   assert.match(migration, /DEFERRABLE INITIALLY DEFERRED/);
 });
