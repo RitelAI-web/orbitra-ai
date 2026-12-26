@@ -11,7 +11,7 @@ test("cross-course enrichment adds evidence-based supplier operations and FX dec
   for (const topic of [
     "OTIF = 31/40",
     "Total landed cost",
-    "Pemasok cadangan",
+    "pemasok cadangan",
     "Neraca pembayaran",
     "USD 20.000",
     "eksposur bersih",
