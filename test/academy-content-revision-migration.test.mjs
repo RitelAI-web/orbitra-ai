@@ -16,4 +16,10 @@ test("cross-course Academy revisions are reproducible and do not self-approve re
   assert.match(migration, /simulation =/);
   assert.match(migration, /updated_at = now\(\)/);
   assert.doesNotMatch(migration, /semantic_status\s*=|publication_status\s*=/i);
+
+  const auditMigration = await readFile(new URL("../supabase/migrations/20261226210758_annotate_academy_content_revision_pending_review.sql", import.meta.url), "utf8");
+  assert.match(auditMigration, /semantic_status='needs_revision'/);
+  assert.match(auditMigration, /This is not a PASS decision/);
+  assert.doesNotMatch(auditMigration, /SET semantic_status\s*=/i);
+  assert.doesNotMatch(auditMigration, /audited_at\s*=/i);
 });
