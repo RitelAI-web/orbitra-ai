@@ -23,7 +23,7 @@ test("Academy clears prior-course state and exposes an explicit loading state wh
   assert.match(loader, /setChaptersLoading\(true\)/);
   assert.match(loader, /finally\s*\{[\s\S]*setChaptersLoading\(false\)/);
   assert.match(source, /chaptersLoading&&<div role="status" aria-live="polite"/);
-  assert.match(source, /!chaptersLoading&&chapters\.length===0/);
+  assert.match(source, /!chaptersLoading&&chapters\.length===0&&!error/);
 });
 
 test("Academy process-flow graph and linear views expose selectable steps and announced detail panels", async () => {
