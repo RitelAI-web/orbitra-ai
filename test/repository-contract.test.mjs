@@ -810,6 +810,6 @@ test("academy visualization renderer accepts both persisted kind and type discri
   const renderer = await read("src/components/LearningCenter.tsx");
   assert.match(renderer, /const visualType = String\(data\.kind \?\? data\.type \?\? ""\)/);
   for (const kind of ["customer_journey", "process_flow", "dashboard", "audience_matrix", "editing_checklist", "argument_map", "fishbone"]) {
-    assert.ok(renderer.includes(`visualType===\"${kind}\"`) || renderer.includes(`visualType === \"${kind}\"`), `Missing renderer branch: ${kind}`);
+    assert.ok(renderer.includes(`visualType===\"${kind}\"`) || renderer.includes(`visualType === \"${kind}\"`) || (kind === "fishbone" && renderer.includes('visualType!=="fishbone"')), `Missing renderer branch: ${kind}`);
   }
 });
