@@ -784,3 +784,12 @@ test("3D simulator rejects unsafe restock quantities and refuses sales that cann
   assert.match(simulator, /!Number\.isSafeInteger\(game\.cash\+product\.price\)/);
   assert.match(simulator, /!Number\.isSafeInteger\(qty\)\|\|qty<=0/);
 });
+
+
+test("3D simulator aborts restock, hiring, and marketing when journal validation fails", async () => {
+  const simulator = await read("src/components/RetailTycoonGame.tsx");
+  assert.match(simulator, /Jurnal restok tidak valid; transaksi dibatalkan tanpa mengubah kas atau stok/);
+  assert.match(simulator, /Jurnal biaya pegawai tidak valid; rekrutmen dibatalkan/);
+  assert.match(simulator, /Jurnal pemasaran tidak valid; kampanye dibatalkan/);
+  assert.equal((simulator.match(/if\(ledger===game\.ledger\)/g) ?? []).length >= 4, true);
+});
