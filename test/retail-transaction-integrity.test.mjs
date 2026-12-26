@@ -22,7 +22,7 @@ test("live POS transaction remains atomic across sale, stock movements, and defe
   assert.match(ledger, /UNIQUE \(organization_id, source_type, source_id\)/);
   assert.match(ledger, /v_debit <> v_credit/);
   assert.match(ledger, /private\.has_org_role\(NEW\.organization_id/);
-  assert.match(ledger, /JOIN public\.products p ON p\.id=NEW\.product_id AND p\.organization_id=s\.organization_id/);
+  assert.match(ledger, /JOIN public\.products p\s+ON p\.id=NEW\.product_id AND p\.organization_id=s\.organization_id/);
 
   assert.match(hardening, /REVOKE ALL ON FUNCTION public\.complete_retail_sale\(uuid, uuid, jsonb, text, text\) FROM PUBLIC, anon/);
   assert.match(hardening, /GRANT EXECUTE ON FUNCTION public\.complete_retail_sale\(uuid, uuid, jsonb, text, text\) TO authenticated/);
