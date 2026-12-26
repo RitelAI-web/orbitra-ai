@@ -797,8 +797,8 @@ test("3D simulator aborts restock, hiring, and marketing when journal validation
 
 test("3D simulator aborts capacity expansion when safe bounds or journal validation fail", async () => {
   const simulator = await read("src/components/RetailTycoonGame.tsx");
-  assert.match(simulator, /!Number\\.isSafeInteger\\(fee\\)\\|\\|fee<=0/);
-  assert.match(simulator, /!Number\\.isSafeInteger\\(game\\.capacity\\+1\\)/);
+  assert.match(simulator, /!Number\.isSafeInteger\(fee\)\|\|fee<=0/);
+  assert.match(simulator, /!Number\.isSafeInteger\(game\.capacity\+1\)/);
   assert.match(simulator, /Jurnal ekspansi tidak valid; kas dan kapasitas tidak berubah/);
-  assert.match(simulator, /if\\(ledger===game\\.ledger\\)\\{setNotice/);
+  assert.match(simulator, /if\(ledger===game\.ledger\)\{setNotice/);
 });
