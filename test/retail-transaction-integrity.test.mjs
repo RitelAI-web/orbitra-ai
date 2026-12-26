@@ -18,7 +18,7 @@ test("live POS transaction remains atomic across sale, stock movements, and defe
   assert.doesNotMatch(generatedLineTotal, /INSERT INTO public\.sale_items\([^)]*line_total/);
 
   assert.match(ledger, /CREATE CONSTRAINT TRIGGER retail_ledger_entries_balance_check[\s\S]*?DEFERRABLE INITIALLY DEFERRED/);
-  assert.match(ledger, /CREATE CONSTRAINT TRIGGER retail_sales_post_ledger[\s\S]*?DEFERRABLE INITIALLY DEFERRED/);
+  assert.match(ledger, /CREATE TRIGGER retail_sales_post_ledger\s+AFTER INSERT ON public\.sales\s+FOR EACH ROW EXECUTE FUNCTION private\.post_retail_sale_journal\(\)/);
   assert.match(ledger, /UNIQUE \(organization_id, source_type, source_id\)/);
   assert.match(ledger, /v_debit <> v_credit/);
   assert.match(ledger, /private\.has_org_role\(NEW\.organization_id/);
