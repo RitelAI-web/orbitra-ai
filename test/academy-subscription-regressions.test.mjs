@@ -11,6 +11,14 @@ test("Academy clears prior-course state and exposes an explicit loading state wh
   assert.ok(start >= 0 && end > start, "chapter loader should be present");
   const loader = source.slice(start, end);
 
+  const courseStart = source.indexOf("useEffect(()=>{let alive=true; async function load(){", source.indexOf("export default function LearningCenter"));
+  const courseEnd = source.indexOf("useEffect(()=>{let alive=true;async function loadChapters()", courseStart);
+  assert.ok(courseStart >= 0 && courseEnd > courseStart, "semester loader should be present");
+  const courseLoader = source.slice(courseStart, courseEnd);
+  assert.match(courseLoader, /setSelected\(null\);[\s\S]*setCourses\(\[\]\);[\s\S]*setAssessments\(\[\]\);/);
+  assert.match(courseLoader, /catch\s*\{/);
+  assert.match(courseLoader, /finally\s*\{[\s\S]*setLoading\(false\)/);
+
   assert.match(loader, /setChapters\(\[\]\);[\s\S]*setActiveChapter\(null\);[\s\S]*setChapterSources\(\[\]\);/);
   assert.match(loader, /setChaptersLoading\(true\)/);
   assert.match(loader, /finally\s*\{[\s\S]*setChaptersLoading\(false\)/);
