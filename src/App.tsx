@@ -75,7 +75,12 @@ function App() {
     const client = supabase;
     let deepLinkListener: { remove: () => Promise<void> } | undefined;
     const notifyOAuthFailure = (message: string) => window.dispatchEvent(new CustomEvent("orbitra:oauth-failed", { detail: message }));
+    // Android may deliver the same OAuth deep link through both appUrlOpen and getLaunchUrl.
+    // Guard by the exact callback URL so the one-time authorization code is exchanged only once.
+    const handledOAuthCallbacks = new Set<string>();
     const handleOAuthCallback = async (url: string) => {
+      if (handledOAuthCallbacks.has(url)) return;
+      handledOAuthCallbacks.add(url);
       try {
         const callback = new URL(url);
         if (callback.protocol !== "com.orbitra.ai:" || callback.hostname !== "login-callback") return;
