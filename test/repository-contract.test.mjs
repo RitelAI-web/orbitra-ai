@@ -772,3 +772,15 @@ test("3D simulator sanitizes malformed persisted ledger lines during restore", a
   assert.match(simulator, /Number\.isSafeInteger\(line\.credit\)/);
   assert.match(simulator, /line\.accountCode\.trim\(\)\.length>0/);
 });
+
+
+test("3D simulator rejects unsafe restock quantities and refuses sales that cannot be journaled", async () => {
+  const simulator = await read("src/components/RetailTycoonGame.tsx");
+  assert.match(simulator, /!Number\.isSafeInteger\(quantity\)\|\|quantity<1/);
+  assert.match(simulator, /!Number\.isSafeInteger\(product\.cost\)\|\|product\.cost<=0/);
+  assert.match(simulator, /!Number\.isSafeInteger\(total\)\|\|total<=0/);
+  assert.match(simulator, /if\(ledger===game\.ledger\)return false/);
+  assert.match(simulator, /!Number\.isSafeInteger\(product\.price\)\|\|product\.price<=0/);
+  assert.match(simulator, /!Number\.isSafeInteger\(game\.cash\+product\.price\)/);
+  assert.match(simulator, /!Number\.isSafeInteger\(qty\)\|\|qty<=0/);
+});
