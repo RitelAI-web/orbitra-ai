@@ -58,3 +58,9 @@ The run 15 commits are newer and require a deployment/CI result check. Browser-l
 - Corrected the assertion list to match the catalog's bare relation names in commit `725e229e253234833dbf21efbb0c3220d424c981`.
 - Android APK download workflow run `52100808715` was still running tests when inspected. Its final result was not yet available.
 - A fresh workflow result for the correction commit had not appeared at the time this checkpoint was updated.
+
+## Follow-up regression isolation
+- The two Android workflows triggered from the earlier test commit both failed at the same run 15 assertion before build steps. The failing assertion expected schema-qualified relation names, but the diagnostic query uses `pg_class.relname` values, which are unqualified catalog names.
+- The assertion list was corrected in `725e229e253234833dbf21efbb0c3220d424c981`.
+- Added a standalone regression test for catalog relation-name coverage in `c4b62c7d112d4d64de037f0eaca028cc38c15a54` to force a fresh repository test run. A new workflow run was not returned by the GitHub Actions lookup at the last check; corrected tests are therefore not yet reported as passing.
+- Deployment `dpl_HH2CHjCHKTPdgrhrQBAyBzss8J8D` for commit `f90f4de698ae521567c531c5f868f41e036ebfb8` remained QUEUED at last check.
