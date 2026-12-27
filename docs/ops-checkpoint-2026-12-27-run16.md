@@ -40,3 +40,11 @@ Only GitHub repository RitelAI-web/orbitra-ai, Supabase project drkfrxudxepyyoml
 - Tenant cross-organization adversarial tests and real Google OAuth account round-trip remain unproven.
 - Android signed release and direct downloadable .apk blocked by missing signing secrets.
 - CI and Vercel build still running at checkpoint.
+
+## Delivery refresh — 2026-12-27 20:19 Asia/Jakarta
+- Android build run 52114764880: npm install and repository contract tests SUCCESS; web build SUCCESS; Android project generation, OAuth deep-link registration, Capacitor sync and signing-configuration step SUCCESS; APK build still IN_PROGRESS.
+- Android APK workflow run 52114764917: npm test SUCCESS; web build SUCCESS; Android generation and OAuth deep-link registration SUCCESS; branding step IN_PROGRESS.
+- Production deployment for code/test commit 21ab86f6592bd5b7e339834dcefb012e6c285a8b: dpl_GJwY16UAFaJbymbk7hqfqQSfAf81, https://orbitra-9x8ekydlb-adilesmana1207-3280.vercel.app, BUILDING.
+- Production deployment for checkpoint commit 3cd8b2a470c9d85c022f4eed652c054f20e73f1e: dpl_CWpG5dhNu6RN68FDv2c2fX88gNLC, https://orbitra-mxsb09zf8-adilesmana1207-3280.vercel.app, QUEUED.
+- Browser fetch of the first deployment URL returned an inaccessible URL error; no production browser smoke test claimed.
+- Latest source change adds expense write locking and integer rupiah validation in FinanceAnalytics; regression test committed at 21ab86f6592bd5b7e339834dcefb012e6c285a8b.
