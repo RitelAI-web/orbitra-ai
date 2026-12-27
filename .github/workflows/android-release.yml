@@ -212,22 +212,20 @@ jobs:
             echo "release_signing=false" >> "$GITHUB_OUTPUT"
             echo "Signing secrets not configured; emulator validation will use debug APK and no distributable release will be published."
           fi
-      - name: Summarize Android release readiness
+      - name: Summarize Android signing readiness
         if: always()
         env:
           RELEASE_SIGNING: ${{ steps.signing.outputs.release_signing }}
-          APK_BUILD_TYPE: ${{ steps.apk.outputs.build_type }}
         run: |
           {
             echo "## ORBITRA Android release readiness"
-            if [ "$RELEASE_SIGNING" = "true" ] && [ "$APK_BUILD_TYPE" = "release" ]; then
+            if [ "$RELEASE_SIGNING" = "true" ]; then
               echo "- Signing configuration: complete"
-              echo "- APK build type: signed release"
-              echo "- Signed APK/AAB verification and direct publication are required downstream."
+              echo "- APK build and signature verification: evaluated by downstream build steps."
+              echo "- GitHub Release publication occurs only after signed APK/AAB verification."
             else
               echo "- Signing configuration: **not configured**"
-              echo "- APK build type: debug validation only"
-              echo "- No distributable release APK is published."
+              echo "- Build mode: debug validation only; no distributable release APK is published."
               echo "- Owner/admin action required: configure all four repository secrets:"
               echo "  - ORBITRA_ANDROID_KEYSTORE_BASE64"
               echo "  - ORBITRA_ANDROID_KEYSTORE_PASSWORD"
