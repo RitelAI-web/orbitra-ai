@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const source = readFileSync(new URL("../src/components/RetailPOS.tsx", import.meta.url), "utf8");
-const match = source.match(/function hasSafeCartTotal\(items:Cart\[\]\)\{([\s\S]*?)\n\}/);
+const match = source.match(/function hasSafeCartTotal\(items:Cart\[\]\)\{([^\n]*)\}/);
 assert.ok(match, "RetailPOS must expose the pure safe-cart validation contract");
 
 const hasSafeCartTotal = new Function("items", match[1]);
