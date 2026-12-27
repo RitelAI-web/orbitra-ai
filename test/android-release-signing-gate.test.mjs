@@ -21,7 +21,15 @@ test("Android release publication is gated on all four signing secrets", () => {
 });
 
 test("unsigned debug output cannot be published as a signed release", () => {
-  assert.match(workflow, /if: steps\.signing\.outputs\.release_signing == 'true'[\s\S]{0,500}Publish direct signed APK download/);
-  assert.match(workflow, /if: steps\.signing\.outputs\.release_signing == 'true'[\s\S]{0,500}softprops\/action-gh-release@v2/);
-  assert.match(workflow, /if: steps\.signing\.outputs\.release_signing == 'true'[\s\S]{0,500}Verify signed APK/);
+  const guardedStep = (label) => {
+    const index = workflow.indexOf(label);
+    assert.notEqual(index, -1, `missing workflow step: ${label}`);
+    const prefix = workflow.slice(Math.max(0, index - 1800), index);
+    assert.match(prefix, /if:\\s*steps\\.signing\\.outputs\\.release_signing\\s*==\\s*['"]true['"]/,
+      `step is not gated on successful release signing: ${label}`);
+  };
+
+  guardedStep("Publish direct signed APK download");
+  guardedStep("Verify signed APK");
+  guardedStep("softprops/action-gh-release@v2");
 });
