@@ -35,3 +35,15 @@ test("unsigned debug output cannot be published as a signed release", () => {
   guardedStep("Verify signed APK when release signing is configured");
   guardedStep("softprops/action-gh-release@v2");
 });
+
+test("Android readiness summary does not read APK outputs before the APK build step", () => {
+  const start = workflow.indexOf("      - name: Summarize Android signing readiness");
+  assert.notEqual(start, -1, "missing signing readiness summary");
+  const end = workflow.indexOf("\n      - name:", start + 1);
+  const summary = workflow.slice(start, end === -1 ? workflow.length : end);
+  assert.doesNotMatch(summary, /steps\\.apk\\.outputs/);
+  assert.match(summary, /Signing configuration: complete/);
+  assert.match(summary, /Build mode: debug validation only/);
+  assert.ok(workflow.indexOf("      - name: Build installable Android APK") > start,
+    "APK build must remain downstream of the signing configuration summary");
+});
