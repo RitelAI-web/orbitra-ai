@@ -52,3 +52,9 @@ The run 15 commits are newer and require a deployment/CI result check. Browser-l
   - URL `https://orbitra-akwf2wuqz-adilesmana1207-3280.vercel.app`
   - Initial state `INITIALIZING`.
 - The last fully inspected deployment from the previous checkpoint is READY at `dpl_GJs4TLcTytU6X63AS8tQH7MaCPhA`, but it predates run 15 changes.
+
+## CI diagnosis and correction
+- Android build workflow run `52100808640` failed in the repository contract tests: the new diagnostic test expected fully-qualified strings such as `public.organizations`, while the SQL's catalog predicate correctly lists `pg_class.relname` values without schema prefixes. The failure was in the test assertion, not in the SQL query or application.
+- Corrected the assertion list to match the catalog's bare relation names in commit `725e229e253234833dbf21efbb0c3220d424c981`.
+- Android APK download workflow run `52100808715` was still running tests when inspected. Its final result was not yet available.
+- A fresh workflow result for the correction commit had not appeared at the time this checkpoint was updated.
