@@ -25,7 +25,7 @@ test("unsigned debug output cannot be published as a signed release", () => {
     const index = workflow.indexOf(label);
     assert.notEqual(index, -1, `missing workflow step: ${label}`);
     const prefix = workflow.slice(Math.max(0, index - 1800), index);
-    assert.match(prefix, /if:\\s*steps\\.signing\\.outputs\\.release_signing\\s*==\\s*['"]true['"]/,
+    assert.match(prefix, /if:\s*steps\.signing\.outputs\.release_signing\s*==\s*['"]true['"]/,
       `step is not gated on successful release signing: ${label}`);
   };
 
