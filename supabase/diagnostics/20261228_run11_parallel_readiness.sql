@@ -38,13 +38,14 @@ having coalesce(sum(e.debit), 0) <> coalesce(sum(e.credit), 0)
 order by j.created_at desc;
 
 -- 5) RLS status for the critical tenant and transaction tables.
+-- The membership table is named "memberships" in the live schema.
 select n.nspname as schema_name, c.relname as table_name,
        c.relrowsecurity as rls_enabled, c.relforcerowsecurity as rls_forced
 from pg_class c
 join pg_namespace n on n.oid = c.relnamespace
 where n.nspname = 'public'
   and c.relname in (
-    'organizations','organization_memberships','locations','products',
+    'organizations','memberships','locations','products',
     'sales','sale_items','inventory_movements',
     'retail_ledger_journals','retail_ledger_entries',
     'simulations','simulation_transactions'
