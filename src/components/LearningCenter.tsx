@@ -202,8 +202,10 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
    }
    return {id:`step-${i+1}`,label:"",detail:""};
   });
-  const nodes=(Array.isArray(data.nodes) ? data.nodes : normalizedSteps.map(({id,label})=>({id,label}))) as Array<{id:string;label:string;description?:string;detail?:string;outcome?:string}>;
-  const edges=(Array.isArray(data.edges) ? data.edges : nodes.slice(1).map((node,i)=>({from:nodes[i].id,to:node.id}))) as Array<{from:string;to:string}>;
+  const suppliedNodes=Array.isArray(data.nodes) ? data.nodes : [];
+  const suppliedEdges=Array.isArray(data.edges) ? data.edges : [];
+  const nodes=(suppliedNodes.length ? suppliedNodes : normalizedSteps.map(({id,label,detail})=>({id,label,description:detail}))) as Array<{id:string;label:string;description?:string;detail?:string;outcome?:string}>;
+  const edges=(suppliedEdges.length ? suppliedEdges : nodes.slice(1).map((node,i)=>({from:nodes[i].id,to:node.id}))) as Array<{from:string;to:string}>;
   const labels=new Map(nodes.filter(node=>node&&typeof node==="object"&&typeof node.id==="string"&&node.id.trim()&&typeof node.label==="string"&&node.label.trim()).map(node=>[node.id,node.label]));
   const validEdges=edges.filter(edge=>!!edge&&typeof edge.from==="string"&&typeof edge.to==="string"&&edge.from!==edge.to&&labels.has(edge.from)&&labels.has(edge.to));
   const nodeDetails=new Map(nodes.filter(node=>node&&labels.has(node.id)).map((node,index)=>{
