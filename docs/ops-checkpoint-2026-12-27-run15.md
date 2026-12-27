@@ -1,0 +1,44 @@
+# ORBITRA run 15 checkpoint — 2026-12-27
+
+## Scope
+Only repository `RitelAI-web/orbitra-ai`, Supabase project `drkfrxudxepyyomlqmxh`, and its connected Vercel project `orbitra-ai`.
+
+## Changes committed
+- `supabase/diagnostics/20261227_run15_transaction_security.sql`: read-only checks for RPC security-definer posture and authenticated execute grants, tenant-table RLS/policy coverage, transaction counts, and unbalanced ledger journals.
+- `test/production-readiness-diagnostics.test.mjs`: added regression coverage that requires the run 15 diagnostic to cover tenant/transaction tables, function security metadata, policy metadata, ledger imbalance detection, and to exclude write/DDL statements.
+
+Commits:
+- `3ffe9f0887ad5daa84a79f46aa87a1c8c5c67ffc` — add read-only transaction diagnostics.
+- `ffebf5636b574f674676f888a791ba6542bf8722` — add regression test coverage.
+
+## Supabase evidence
+Project: `drkfrxudxepyyomlqmxh`.
+- `retail_course_chapters`: 864 rows.
+- `retail_course_chapter_quality_audit`: 864 rows.
+- Sales 0; sale_items 0; inventory_movements 0; retail_ledger_journals 0; retail_ledger_entries 0; simulations 1; simulation_transactions 0.
+- RLS enabled on organizations (3 policies), memberships (4), locations (1), products (4), sales (2), sale_items (2), inventory_movements (2), retail_ledger_journals (1), retail_ledger_entries (1), simulations (1), simulation_transactions (1).
+- `complete_retail_sale` and `apply_simulation_transaction` exist, are not SECURITY DEFINER, and grant EXECUTE to authenticated.
+- Unbalanced retail ledger journal query returned 0 rows (no imbalance found among current journals; there are currently no journals).
+
+## Android CI evidence
+Workflow run `52094156477` completed successfully. Automated tests, web build, Android project generation, OAuth deep-link registration, launcher/splash branding, APK build, HTTP smoke test, package/label/icon/callback checks, and emulator install/launch passed. Signed AAB/APK verification and direct signed APK publication/download were skipped because release signing secrets are absent. This is a debug APK, not a release APK.
+The four owner/admin secrets still required:
+- `ORBITRA_ANDROID_KEYSTORE_BASE64`
+- `ORBITRA_ANDROID_KEYSTORE_PASSWORD`
+- `ORBITRA_ANDROID_KEY_ALIAS`
+- `ORBITRA_ANDROID_KEY_PASSWORD`
+
+## Vercel evidence
+Latest inspected production deployment:
+- ID `dpl_GJs4TLcTytU6X63AS8tQH7MaCPhA`
+- State `READY`
+- URL `https://orbitra-gs1n2lta1-adilesmana1207-3280.vercel.app`
+- Git commit `cf6775387b814eb5a9c8a13b897b5f56ce0c8fc6`
+The run 15 commits are newer and require a deployment/CI result check. Browser-level production interaction has not been established by this checkpoint.
+
+## Remaining blockers
+- No real authenticated POS/simulator transaction evidence through stock, cash, and ledger; production transaction tables remain empty.
+- Academy has 864 structurally populated chapters but substantive academic review and rendered visual proof remain incomplete; do not mark audit pass without evidence.
+- Tenant adversarial cross-organization tests and Google OAuth account round-trip remain unproven.
+- Android signed release and direct .apk download remain blocked by missing owner/admin signing secrets.
+- Run 15 CI and Vercel deployment for the latest commit must be checked after this checkpoint.
