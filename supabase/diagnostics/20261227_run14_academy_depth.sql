@@ -9,7 +9,7 @@ select
   round(avg(length(btrim(coalesce(content, '')))))::bigint as avg_content_chars,
   max(length(btrim(coalesce(content, '')))) as max_content_chars,
   count(*) filter (
-    where jsonb_typeof(learning_objectives) <> 'array'
+    where coalesce(jsonb_typeof(learning_objectives), 'null') <> 'array'
        or jsonb_array_length(case when jsonb_typeof(learning_objectives) = 'array' then learning_objectives else '[]'::jsonb end) = 0
   )::bigint as missing_objectives,
   count(*) filter (where case_study is null or case_study = '{}'::jsonb or case_study = '[]'::jsonb)::bigint as missing_case_study,
