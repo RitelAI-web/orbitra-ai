@@ -49,3 +49,11 @@ No deployment for the new run-19 commits is confirmed in this checkpoint.
 - Production browser smoke test on the deployment built from the latest commit.
 
 Do not promote academic audit statuses to pass without substantive review and render evidence. Do not announce release completion until every gate above is evidenced.
+
+## Run 19 post-commit status update
+- Latest checkpoint commit: `c4c6f9d9a782c0cfaca22e5f008fb67e740fe8af`.
+- Android workflow run `52136700490` (Build ORBITRA Android APK) and `52136700450` (Android APK download), for simulator test commit `a1cd55500cf139a7fa6fead6639e405dbdb61adc`, were `in_progress` at the last poll.
+- Newest workflow run `52136709947` (Build ORBITRA Android APK) and `52136709991` (Android APK download), for OAuth test commit `b1826d1abdd00c277bee4eb88f03fa351f5b2b91`, were `queued` at the last poll.
+- Existing debug artifacts remain in GitHub Actions; newest listed debug APK artifact size was 6,466,535 bytes. This is not a signed release APK.
+- Vercel latest READY deployment remains `dpl_8e4332ovVnZUWNu8gfsSbPivwTEa` on commit `86f325ddf93a7c728cff8e8602c5a68d80dbc3b2`; no deployment for run-19 test/checkpoint commits was present in the latest production deployment list.
+- Public browser open of the READY deployment URL failed in the web lookup; production UI smoke test remains unverified.
