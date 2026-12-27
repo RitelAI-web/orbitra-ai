@@ -24,12 +24,14 @@ test("unsigned debug output cannot be published as a signed release", () => {
   const guardedStep = (label) => {
     const index = workflow.indexOf(label);
     assert.notEqual(index, -1, `missing workflow step: ${label}`);
-    const prefix = workflow.slice(Math.max(0, index - 1800), index);
-    assert.match(prefix, /if:\s*steps\.signing\.outputs\.release_signing\s*==\s*['"]true['"]/,
+    const stepStart = workflow.lastIndexOf("      - name:", index);
+    const nextStep = workflow.indexOf("\n      - name:", index);
+    const step = workflow.slice(stepStart, nextStep === -1 ? workflow.length : nextStep);
+    assert.match(step, /\n        if:\s*steps\.signing\.outputs\.release_signing\s*==\s*['"]true['"]/,
       `step is not gated on successful release signing: ${label}`);
   };
 
   guardedStep("Publish direct signed APK download");
-  guardedStep("Verify signed APK");
+  guardedStep("Verify signed APK when release signing is configured");
   guardedStep("softprops/action-gh-release@v2");
 });
