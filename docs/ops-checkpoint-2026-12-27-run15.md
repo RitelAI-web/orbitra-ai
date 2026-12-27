@@ -64,3 +64,14 @@ The run 15 commits are newer and require a deployment/CI result check. Browser-l
 - The assertion list was corrected in `725e229e253234833dbf21efbb0c3220d424c981`.
 - Added a standalone regression test for catalog relation-name coverage in `c4b62c7d112d4d64de037f0eaca028cc38c15a54` to force a fresh repository test run. A new workflow run was not returned by the GitHub Actions lookup at the last check; corrected tests are therefore not yet reported as passing.
 - Deployment `dpl_HH2CHjCHKTPdgrhrQBAyBzss8J8D` for commit `f90f4de698ae521567c531c5f868f41e036ebfb8` remained QUEUED at last check.
+
+
+## Scheduled verification update — 2026-12-27 19:20 Asia/Jakarta
+
+- Corrected catalog-name regression commit `725e229e253234833dbf21efbb0c3220d424c981`: Android build run `52100862951` completed SUCCESS; APK download run `52100862972` completed FAILURE because emulator install/launch failed in that attempt.
+- Isolated regression follow-up commit `c4b62c7d112d4d64de037f0eaca028cc38c15a54`: Android build run `52100901810` completed SUCCESS; APK download run `52100901746` completed SUCCESS.
+- Successful APK workflow job: application tests, web build, Android generation, OAuth deep-link registration, launcher/splash branding, APK build, production HTTP smoke test, package/label/icon/callback checks, emulator install/launch, and debug artifact archive all SUCCESS. Signed AAB/APK verification and direct signed APK publication/download were SKIPPED because signing is not configured.
+- Artifact: `ORBITRA-Android-APK-debug`, 6,466,358 bytes, SHA-256 `fdcc7601d4b1ac70205d1b3080ca8300bcc3a31aedcfe0a7728fb0edd0d0bc49`, workflow run `52100901746`. This is not a release APK.
+- Vercel deployment `dpl_DSkC6GqqDBbR9V7cVoe6Cb4vfDoD` is now READY, production target, URL `https://orbitra-323fgexcf-adilesmana1207-3280.vercel.app`, Git commit `84d71e757a60ab1cb42ade6d42254a8b99906c1b`. Aliases include `https://orbitra-ai-adilesmana1207-3280.vercel.app`. Web browser fetch of the deployment URL failed in the available public browser, so interactive browser smoke test remains unverified.
+- Fresh Supabase read-only checks reconfirmed 864 chapters, 864 audit rows; audit statuses: 796 needs_revision, 68 pending, 0 pass. All 11 checked tenant/transaction tables have RLS enabled with existing policies. Transaction counts remain sales 0, sale_items 0, inventory_movements 0, ledger journals 0, ledger entries 0, simulations 1, simulation_transactions 0.
+- No audit status was changed and no synthetic production transactions were inserted.
