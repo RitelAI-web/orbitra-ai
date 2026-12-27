@@ -212,6 +212,29 @@ jobs:
             echo "release_signing=false" >> "$GITHUB_OUTPUT"
             echo "Signing secrets not configured; emulator validation will use debug APK and no distributable release will be published."
           fi
+      - name: Summarize Android release readiness
+        if: always()
+        env:
+          RELEASE_SIGNING: ${{ steps.signing.outputs.release_signing }}
+          APK_BUILD_TYPE: ${{ steps.apk.outputs.build_type }}
+        run: |
+          {
+            echo "## ORBITRA Android release readiness"
+            if [ "$RELEASE_SIGNING" = "true" ] && [ "$APK_BUILD_TYPE" = "release" ]; then
+              echo "- Signing configuration: complete"
+              echo "- APK build type: signed release"
+              echo "- Signed APK/AAB verification and direct publication are required downstream."
+            else
+              echo "- Signing configuration: **not configured**"
+              echo "- APK build type: debug validation only"
+              echo "- No distributable release APK is published."
+              echo "- Owner/admin action required: configure all four repository secrets:"
+              echo "  - ORBITRA_ANDROID_KEYSTORE_BASE64"
+              echo "  - ORBITRA_ANDROID_KEYSTORE_PASSWORD"
+              echo "  - ORBITRA_ANDROID_KEY_ALIAS"
+              echo "  - ORBITRA_ANDROID_KEY_PASSWORD"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Route Maven Central through alternate mirror
         run: |
           cat > /tmp/orbitra-maven-mirror.gradle <<'GRADLE'
