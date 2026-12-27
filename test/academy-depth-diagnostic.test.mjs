@@ -14,5 +14,5 @@ test("Academy depth diagnostic is read-only and checks instructional components"
   ]) assert.ok(sql.includes(token), `missing Academy diagnostic coverage: ${token}`);
   assert.match(sql, /short_content_under_2500/);
   assert.match(sql, /timestamped_reviews/);
-  assert.doesNotMatch(sql, /\\b(insert\\s+into|update\\s+\\w|delete\\s+from|truncate|drop\\s+table|alter\\s+table)\\b/i);
+  assert.doesNotMatch(sql, /\b(insert\s+into|update\s+\w|delete\s+from|truncate|drop\s+table|alter\s+table)\b/i);
 });
