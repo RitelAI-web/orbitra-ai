@@ -42,3 +42,13 @@ The run 15 commits are newer and require a deployment/CI result check. Browser-l
 - Tenant adversarial cross-organization tests and Google OAuth account round-trip remain unproven.
 - Android signed release and direct .apk download remain blocked by missing owner/admin signing secrets.
 - Run 15 CI and Vercel deployment for the latest commit must be checked after this checkpoint.
+
+## Run 15 delivery update
+- CI triggered by test commit `ffebf5636b574f674676f888a791ba6542bf8722`:
+  - Android build run `52100808640` — QUEUED.
+  - Android APK download run `52100808715` — QUEUED.
+- Vercel production deployment explicitly created from checkpoint commit `70f7fc310ab7327c63710970fa6ec6b482f10079`:
+  - ID `dpl_7KBG2jP81RGBLoKdFgeMrbMnAtFt`
+  - URL `https://orbitra-akwf2wuqz-adilesmana1207-3280.vercel.app`
+  - Initial state `INITIALIZING`.
+- The last fully inspected deployment from the previous checkpoint is READY at `dpl_GJs4TLcTytU6X63AS8tQH7MaCPhA`, but it predates run 15 changes.
