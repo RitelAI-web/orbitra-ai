@@ -11,13 +11,13 @@ test("production readiness SQL is read-only and covers academy, transactions, RL
   assert.match(sql, /retail_course_chapter_quality_audit/);
   assert.match(sql, /semantic_status/);
   for (const table of [
-    "public.sales",
-    "public.sale_items",
-    "public.inventory_movements",
-    "public.retail_ledger_journals",
-    "public.retail_ledger_entries",
-    "public.simulations",
-    "public.simulation_transactions"
+    "sales",
+    "sale_items",
+    "inventory_movements",
+    "retail_ledger_journals",
+    "retail_ledger_entries",
+    "simulations",
+    "simulation_transactions"
   ]) assert.ok(sql.includes(table), `Missing transaction evidence for ${table}`);
   assert.match(sql, /pg_class/);
   assert.match(sql, /pg_policies/);
@@ -33,15 +33,15 @@ test("run 15 transaction diagnostics are read-only and detect unbalanced ledger 
     "utf8"
   );
   for (const table of [
-    "public.organizations",
-    "public.memberships",
-    "public.sales",
-    "public.sale_items",
-    "public.inventory_movements",
-    "public.retail_ledger_journals",
-    "public.retail_ledger_entries",
-    "public.simulations",
-    "public.simulation_transactions"
+    "organizations",
+    "memberships",
+    "sales",
+    "sale_items",
+    "inventory_movements",
+    "retail_ledger_journals",
+    "retail_ledger_entries",
+    "simulations",
+    "simulation_transactions"
   ]) assert.ok(sql.includes(table), `Missing security/transaction coverage for ${table}`);
   assert.match(sql, /prosecdef/);
   assert.match(sql, /has_function_privilege/);
