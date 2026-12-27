@@ -7,7 +7,8 @@ test("academy renderer explicitly handles every stored visualization family", as
   for (const kind of ["customer_journey", "process_flow", "dashboard", "audience_matrix", "editing_checklist", "argument_map"]) {
     assert.ok(source.includes('visualType==="' + kind + '"'), "missing renderer branch: " + kind);
   }
-  assert.match(source, /visualType!=="fishbone" \|\| !Array\.isArray\(data\.branches\)/);\n  assert.match(source, /Jenis visualisasi bab belum didukung atau belum tervalidasi/);
+  assert.match(source, /visualType!=="fishbone" \|\| !Array\.isArray\(data\.branches\)/);
+  assert.match(source, /Jenis visualisasi bab belum didukung atau belum tervalidasi/);
   assert.match(source, /Visualisasi khusus bab belum tersedia atau belum tervalidasi/);
 });
 
