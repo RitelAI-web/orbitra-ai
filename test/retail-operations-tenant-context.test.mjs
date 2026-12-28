@@ -20,3 +20,14 @@ test("retail operations clears organization-scoped data before loading another t
   assert.ok(source.includes("if (requestId !== membershipRequest.current) return"));
   assert.ok(source.includes("Konteks tenant dikosongkan demi keamanan"));
 });
+
+test("retail operations clears prior tenant immediately when auth context changes", () => {
+  const effect = source.match(/useEffect\(\(\) => \{[\s\S]*?\}, \[client, userId\]\);/)?.[0] ?? "";
+  assert.match(effect, /membershipRequest\.current \+= 1/);
+  assert.match(effect, /workspaceRequest\.current \+= 1/);
+  assert.match(effect, /setOrgs\(\[\]\)/);
+  assert.match(effect, /setOrgId\(""\)/);
+  assert.match(effect, /setLocations\(\[\]\)/);
+  assert.match(effect, /setProducts\(\[\]\)/);
+  assert.match(effect, /setMovements\(\[\]\)/);
+});
