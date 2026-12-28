@@ -75,3 +75,39 @@ Latest production deployment verified via deployment API:
 
 ## Run-end status
 Not production-complete. No completion notification should be sent.
+
+## Follow-up execution — 2026-12-28 17:19 Asia/Jakarta
+
+### Tenant-selection correction
+- Updated `src/components/RetailOperations.tsx` so the workspace only auto-selects an organization when exactly one membership exists.
+- Multi-organization accounts remain unselected and must explicitly choose an organization in the component selector; this removes a path that previously silently chose `rows[0]`.
+- Code commit: `23a09833b790645fee0fcf148d5fff607a2b09bd`.
+- Added `test/retail-operations-multi-org-selection.test.mjs` with source-contract assertions for sole-membership selection and rejection of implicit first-row selection.
+- Test commit: `73a6aacc78ad8d3627c827a350106779d0f4402f`.
+- The test has been committed but not executed in GitHub Actions; `fetch_commit_workflow_runs` for the new SHA returned an empty list. Do not claim CI pass.
+
+### Fresh Supabase verification
+- Correct chapter table is `public.retail_course_chapters` (not `academy_chapters`).
+- Counts: chapters 864; audit rows 864; sales 0; sale_items 0; inventory_movements 0; retail_ledger_journals 0; retail_ledger_entries 0; simulation_transactions 0.
+- Audit distribution: needs_revision 796; pending 68; pass 0.
+- Structural checks: content length >=3000 for 864/864; visualization non-null for 864/864; exercises JSON array for 864/864. These are structural only, not semantic or render proof.
+- Catalog plan/subscription query: one `free/active` organization subscription.
+- `pg_class` check: RLS enabled on all 10 inspected tables; FORCE RLS false on all 10.
+
+### Fresh Vercel deployment
+- Explicitly deployed the new GitHub commit through the connected Vercel project.
+- Deployment ID: `dpl_XS17QrkAzDy6W34YwbvJQr3GHeoc`.
+- URL: https://orbitra-c6gblfk0j-adilesmana1207-3280.vercel.app
+- Source SHA: `73a6aacc78ad8d3627c827a350106779d0f4402f`.
+- State at checkpoint: INITIALIZING; production smoke test not yet run.
+
+### Remaining blockers
+- New tenant regression test has no associated GitHub Actions run yet.
+- Deployment is not READY yet.
+- No live POS sale, stock movement, cash reconciliation, or operational ledger entries exist.
+- 796 Academy reviews need revision; 68 pending; no semantic passes.
+- Full browser rendering evidence for 864 chapters is absent.
+- Simulator remains separate from operational POS/ledger.
+- RLS is enabled but FORCE RLS is false on inspected tables; adversarial cross-tenant tests remain outstanding.
+- Signed release APK/AAB remains blocked by owner signing secrets; do not generate replacement signing keys.
+- Native Google OAuth real-account round-trip and production interaction smoke tests remain unverified.
