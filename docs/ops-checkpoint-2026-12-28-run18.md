@@ -13,7 +13,8 @@ Only GitHub `RitelAI-web/orbitra-ai`, Supabase project `drkfrxudxepyyomlqmxh`, a
 ## CI evidence and correction
 - Android build run #536 (ID `52194242407`) failed at repository contract tests: two older tests asserted inline `Number.isSafeInteger` checks inside FinanceAnalytics after validation was intentionally extracted to a shared helper.
 - Failure was diagnosed from job `161400848996` logs. Assertions were updated to inspect the shared helper and component integration.
-- Android build #538 (ID `52194345400`) advanced past repository contract tests, web build, Android generation, OAuth deep-link registration, Capacitor sync, alternate Maven mirror, and optional signing-configuration step. APK assembly was still in progress at the final check. APK workflow #681 (ID `52194345389`) passed automated application tests, web build and Android generation; branded launcher step was still in progress. Neither workflow is complete yet.
+- Android build #538 (ID `52194345400`) completed successfully. Repository contract tests, web build, Android generation, OAuth deep-link registration, Capacitor sync, APK assembly and artifact upload all passed. Signed APK release step was skipped because release signing is not configured. Artifact `18009837601` (`ORBITRA-Android-Debug`, 6,405,224 bytes; SHA-256 `64b3247fd700417ca3762d65b1a60acf25e80c73f783d061a6de68bd68ace00e1`) is debug-only.
+- APK workflow #681 (ID `52194345389`) completed successfully. Automated application tests, web build, Android generation, OAuth deep-link registration, launcher branding, branded splash/system bars, production HTTP smoke test, APK package/label/icon/OAuth callback verification, and emulator install/launch all passed. Signed AAB, signed APK verification, direct signed APK publishing and direct download verification were skipped because release signing is unavailable. Artifact `18010720216` (`ORBITRA-Android-APK-debug`, 6,466,670 bytes; SHA-256 `b0044d2583bffdfb986453239b3371560147eca161b870d057e11076734670e1`) is debug-only.
 - Prior build #532 on commit `3ad96820e8d112d631fbc7ddd1e34958c059f8a5` passed, but produced debug APK only; release signing was skipped.
 
 ## Supabase verification
@@ -32,8 +33,8 @@ Only GitHub `RitelAI-web/orbitra-ai`, Supabase project `drkfrxudxepyyomlqmxh`, a
 - Previous run #17 deployment `dpl_FUdL2EFUNnmyf8S3CkfgU6hv5CZV` is READY, but it predates run 18 source changes.
 
 ## Open blockers
-- New CI #538 / APK #681 are still running; contract tests and web build passed in both relevant workflows, Android APK assembly and branded APK smoke stages not yet complete. Prior #536 failure from stale test assertions is corrected.
-- Signed Android release APK/AAB, installation and launch smoke test not verified.
+- CI #538 and APK workflow #681 completed successfully, including emulator install/launch and production HTTP smoke test. Signed APK/AAB and direct signed APK publishing/download verification were skipped because release signing is not configured. Prior #536 stale-test failure was corrected.
+- Emulator installation and launch passed for the debug APK; signed Android release APK/AAB and direct signed APK download remain unverified.
 - Interactive production login and business-flow smoke tests not verified.
 - Google OAuth native round-trip not verified with a real account/device.
 - POS/simulator end-to-end transaction with stock, cash/bank and balanced ledger not performed in a controlled test organization.
