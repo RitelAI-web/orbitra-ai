@@ -39,7 +39,7 @@ export default function RetailOperations({ client, userId, mode }: { client: Sup
     if (error) { setNotice("Gagal memuat organisasi: " + error.message); return; }
     const rows = (data ?? []).map((r: any) => r.organizations).filter(Boolean) as Org[];
     setOrgs(rows);
-    if (!orgId && rows[0]) setOrgId(rows[0].id);
+    if (!orgId && rows.length === 1) setOrgId(rows[0].id);
   }
   async function loadWorkspace(id: string) {
     if (!client || !id) return;
