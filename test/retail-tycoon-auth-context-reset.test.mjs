@@ -12,4 +12,9 @@ test("retail simulator clears the previous user's save before loading a new auth
   assert.match(effect, /Memuat progres akun aktif/);
   assert.match(effect, /\.eq\("user_id",userId\)/);
   assert.match(effect, /if\(!alive\)return/);
+  const saveEffect = source.match(/useEffect\(\s*\(\)\s*=>\s*\{if\(!cloudReady\|\|!game\)return;[\s\S]*?\},\[game,key,client,userId,cloudReady\]\);/)?.[0] ?? "";
+  assert.ok(saveEffect, "simulator cloud-save effect should be present");
+  assert.match(saveEffect, /saveTimer\.current=timer/);
+  assert.match(saveEffect, /window\.clearTimeout\(timer\)/);
+  assert.match(source, /if\(saveTimer\.current!==null\)\{window\.clearTimeout\(saveTimer\.current\);saveTimer\.current=null;\}/);
 });
