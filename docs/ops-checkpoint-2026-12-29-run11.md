@@ -1,31 +1,39 @@
 # ORBITRA operational checkpoint — 2026-12-29 run 11
 
 ## Scope
-Repository: RitelAI-web/orbitra-ai  
-Supabase project: drkfrxudxepyyomlqmxh  
-Vercel project: orbitra-ai
+Only `RitelAI-web/orbitra-ai`, Supabase project `drkfrxudxepyyomlqmxh`, and its connected Vercel project.
 
 ## Changes committed
-- `ea30291036e6a3ddb084ac8137b53b476209157f` — `src/components/RetailTycoonGame.tsx`: clear the in-memory simulator game and mark cloud state unready immediately when the authenticated client/user context changes. This prevents the previous user's saved game from remaining visible while the next user's cloud save is loading.
-- `edfac2cc89d643a46b0788bb918b0285ee16acd5` — `test/retail-tycoon-auth-context-reset.test.mjs`: contract regression test for reset-before-load, user-scoped query, and stale-effect guard.
+- `964dfbdb89e2a0e0b57a13f718c28079b074f655`
+  - `src/components/RetailTycoonGame.tsx`
+  - Increment `saveRevision.current` at the start of the auth-context load effect. This invalidates queued debounced cloud-save work from the previous auth context before the new user's save is loaded.
+- `0fae3403f6dd58ae9abf5450019635c6274d60dc`
+  - `test/retail-tycoon-auth-context-reset.test.mjs`
+  - Added an assertion that the auth-context effect invalidates pending save revisions.
 
-## Verification evidence
-- Prior tenant-context commit `2f5a0b511f09bf74cc3c99e963d2e9d1fac35784`: GitHub Actions Android build #572 and APK download #714 both completed successfully.
-- Run #572 jobs: repository contract tests, web build, Android project generation, OAuth deep link, Capacitor sync, APK assembly all succeeded.
-- Run #714 jobs: automated tests, web build, Android project generation, branding, OAuth deep link, native splash, production HTTP smoke test, package/label/icon/callback checks, emulator install and launch succeeded.
-- APK artifact #18073045265 is a debug artifact (6,467,129 bytes; SHA-256 f2e08433bcd23afc85a7068015aeeac0b5b179b0c98da87ab175629fc32fd822). Signed AAB, signed APK verification, direct signed APK publication and direct download verification were skipped because release signing is not configured.
-- New workflows triggered by simulator fix commit: Android build #573 (run 52356825149) and APK download #715 (run 52356825524); both were QUEUED at checkpoint time. The test-only commit had no run visible yet.
-- Vercel production deployment `dpl_2ZASCkYxFp2bwBNhAqS5Qnn8G52N` was READY for source commit `2f5a0b511f09bf74cc3c99e963d2e9d1fac35784`; it does not include the simulator fix commits.
-- Supabase read-only counts: chapters 864; quality audits 864; sales 0; sale_items 0; inventory_movements 0; retail_ledger_journals 0; retail_ledger_entries 0.
-- Academy audit query: needs_revision 796; pending 68; no pass rows.
-- RLS query: 42 public tables; 42 with RLS enabled; 0 with FORCE RLS.
+## Verification
+- Fetched both updated files from the default branch after writes.
+- GitHub Actions lookup for commit `0fae3403f6dd58ae9abf5450019635c6274d60dc` (push event) returned no workflow runs at lookup time. Do not claim CI passed.
+- Supabase read-only query:
+  - `retail_course_chapters`: 864
+  - `retail_course_chapter_quality_audit`: 864
+  - `sales`: 0
+  - `sale_items`: 0
+  - `inventory_movements`: 0
+  - `retail_ledger_journals`: 0
+  - `retail_ledger_entries`: 0
+  - RLS enabled: 42/42 public tables
+  - FORCE RLS: 0/42
+  - Audit status: needs_revision 796; pending 68; pass 0.
+- Latest Vercel production deployment visible at lookup: `dpl_7fBSNtuS839YLxiHR18y8qGAiEDM`, READY, source `dfd0ff77aa88ceb18d211552367be1becc23ac1c`. It does not contain the two commits above.
 
-## Remaining blockers
-- Await CI results for commits `ea30291036e6a3ddb084ac8137b53b476209157f` and `edfac2cc89d643a46b0788bb918b0285ee16acd5`.
-- Vercel deployment and interactive production smoke test for latest commits not yet verified.
-- Signed Android release remains blocked by missing release-signing configuration; debug APK is not the requested public signed release.
-- POS/simulator transactions, inventory, cash and ledger tables have no persisted production transactions; end-to-end reconciliation remains unproven.
-- Academy content requires substantive review and rendered evidence; audit remains 796 needs_revision and 68 pending.
-- Tenant adversarial tests across distinct real accounts, full subscription matrix, and real Google OAuth native round-trip remain outstanding.
+## Blockers / not claimed
+- CI for `0fae3403` not yet returned by GitHub Actions lookup.
+- No Vercel deployment containing the latest simulator commits was visible yet.
+- Academic semantic review and browser render evidence for all 864 chapters remain incomplete.
+- Operational sales/inventory/ledger tables currently have zero rows; no end-to-end real transaction proof.
+- OAuth real-account round trip not verified.
+- Android signed release credentials/publication and direct `.apk` download not verified.
+- RLS FORCE remains disabled on all 42 public tables; policy/adversarial testing remains required.
 
-No audit statuses were changed and no production financial transactions were fabricated.
+No audit status was changed and no financial test transactions were inserted.
