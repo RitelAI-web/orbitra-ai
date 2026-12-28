@@ -16,3 +16,11 @@ test("tenant workspace requests still discard stale responses", async () => {
   assert.match(source, /if \(requestId !== workspaceRequest\.current\) return/);
   assert.match(source, /return \(\) => \{ workspaceRequest\.current \+= 1; \}/);
 });
+
+test("membership lookup failures and user changes fail closed", async () => {
+  const source = await readFile(new URL("../src/components/RetailOperations.tsx", import.meta.url), "utf8");
+  assert.match(source, /const membershipRequest = useRef\(0\)/);
+  assert.match(source, /if \(requestId !== membershipRequest\.current\) return/);
+  assert.match(source, /setOrgs\(\[\]\); setOrgId\(""\); setLocations\(\[\]\); setProducts\(\[\]\); setMovements\(\[\]\)/);
+  assert.match(source, /membershipRequest\.current \+= 1; workspaceRequest\.current \+= 1/);
+});
