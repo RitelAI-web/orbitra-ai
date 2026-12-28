@@ -72,8 +72,27 @@ export default function RetailOperations({ client, userId, mode }: { client: Sup
   }
   useEffect(() => {
     let live = true;
+    // Clear the previous user's organization context immediately, before the new
+    // membership request resolves. This prevents a stale tenant view during auth changes.
+    membershipRequest.current += 1;
+    workspaceRequest.current += 1;
+    setOrgs([]);
+    setOrgId("");
+    setLocations([]);
+    setProducts([]);
+    setMovements([]);
+    setLocationId("");
     setLoading(true);
-    (async () => { if (!client) { setOrgs([]); setOrgId(""); setNotice("Database belum dikonfigurasi."); setLoading(false); return; } await loadOrganizations(); if (live) setLoading(false); })();
+    setNotice("");
+    (async () => {
+      if (!client) {
+        setNotice("Database belum dikonfigurasi.");
+        setLoading(false);
+        return;
+      }
+      await loadOrganizations();
+      if (live) setLoading(false);
+    })();
     return () => { live = false; membershipRequest.current += 1; workspaceRequest.current += 1; };
   }, [client, userId]);
   useEffect(() => {
