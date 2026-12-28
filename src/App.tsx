@@ -272,9 +272,16 @@ function App() {
       try {
         const { data: memberships, error: membershipError } = await supabase
           .from("memberships").select("organization_id").eq("user_id", authUser.id)
-          .order("created_at", { ascending: true }).limit(1);
+          .limit(2);
         if (!active) return;
         if (membershipError) throw membershipError;
+        // Never silently bind a multi-organization user to an arbitrary first tenant.
+        // Until an explicit organization switcher is available, fail closed for paid/operational modules.
+        if ((memberships?.length ?? 0) > 1) {
+          setEntitlementError("Akun ini terhubung ke beberapa organisasi. Pemilihan organisasi aktif diperlukan sebelum fitur operasional dibuka.");
+          setEntitlement({ plan_code:"unverified", plan_name:"Pilih organisasi aktif", status:"inactive", features:{} });
+          return;
+        }
         const orgId = memberships?.[0]?.organization_id as string | undefined;
         if (!orgId) {
           setEntitlement({ plan_code:"free", plan_name:"Free", status:"active", features:{ academy:true, simulator_basic:true } });
