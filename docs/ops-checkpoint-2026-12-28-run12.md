@@ -94,3 +94,28 @@ No completion notification sent.
 - Latest Vercel deployment readiness and interactive smoke test remain pending.
 
 No production-complete claim and no completion notification.
+
+
+## CI failure diagnosis and test correction (2026-12-28 20:20 Asia/Jakarta)
+- Workflow runs for commit `183761bc34cb062caae86d6fcbe3e78146c8a79f`:
+  - Build ORBITRA Android #566: FAILED at repository contract tests.
+  - Android APK download #708: FAILED at automated application tests.
+- Retrieved job logs. Root cause was two existing tests asserting the obsolete implementation string `if (!orgId && rows.length === 1) setOrgId(rows[0].id)`, which was intentionally replaced by membership-safe functional state update:
+  - `test/retail-operations-multi-org-selection.test.mjs`
+  - `test/retail-operations-tenant-context.test.mjs`
+- Both tests were updated to assert the new fail-closed membership policy, accessible explicit selector, stale membership guard, and tenant state clearing.
+- Test fix commits:
+  - `45b3931e672af8dfbe47103ef118aaade3fff4dc`
+  - `e760d1cabba3aa1f46ffc8ee20bbf5451c9bf906`
+- At follow-up lookup, no workflow run had yet been returned for final test-fix SHA `e760d1cabba3aa1f46ffc8ee20bbf5451c9bf906`. The correction is committed but NOT yet claimed passing.
+
+## Updated deployment from test-fix commit
+- Vercel production deployment:
+  - ID: `dpl_HE4JaBhrzkHWnfuvGaQPpMWVvraa`
+  - URL: `https://orbitra-asnuyov5y-adilesmana1207-3280.vercel.app`
+  - Source SHA: `e760d1cabba3aa1f46ffc8ee20bbf5451c9bf906`
+  - Initial state: `INITIALIZING`
+- The earlier deployment from pre-test-fix SHA `183761bc34cb062caae86d6fcbe3e78146c8a79f` was `BUILDING` when checked. No production smoke test has passed.
+
+## Current release decision
+No signed Android release or direct downloadable `.apk` has been verified. Do not mark production complete or send completion notification.
