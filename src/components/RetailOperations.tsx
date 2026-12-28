@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Boxes, Building2, MapPin, PackagePlus, Plus, RefreshCw } from "lucide-react";
 import SubscriptionStatus from "./SubscriptionStatus";
@@ -32,6 +32,8 @@ export default function RetailOperations({ client, userId, mode }: { client: Sup
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState("");
+  // Ignore late responses from a previously selected organization.
+  const workspaceRequest = useRef(0);
 
   async function loadOrganizations() {
     if (!client) return;
@@ -43,11 +45,13 @@ export default function RetailOperations({ client, userId, mode }: { client: Sup
   }
   async function loadWorkspace(id: string) {
     if (!client || !id) return;
+    const requestId = ++workspaceRequest.current;
     const [{ data: loc, error: le }, { data: prod, error: pe }, { data: moves, error: me }] = await Promise.all([
       client.from("locations").select("id,name,address").eq("organization_id", id).order("created_at"),
       client.from("products").select("id,name,sku,category,unit,cost_price,selling_price").eq("organization_id", id).order("created_at", { ascending: false }),
       client.from("inventory_movements").select("product_id,location_id,quantity_change").eq("organization_id", id)
     ]);
+    if (requestId !== workspaceRequest.current) return;
     if (le || pe || me) { setNotice("Sebagian data operasional gagal dimuat. Periksa izin organisasi."); return; }
     setLocations((loc ?? []) as Location[]);
     setProducts((prod ?? []) as Product[]);
@@ -59,7 +63,13 @@ export default function RetailOperations({ client, userId, mode }: { client: Sup
     (async () => { if (!client) { setNotice("Database belum dikonfigurasi."); setLoading(false); return; } await loadOrganizations(); if (live) setLoading(false); })();
     return () => { live = false; };
   }, [client, userId]);
-  useEffect(() => { setLocations([]); setProducts([]); setMovements([]); setLocationId(""); if (orgId) void loadWorkspace(orgId); }, [orgId]);
+  useEffect(() => {
+    // Invalidate any in-flight request before switching or clearing tenant context.
+    workspaceRequest.current += 1;
+    setLocations([]); setProducts([]); setMovements([]); setLocationId("");
+    if (orgId) void loadWorkspace(orgId);
+    return () => { workspaceRequest.current += 1; };
+  }, [orgId]);
 
   const stockByProduct = useMemo(() => {
     const totals = new Map<string, number>();
