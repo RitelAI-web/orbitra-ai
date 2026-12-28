@@ -6,7 +6,7 @@ test("retail simulator clears the previous user's save before loading a new auth
   const source = await readFile(new URL("../src/components/RetailTycoonGame.tsx", import.meta.url), "utf8");
   const effect = source.match(/useEffect\(\s*\(\)\s*=>\s*\{let alive=true;[\s\S]*?\},\[client,userId\]\);/)?.[0] ?? "";
   assert.ok(effect, "simulator cloud-load effect should be present");
-  assert.match(effect, /setGame\(null\)/);
+  assert.match(effect, /saveRevision\.current\+\+/);\n  assert.match(effect, /setGame\(null\)/);
   assert.match(effect, /setCloudReady\(false\)/);
   assert.match(effect, /Memuat progres akun aktif/);
   assert.match(effect, /\.eq\("user_id",userId\)/);
