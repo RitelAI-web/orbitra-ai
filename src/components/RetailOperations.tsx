@@ -34,11 +34,19 @@ export default function RetailOperations({ client, userId, mode }: { client: Sup
   const [notice, setNotice] = useState("");
   // Ignore late responses from a previously selected organization.
   const workspaceRequest = useRef(0);
+  const membershipRequest = useRef(0);
 
   async function loadOrganizations() {
     if (!client) return;
+    const requestId = ++membershipRequest.current;
     const { data, error } = await client.from("memberships").select("organization_id,organizations(id,name,retail_type)").eq("user_id", userId);
-    if (error) { setNotice("Gagal memuat organisasi: " + error.message); return; }
+    if (requestId !== membershipRequest.current) return;
+    if (error) {
+      workspaceRequest.current += 1;
+      setOrgs([]); setOrgId(""); setLocations([]); setProducts([]); setMovements([]); setLocationId("");
+      setNotice("Gagal memuat organisasi. Konteks tenant dikosongkan demi keamanan: " + error.message);
+      return;
+    }
     const rows = (data ?? []).map((r: any) => r.organizations).filter(Boolean) as Org[];
     setOrgs(rows);
     // Keep an existing selection only while it remains in this user's memberships.
@@ -64,8 +72,9 @@ export default function RetailOperations({ client, userId, mode }: { client: Sup
   }
   useEffect(() => {
     let live = true;
-    (async () => { if (!client) { setNotice("Database belum dikonfigurasi."); setLoading(false); return; } await loadOrganizations(); if (live) setLoading(false); })();
-    return () => { live = false; };
+    setLoading(true);
+    (async () => { if (!client) { setOrgs([]); setOrgId(""); setNotice("Database belum dikonfigurasi."); setLoading(false); return; } await loadOrganizations(); if (live) setLoading(false); })();
+    return () => { live = false; membershipRequest.current += 1; workspaceRequest.current += 1; };
   }, [client, userId]);
   useEffect(() => {
     // Invalidate any in-flight request before switching or clearing tenant context.
