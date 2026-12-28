@@ -13,7 +13,7 @@ Only GitHub `RitelAI-web/orbitra-ai`, Supabase project `drkfrxudxepyyomlqmxh`, a
 ## CI evidence and correction
 - Android build run #536 (ID `52194242407`) failed at repository contract tests: two older tests asserted inline `Number.isSafeInteger` checks inside FinanceAnalytics after validation was intentionally extracted to a shared helper.
 - Failure was diagnosed from job `161400848996` logs. Assertions were updated to inspect the shared helper and component integration.
-- New Android build #538 (ID `52194345400`) and APK workflow #681 (ID `52194345389`) were queued at checkpoint time. No pass claim until completed.
+- Android build #538 (ID `52194345400`) advanced past repository contract tests, web build, Android generation, OAuth deep-link registration, Capacitor sync, alternate Maven mirror, and optional signing-configuration step. APK assembly was still in progress at the final check. APK workflow #681 (ID `52194345389`) passed automated application tests, web build and Android generation; branded launcher step was still in progress. Neither workflow is complete yet.
 - Prior build #532 on commit `3ad96820e8d112d631fbc7ddd1e34958c059f8a5` passed, but produced debug APK only; release signing was skipped.
 
 ## Supabase verification
@@ -28,11 +28,11 @@ Only GitHub `RitelAI-web/orbitra-ai`, Supabase project `drkfrxudxepyyomlqmxh`, a
 ## Vercel
 - Project `orbitra-ai`, ID `prj_6oEPJ0PJXERp1MEsuD8JlVpTKXck`.
 - Production deployment created for source commit `8ce15bb0f351ad3119465f40238afc097af57236`: `dpl_9UTpwrXrxiDZZvKY5kLkGHWt3hFJ`, URL `https://orbitra-oit517tmb-adilesmana1207-3280.vercel.app`.
-- Last observed state: INITIALIZING. Not READY and no interactive production smoke test passed.
+- Final observed state: READY, production target. Build logs show GitHub clone at commit `8ce15bb`, `npm install` audited 344 packages with 0 vulnerabilities, `tsc -b && vite build` completed, Vite transformed 1,843 modules, and Vercel marked deployment READY. Interactive authenticated production smoke test remains unverified.
 - Previous run #17 deployment `dpl_FUdL2EFUNnmyf8S3CkfgU6hv5CZV` is READY, but it predates run 18 source changes.
 
 ## Open blockers
-- New CI #538 / APK #681 pending; prior #536 failure is fixed in test assertions but not yet re-run to green.
+- New CI #538 / APK #681 are still running; contract tests and web build passed in both relevant workflows, Android APK assembly and branded APK smoke stages not yet complete. Prior #536 failure from stale test assertions is corrected.
 - Signed Android release APK/AAB, installation and launch smoke test not verified.
 - Interactive production login and business-flow smoke tests not verified.
 - Google OAuth native round-trip not verified with a real account/device.
