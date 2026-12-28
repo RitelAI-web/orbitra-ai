@@ -329,6 +329,13 @@ function ChapterVisualization({data}:{data:Record<string,unknown>|null}) {
  }
  if(visualType!=="fishbone" || !Array.isArray(data.branches)) return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><b>Jenis visualisasi bab belum didukung atau belum tervalidasi.</b><p className="mt-1">Konten visual tidak diganti diagram generik.</p></div>;
  const branches=data.branches as Array<{label:string;causes:string[]}>;
+ const problem=typeof data.problem==="string"?data.problem.trim():"";
+ const branchesAreValid=branches.length>=3&&branches.every(branch=>
+  !!branch&&typeof branch.label==="string"&&branch.label.trim().length>=2
+  &&Array.isArray(branch.causes)&&branch.causes.length>=2
+  &&branch.causes.every(cause=>typeof cause==="string"&&cause.trim().length>=3)
+ );
+ if(!problem||!branchesAreValid) return <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><b>Diagram fishbone belum lengkap.</b><p className="mt-1">Diperlukan masalah utama dan minimal tiga cabang; setiap cabang harus memiliki label serta sedikitnya dua penyebab yang dapat dibaca.</p></div>;
  return <figure className="mt-4 rounded-2xl border border-cyan-200 bg-white p-3 sm:p-4">
   <figcaption className="text-xs font-bold text-slate-900">{String(data.title??"Diagram konsep bab")}</figcaption>
   <div className="mt-3 grid gap-2 sm:grid-cols-2">
