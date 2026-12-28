@@ -46,3 +46,12 @@ Vercel project: orbitra-ai
 - Release signing secrets are not confirmed/configured; debug artifact is not a distributable signed release.
 
 No audit statuses or financial transaction rows were changed during this checkpoint.
+
+
+## Follow-up after deployment completion
+- Vercel deployment `dpl_9sXkeWgrL8YmAHgy4bA1EDQgiQaC` transitioned from INITIALIZING/BUILDING to READY.
+- Vercel build events confirm clone of main at commit `302337334beb5e4ee480f231528bfbfb47853cae`, npm install audited 344 packages with 0 vulnerabilities, TypeScript build and Vite production bundling transformed 1,843 modules.
+- Direct browser inspection of the deployment URL through the public web viewer returned inaccessible; this is not counted as an interactive production smoke test.
+- GitHub Actions lookup for push workflows on commits `302337334beb5e4ee480f231528bfbfb47853cae` and the documentation checkpoint commit returned no workflow runs. Therefore the new timer-cancellation regression test is committed but not CI-executed in this run.
+- Supabase audit distribution was queried using the actual `semantic_status` column: 796 `needs_revision`, 68 `pending`, 0 `pass`.
+- Structural query over all 864 chapters returned zero short-content rows (<3,000 chars), zero missing learning objectives, exercises, case-study, simulation, and visualization JSON fields. These are structural checks only, not substantive review or render proof.
