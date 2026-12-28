@@ -63,3 +63,13 @@ A fresh deployment for run 25 must be checked after this checkpoint commit. READ
 
 ## Run-end status
 This checkpoint records actual source changes and read-only database verification. It does not claim production completion.
+
+## Final delivery verification (2026-12-28 15:19 Asia/Jakarta)
+- GitHub Actions lookup for checkpoint commit d2ad79ee8ea94beb6b8a4217e368464b27a0d73c returned no push workflow runs. The new Academy and simulator contract tests are committed but are not yet verified by CI.
+- Latest prior Android run 552 completed SUCCESS on commit 027bc5b4a7e0b7ca43c3226beda784afc3a4d56c. APK debug artifact 18028914481 is 6,405,781 bytes, SHA-256 abef2bc83b1363869cbe300ba5bfd549680e0a26f2088714f991bf4cea335ada. Release signing step was skipped; this is not a signed release.
+- Created fresh Vercel production deployment from exact checkpoint SHA d2ad79ee8ea94beb6b8a4217e368464b27a0d73c:
+  - ID dpl_2rpdS3Zeaducj6gFF7be7eez8sT3
+  - URL https://orbitra-5igtrl8jh-adilesmana1207-3280.vercel.app
+  - State BUILDING at final inspection.
+- Browser open of the new Vercel URL returned an accessibility error; production UI smoke test remains unverified.
+- Current public search results for “Orbitra AI” include orbitrai.com, an Istanbul-based enterprise AI automation company founded in 2026. Its own about page states it is separate from other Orbitra businesses. This is not evidence about the owner's retail app.
