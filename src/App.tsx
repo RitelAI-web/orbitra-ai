@@ -222,7 +222,12 @@ function App() {
         }
       });
     const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
-      void syncProfile(session?.user ?? null);
+      // Supabase auth callbacks must stay synchronous. Defer profile queries until
+      // the auth notification has returned to avoid re-entrant auth lock waits.
+      const nextUser = session?.user ?? null;
+      window.setTimeout(() => {
+        if (mounted) void syncProfile(nextUser);
+      }, 0);
     });
     return () => {
       mounted = false;
