@@ -47,6 +47,7 @@ function FormattedLesson({content}:{content:string}){
  for(let i=0;i<lines.length;i++){
   const line=lines[i].trim();
   if(!line){flush();continue;}
+  if(line.startsWith("```")){flush();const codeLines:string[]=[];i++;while(i<lines.length&&!lines[i].trim().startsWith("```")){codeLines.push(lines[i]);i++;}blocks.push(<pre key={blocks.length} className="my-4 overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 p-4 text-xs leading-6 text-slate-100"><code>{codeLines.join("\n")}</code></pre>);continue;}
   if(/^[-*_]{3,}$/.test(line)){flush();blocks.push(<hr key={i} className="my-5 border-slate-200"/>);continue;}
   const heading=line.match(/^(#{1,4})\s+(.+)$/);
   if(heading){flush();const level=heading[1].length;const cls=level===1?"mb-3 mt-6 text-xl font-bold tracking-tight text-slate-950":level===2?"mb-2 mt-5 text-base font-bold text-slate-900":level===3?"mb-2 mt-4 text-sm font-bold text-slate-800":"mb-2 mt-3 text-[13px] font-bold text-slate-800";blocks.push(level===1?<h2 key={i} className={cls}>{renderInline(heading[2])}</h2>:level===2?<h3 key={i} className={cls}>{renderInline(heading[2])}</h3>:level===3?<h4 key={i} className={cls}>{renderInline(heading[2])}</h4>:<h5 key={i} className={cls}>{renderInline(heading[2])}</h5>);continue;}
