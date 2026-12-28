@@ -56,3 +56,41 @@ Academy audit remains unchanged:
 - READY deployment from the latest source and successful production smoke tests.
 
 No completion notification sent.
+
+
+## Follow-up execution (automation turn 11, 2026-12-28 20:19 Asia/Jakarta)
+
+### Additional code changes
+- `src/components/RetailOperations.tsx`: organization selection is retained only if the organization remains in the current user's membership set; otherwise tenant context is cleared. Multi-organization users get an explicit empty selector prompt and accessible label.
+  - Commit: `dade5f541062eae02ac79c9b9169c960bd98e96d`
+- Same file: membership lookups now use a separate request-generation guard; stale results are ignored; membership errors fail closed by clearing organization and tenant-scoped data; effect cleanup invalidates outstanding membership/workspace requests.
+  - Commit: `879d2e0bebcd27ff066c352c2ba0a40d264ba5b5`
+- `test/retail-operations-membership-reset.test.mjs`: regression coverage for invalid/revoked membership, explicit selector, membership lookup failure, stale user responses, and stale workspace responses.
+  - Commits: `8c00655dca328054fa033b4ddf4a86d2ead4932d`, `183761bc34cb062caae86d6fcbe3e78146c8a79f`
+
+### Fresh database verification
+- Correct live Academy tables: `retail_course_chapters` = 864; `retail_course_chapter_quality_audit` = 864.
+- Audit distribution from `semantic_status`: `needs_revision` = 796; `pending` = 68. No pass rows; no audit mutation.
+- Operational rows: `sales` = 0; `sale_items` = 0; `inventory_movements` = 0; `retail_ledger_journals` = 0; `retail_ledger_entries` = 0; `simulation_transactions` = 0.
+- RLS: 42 public tables; 42 enabled; 0 FORCE RLS.
+- Academy chapter schema confirmed with JSONB fields for learning objectives, key terms, case study, exercises, simulation, and visualization; content/title are text.
+- SQL operations were read-only.
+
+### CI and deployment
+- Push workflow lookup for `dade5f541062eae02ac79c9b9169c960bd98e96d`: Android APK download #705 queued; Build ORBITRA Android #563 in progress.
+- Push workflow lookup for `8c00655dca328054fa033b4ddf4a86d2ead4932d`: Build ORBITRA Android #564 in progress; Android APK download #706 in progress.
+- Final code/test SHA `183761bc34cb062caae86d6fcbe3e78146c8a79f`: workflow lookup returned no run at query time. Latest tests/build therefore not claimed passed.
+- Vercel production deployment created from final code/test SHA:
+  - ID: `dpl_2ZPah7kPqrNYCiJWk7W8ZDQbkKRq`
+  - URL: `https://orbitra-l1x8usw4m-adilesmana1207-3280.vercel.app`
+  - Initial state: `INITIALIZING`
+- No browser production smoke test is claimed.
+
+### Outstanding gates
+- CI for final commit and actual browser test of organization switching still pending.
+- Academy substantive review/render proof remains incomplete; audit statuses unchanged.
+- No real sales, inventory movement, ledger or simulation transactions to prove E2E reconciliation.
+- Adversarial two-tenant tests, real Google OAuth round-trip, signed Android release/AAB, and direct public `.apk` download remain unverified.
+- Latest Vercel deployment readiness and interactive smoke test remain pending.
+
+No production-complete claim and no completion notification.
