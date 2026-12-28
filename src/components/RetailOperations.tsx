@@ -41,7 +41,11 @@ export default function RetailOperations({ client, userId, mode }: { client: Sup
     if (error) { setNotice("Gagal memuat organisasi: " + error.message); return; }
     const rows = (data ?? []).map((r: any) => r.organizations).filter(Boolean) as Org[];
     setOrgs(rows);
-    if (!orgId && rows.length === 1) setOrgId(rows[0].id);
+    // Keep an existing selection only while it remains in this user's memberships.
+    // A changed user or revoked membership must never inherit the previous tenant.
+    setOrgId(current => rows.length === 1
+      ? rows[0].id
+      : rows.some(org => org.id === current) ? current : "");
   }
   async function loadWorkspace(id: string) {
     if (!client || !id) return;
@@ -140,7 +144,7 @@ export default function RetailOperations({ client, userId, mode }: { client: Sup
     {notice && <p className="rounded-xl border border-blue-100 bg-blue-50 p-3 text-xs text-blue-800">{notice}</p>}
     <div className="glass rounded-2xl p-4 sm:p-5 space-y-3">
       <label className="block text-xs font-semibold">Organisasi aktif</label>
-      {orgs.length > 0 && <select className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm" value={orgId} onChange={e => setOrgId(e.target.value)}>{orgs.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select>}
+      {orgs.length > 0 && <select aria-label="Organisasi aktif" className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm" value={orgId} onChange={e => setOrgId(e.target.value)}><option value="">Pilih organisasi aktif…</option>{orgs.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select>}
       <div className="grid gap-2 sm:grid-cols-[1fr_180px_auto]">
         <input className="rounded-xl border border-slate-200 p-3 text-sm" placeholder="Nama organisasi / usaha baru" value={orgName} onChange={e => setOrgName(e.target.value)}/>
         <select className="rounded-xl border border-slate-200 bg-white p-3 text-sm" value={retailType} onChange={e => setRetailType(e.target.value)}><option value="general">Ritel umum</option><option value="grocery">Grocery / minimarket</option><option value="fashion">Fashion</option><option value="electronics">Elektronik</option><option value="fnb">Makanan & minuman</option><option value="online">E-commerce</option></select>
