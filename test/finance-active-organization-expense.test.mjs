@@ -9,9 +9,10 @@ test("expense creation requires a location belonging to the active organization"
   assert.match(source, /!locationBelongsToCurrentOrg/);
 });
 
-test("expense UI blocks invalid or non-integer rupiah amounts", () => {
-  assert.match(source, /!Number\.isSafeInteger\(Number\(amount\)\)/);
-  assert.match(source, /Number\(amount\)<=0/);
+test("expense UI uses the shared strict rupiah parser", () => {
+  assert.match(source, /import \{ parseRupiahAmount \}/);
+  assert.match(source, /value===null/);
+  assert.match(source, /parseRupiahAmount\(amount\)===null/);
 });
 
 test("expense submission remains protected against duplicate requests", () => {
