@@ -64,7 +64,7 @@ export default function RetailOperations({ client, userId, mode }: { client: Sup
       client.from("inventory_movements").select("product_id,location_id,quantity_change").eq("organization_id", id)
     ]);
     if (requestId !== workspaceRequest.current) return;
-    if (le || pe || me) { setNotice("Sebagian data operasional gagal dimuat. Periksa izin organisasi."); return; }
+    if (le || pe || me) { setLocations([]); setProducts([]); setMovements([]); setLocationId(""); setNotice("Sebagian data operasional gagal dimuat. Data workspace dikosongkan demi mencegah tampilan data lama."); return; }
     setLocations((loc ?? []) as Location[]);
     setProducts((prod ?? []) as Product[]);
     setMovements((moves ?? []) as Movement[]);
