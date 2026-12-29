@@ -8,7 +8,7 @@ test("retail operations always releases loading state when membership lookup thr
   assert.ok(effect, "organization membership effect should be present");
   assert.match(effect, /try\s*\{\s*await loadOrganizations\(\);/);
   assert.match(effect, /catch \(error\)/);
-  assert.match(effect, /setOrgs\(\[\]\); setOrgId\("".*?\)/);
+  assert.match(effect, /setOrgs\(\[\]\); setOrgId\("")/);
   assert.match(effect, /finally\s*\{\s*if \(live\) setLoading\(false\);/);
   assert.match(effect, /membershipRequest\.current \+= 1/);
   assert.match(effect, /workspaceRequest\.current \+= 1/);
