@@ -769,7 +769,7 @@ test("academy customer-journey renderer rejects null and malformed stages before
 
 test("3D simulator sanitizes malformed persisted ledger lines during restore", async () => {
   const simulator = await read("src/components/RetailTycoonGame.tsx");
-  assert.match(simulator, /raw\.ledger\.filter\(\(line\):line is GameLedgerLine/);
+  assert.match(simulator, /const groups=new Map<string,GameLedgerLine\\[\\]>\\(\\)/);
   assert.match(simulator, /Number\.isSafeInteger\(line\.day\)/);
   assert.match(simulator, /Number\.isSafeInteger\(line\.debit\)/);
   assert.match(simulator, /Number\.isSafeInteger\(line\.credit\)/);
