@@ -25,6 +25,12 @@ test("workspace fetch exceptions clear tenant-scoped data and ignore stale reque
   assert.match(loader, /Koneksi workspace gagal/);
 });
 
+test("stock quantity input matches the integer-only pcs validation", async () => {
+  const source = await readFile(new URL("../src/components/RetailOperations.tsx", import.meta.url), "utf8");
+  assert.match(source, /type="number" min="1" step="1" inputMode="numeric"[^>]*value=\{quantity\}/);
+  assert.match(source, /!Number\.isInteger\(Number\(quantity\)\)/);
+});
+
 test("POS validates integer-safe cart totals and prevents duplicate checkout", async () => {
   const source = await readFile(new URL("../src/components/RetailPOS.tsx", import.meta.url), "utf8");
   assert.match(source, /function hasSafeCartTotal/);
