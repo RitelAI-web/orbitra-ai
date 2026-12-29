@@ -258,11 +258,13 @@ function App() {
   const [entitlement, setEntitlement] = useState<OrgEntitlement | null>(null);
   const [entitlementLoading, setEntitlementLoading] = useState(false);
   const [entitlementError, setEntitlementError] = useState("");
+  const [isPlatformOwner, setIsPlatformOwner] = useState(false);
 
   useEffect(() => {
     let active = true;
     setEntitlement(null);
     setEntitlementError("");
+    setIsPlatformOwner(false);
     if (!authUser || !supabase) {
       setEntitlementLoading(false);
       return () => { active = false; };
@@ -270,6 +272,10 @@ function App() {
     setEntitlementLoading(true);
     void (async () => {
       try {
+        // Platform-owner privileges are resolved by a server-side allowlist,
+        // never from editable profile metadata or client-provided user claims.
+        const { data: platformOwner, error: platformOwnerError } = await supabase.rpc("current_user_is_platform_owner");
+        if (active && !platformOwnerError) setIsPlatformOwner(platformOwner === true);
         const { data: memberships, error: membershipError } = await supabase
           .from("memberships").select("organization_id").eq("user_id", authUser.id)
           .limit(2);
@@ -327,7 +333,8 @@ function App() {
     owner: { title: "Kendali bisnis ritel", description: "Kelola organisasi, cabang, tim, operasional, keuangan, dan keputusan bisnis dengan persetujuan untuk tindakan berdampak." },
     consultant: { title: "Workspace konsultasi", description: "Bekerja hanya pada klien dan data yang secara eksplisit dibagikan kepada Anda." }
   };
-  const currentRoleGuidance = roleGuidance[accountType] ?? roleGuidance.public;
+  const effectiveAccountType = isPlatformOwner ? "owner" : accountType;
+  const currentRoleGuidance = roleGuidance[effectiveAccountType] ?? roleGuidance.public;
 
   return (
     <div className="min-h-screen bg-[#f7f9fc] text-slate-800">
@@ -348,7 +355,7 @@ function App() {
           </div>
           <div className="flex items-center gap-3">
             <button className="rounded-xl border border-slate-200 p-2 text-slate-500 hover:text-slate-900" aria-label="Bantuan"><CircleHelp size={18}/></button>
-            <div className="hidden text-right sm:block"><div className="max-w-[150px] truncate text-[10px] font-semibold text-slate-700">{authUser.email}</div><div className="text-[9px] text-slate-500">{roleLabel[accountType] ?? "Pengguna"}</div></div><button onClick={() => void supabase?.auth.signOut()} className="rounded-lg border border-slate-200 px-2.5 py-2 text-[10px] font-semibold text-slate-600 hover:bg-slate-50">Keluar</button>
+            <div className="hidden text-right sm:block"><div className="max-w-[150px] truncate text-[10px] font-semibold text-slate-700">{authUser.email}</div><div className="text-[9px] text-slate-500">{roleLabel[effectiveAccountType] ?? "Pengguna"}</div></div><button onClick={() => void supabase?.auth.signOut()} className="rounded-lg border border-slate-200 px-2.5 py-2 text-[10px] font-semibold text-slate-600 hover:bg-slate-50">Keluar</button>
           </div>
         </div>
       </header>
@@ -368,7 +375,7 @@ function App() {
                 <div className="space-y-1">
                   {group.items.map(({label, icon: Icon}) => {
                     const requiredFeature = moduleFeature[label];
-                    const locked = Boolean(requiredFeature && !entitlementLoading && (entitlement?.status !== "active" || entitlement.features?.[requiredFeature] !== true));
+                    const locked = !isPlatformOwner && Boolean(requiredFeature && !entitlementLoading && (entitlement?.status !== "active" || entitlement.features?.[requiredFeature] !== true));
                     return (
                     <button key={label} aria-current={active === label ? "page" : undefined} onClick={() => {setActive(label); setMobileMenu(false);}} className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] transition-colors ${active === label ? "bg-blue-600 font-semibold text-white shadow-sm shadow-blue-200" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"}`}>
                       <Icon size={17} strokeWidth={active === label ? 2.4 : 1.8}/><span className="min-w-0 flex-1">{label}</span>{locked ? <Lock size={12} className="shrink-0 text-amber-500"/> : active === label && <ChevronRight size={14}/>}
@@ -406,7 +413,7 @@ function App() {
 
           {active !== "Beranda" && moduleFeature[active] && entitlementLoading ? (
             <section role="status" className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">Memeriksa hak paket organisasi…</section>
-          ) : active !== "Beranda" && moduleFeature[active] && (entitlement?.status !== "active" || entitlement.features?.[moduleFeature[active]] !== true) ? (
+          ) : active !== "Beranda" && moduleFeature[active] && !isPlatformOwner && (entitlement?.status !== "active" || entitlement.features?.[moduleFeature[active]] !== true) ? (
             <section className="rounded-2xl border border-amber-200 bg-white p-6 sm:p-8">
               <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1 text-[10px] font-semibold text-amber-800"><Lock size={12}/> Fitur paket terkunci</div>
               <h2 className="font-display text-xl font-bold text-slate-900">{featureLabels[moduleFeature[active]] ?? active}</h2>
