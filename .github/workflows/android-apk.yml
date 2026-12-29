@@ -169,8 +169,9 @@ jobs:
             echo "release_signing=true" >> "$GITHUB_OUTPUT"
             echo "Android release signing configured."
           else
-            echo "release_signing=false" >> "$GITHUB_OUTPUT"
-            echo "Signing secrets not configured; this run will produce a debug-only APK."
+            echo "Android release signing is required for the owner delivery gate." >&2
+            echo "Configure all four ORBITRA_ANDROID_* repository secrets before building or publishing a distributable APK/AAB." >&2
+            exit 1
           fi
       - name: Build Android APK
         id: build
