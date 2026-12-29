@@ -14,6 +14,17 @@ test("retail operations always releases loading state when membership lookup thr
   assert.match(effect, /workspaceRequest\.current \+= 1/);
 });
 
+test("workspace fetch exceptions clear tenant-scoped data and ignore stale requests", async () => {
+  const source = await readFile(new URL("../src/components/RetailOperations.tsx", import.meta.url), "utf8");
+  const loader = source.match(/async function loadWorkspace\(id: string\) \{[\s\S]*?\n  \}/)?.[0] ?? "";
+  assert.ok(loader, "workspace loader should be present");
+  assert.match(loader, /try\s*\{/);
+  assert.match(loader, /catch \(error\)/);
+  assert.match(loader, /requestId !== workspaceRequest\.current/);
+  assert.match(loader, /setLocations\(\[\]\); setProducts\(\[\]\); setMovements\(\[\]\); setLocationId\(""\)/);
+  assert.match(loader, /Koneksi workspace gagal/);
+});
+
 test("POS validates integer-safe cart totals and prevents duplicate checkout", async () => {
   const source = await readFile(new URL("../src/components/RetailPOS.tsx", import.meta.url), "utf8");
   assert.match(source, /function hasSafeCartTotal/);
