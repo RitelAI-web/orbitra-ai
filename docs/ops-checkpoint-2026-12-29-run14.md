@@ -38,3 +38,16 @@ Only `RitelAI-web/orbitra-ai`, Supabase project `drkfrxudxepyyomlqmxh`, and link
 7. Security Advisor warning: leaked-password protection was previously reported disabled; configuration has not been changed in this run.
 
 No production completion notification sent.
+
+## Run 14 follow-up evidence
+- CI triggered by test commit `58cf132373c5c0e00b03fc320375fd84e95856b2`:
+  - Android build #590, run `52432253957`: in progress at checkpoint.
+  - Android APK download #732, run `52432253940`: in progress at checkpoint.
+- Production deployment created from run 14 checkpoint:
+  - ID: `dpl_EUFe9pLt8L8tqcYuGWordVk833Dy`
+  - URL: https://orbitra-g03z753eg-adilesmana1207-3280.vercel.app
+  - Source SHA: `6a50d211487054c135b097a27406125c1cb18b1f`
+  - State at last lookup: BUILDING.
+- Supabase audit distribution query: `semantic_status` = `needs_revision` 796; `pending` 68. No `pass` rows.
+- Public table RLS query: 42/42 public tables have RLS enabled.
+- Latest counts: chapters 864; audit rows 864; sales, sale_items, inventory_movements, ledger_journals, ledger_entries all 0.
