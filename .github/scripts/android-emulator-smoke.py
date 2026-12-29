@@ -80,7 +80,23 @@ if not installed:
     run("logcat", "-d", "-t", "600", check=False)
     raise SystemExit("APK installation failed after five readiness-checked attempts.")
 
-run("shell", "monkey", "-p", "com.orbitra.ai", "1")
+launched = False
+for attempt in range(1, 6):
+    if not wait_for_android_services():
+        print("Android services are temporarily unavailable; waiting before launch retry.")
+        continue
+    print(f"App launch attempt {attempt}/5")
+    launch = run("shell", "monkey", "-p", "com.orbitra.ai", "1", check=False)
+    print(launch.stdout)
+    if launch.returncode == 0:
+        launched = True
+        break
+    time.sleep(3)
+
+if not launched:
+    run("logcat", "-d", "-t", "600", check=False)
+    raise SystemExit("ORBITRA was installed but could not be launched after five readiness-checked attempts.")
+
 time.sleep(3)
 deep_link = run(
     "shell", "am", "start", "-W", "-a", "android.intent.action.VIEW",
