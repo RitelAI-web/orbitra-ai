@@ -90,8 +90,19 @@ export default function RetailOperations({ client, userId, mode }: { client: Sup
         setLoading(false);
         return;
       }
-      await loadOrganizations();
-      if (live) setLoading(false);
+      try {
+        await loadOrganizations();
+      } catch (error) {
+        if (live) {
+          workspaceRequest.current += 1;
+          setOrgs([]); setOrgId(""); setLocations([]); setProducts([]); setMovements([]); setLocationId("");
+          setNotice(error instanceof Error
+            ? "Koneksi organisasi gagal. Konteks tenant dikosongkan demi keamanan: " + error.message
+            : "Koneksi organisasi gagal. Konteks tenant dikosongkan demi keamanan.");
+        }
+      } finally {
+        if (live) setLoading(false);
+      }
     })();
     return () => { live = false; membershipRequest.current += 1; workspaceRequest.current += 1; };
   }, [client, userId]);
