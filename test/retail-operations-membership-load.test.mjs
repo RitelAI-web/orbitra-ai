@@ -50,3 +50,14 @@ test("organization and location creation release busy state after rejected reque
     assert.match(handler, /finally\s*\{\s*setBusy\(false\);\s*\}/);
   }
 });
+
+test("simulator cloud load exceptions settle loading and use only the active user's cache", async () => {
+  const source = await readFile(new URL("../src/components/RetailTycoonGame.tsx", import.meta.url), "utf8");
+  const effect = source.match(/useEffect\(\(\)=>\{let alive=true;saveRevision\.current\+\+[\s\S]*?\},\[client,userId\]\);/)?.[0] ?? "";
+  assert.ok(effect, "cloud load effect should be present");
+  assert.match(effect, /try\s*\{/);
+  assert.match(effect, /catch\(error\)/);
+  assert.match(effect, /finally\{if\(alive\)setCloudReady\(true\);\}/);
+  assert.match(effect, /localStorage\.getItem\(key\)/);
+  assert.match(effect, /\.eq\("user_id",userId\)/);
+});
