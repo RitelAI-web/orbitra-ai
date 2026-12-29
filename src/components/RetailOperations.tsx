@@ -235,7 +235,7 @@ export default function RetailOperations({ client, userId, mode }: { client: Sup
         {locations.length > 0 && <select className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm" value={locationId} onChange={e => setLocationId(e.target.value)}>{locations.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select>}
         <div className="grid gap-2 sm:grid-cols-[1fr_140px_1fr_auto]">
           <select className="rounded-xl border border-slate-200 bg-white p-3 text-sm" value={stockProduct} onChange={e => setStockProduct(e.target.value)}><option value="">Pilih produk</option>{products.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
-          <input type="number" min="0.01" step="0.01" className="rounded-xl border border-slate-200 p-3 text-sm" value={quantity} onChange={e => setQuantity(e.target.value)}/>
+          <input type="number" min="1" step="1" inputMode="numeric" className="rounded-xl border border-slate-200 p-3 text-sm" value={quantity} onChange={e => setQuantity(e.target.value)}/>
           <input className="rounded-xl border border-slate-200 p-3 text-sm" value={reason} onChange={e => setReason(e.target.value)} placeholder="Alasan mutasi"/>
           <button disabled={busy || !locationId || !stockProduct || !Number.isFinite(Number(quantity)) || !Number.isInteger(Number(quantity)) || Number(quantity)<=0} onClick={() => void recordStock()} className="rounded-xl bg-slate-900 px-4 py-3 text-xs font-semibold text-white disabled:opacity-40"><RefreshCw size={14} className="inline"/> Catat</button>
         </div>
