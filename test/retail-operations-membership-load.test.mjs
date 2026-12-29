@@ -32,3 +32,15 @@ test("POS validates integer-safe cart totals and prevents duplicate checkout", a
   assert.match(source, /checkoutLock\.current/);
   assert.match(source, /complete_retail_sale/);
 });
+
+test("organization and location creation release busy state after rejected requests", async () => {
+  const source = await readFile(new URL("../src/components/RetailOperations.tsx", import.meta.url), "utf8");
+  const organization = source.match(/async function createOrganization\(\) \{[\s\S]*?\n  \}/)?.[0] ?? "";
+  const location = source.match(/async function createLocation\(\) \{[\s\S]*?\n  \}/)?.[0] ?? "";
+  for (const [name, handler] of [["organization", organization], ["location", location]]) {
+    assert.ok(handler, `${name} handler should exist`);
+    assert.match(handler, /try\s*\{/);
+    assert.match(handler, /catch \(error\)/);
+    assert.match(handler, /finally\s*\{\s*setBusy\(false\);\s*\}/);
+  }
+});
