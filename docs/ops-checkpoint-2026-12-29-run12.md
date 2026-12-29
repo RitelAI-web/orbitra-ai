@@ -55,3 +55,12 @@ No production-ready claim is made; no completion notification is sent.
 - Vercel production deployment requested for commit `d3b2e13f39dd8d7d4b978b66596c446f6e065dba`: `dpl_CKLtpbj6QNdbAE7Rc8Wu7rWLs9uu`, URL https://orbitra-k34e6gehk-adilesmana1207-3280.vercel.app. Last observed state BUILDING; no READY or smoke-test claim.
 - Previous deployment `dpl_9sXkeWgrL8YmAHgy4bA1EDQgiQaC` is READY for commit `302337334beb5e4ee480f231528bfbfb47853cae`.
 - The public web viewer returned inaccessible for the previous production URL; interactive smoke testing remains outstanding.
+
+
+## CI failure diagnosis and test correction
+- Two GitHub Actions runs for commit `d3b2e13f39dd8d7d4b978b66596c446f6e065dba` completed with failure: Android APK download #725 (run `52416037310`) and Android build #583 (run `52416037221`).
+- Job logs show 158/159 tests passed; the only failing test was `retail operations always releases loading state when membership lookup throws`.
+- Failure cause: the test's regex expected a different string shape for `setOrgId("")`; the source cleanup implementation was present. Corrected the assertion to match the exact empty-string call.
+- Assertion correction commit: `84a1122befbcfd55e520e5a225dfc09be9647c5b`.
+- GitHub push workflow lookup for this correction commit returned no runs. The correction is committed but still not CI-verified; do not claim test pass.
+- Vercel deployment `dpl_CKLtpbj6QNdbAE7Rc8Wu7rWLs9uu` is now READY for source `d3b2e13f39dd8d7d4b978b66596c446f6e065dba`. Build log includes `✓ built in 6.00s` and `Deployment completed`.
