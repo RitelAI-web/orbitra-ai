@@ -43,3 +43,15 @@ Project: `drkfrxudxepyyomlqmxh`.
 6. Android release signing is not configured. Workflow logs explicitly require repository secrets `ORBITRA_ANDROID_KEYSTORE_BASE64`, `ORBITRA_ANDROID_KEYSTORE_PASSWORD`, `ORBITRA_ANDROID_KEY_ALIAS`, and `ORBITRA_ANDROID_KEY_PASSWORD`. Debug APKs are not signed release APKs.
 
 No production-ready claim is made; no completion notification is sent.
+
+
+## Follow-up — tenant loading, POS contract, and current deployment
+- `src/components/RetailOperations.tsx`: membership lookup is now wrapped in try/catch/finally. A thrown network/client exception clears tenant-scoped organization/location/product/movement state, invalidates in-flight workspace requests, shows a safe error, and always releases loading.
+- Source fix commit: `12b383a3378b33dccec751a290bb7437d4cce363`.
+- `test/retail-operations-membership-load.test.mjs`: adds checks for membership exception cleanup and POS safe-integer/duplicate-checkout/atomic-RPC contracts. Test commit: `ac2681937f9a94b14c77a820271ed86e697ebe30`; assertion correction commit: `d3b2e13f39dd8d7d4b978b66596c446f6e065dba`.
+- GitHub push workflow lookup for `d3b2e13f39dd8d7d4b978b66596c446f6e065dba` returned no runs. New changes are not CI-verified.
+- Supabase current read-only counts: 42 public tables, 42 with RLS, 0 with FORCE RLS. Chapters 864; short content (<3,000 chars) 0; empty/non-array learning objectives 0. Audit: 796 needs_revision, 68 pending. Sales, sale_items, inventory_movements, retail_ledger_journals, retail_ledger_entries all 0 rows.
+- Supabase advisor warning: leaked-password protection disabled. No Auth settings mutation tool is exposed in the connected toolset; requires Supabase Auth configuration access.
+- Vercel production deployment requested for commit `d3b2e13f39dd8d7d4b978b66596c446f6e065dba`: `dpl_CKLtpbj6QNdbAE7Rc8Wu7rWLs9uu`, URL https://orbitra-k34e6gehk-adilesmana1207-3280.vercel.app. Last observed state BUILDING; no READY or smoke-test claim.
+- Previous deployment `dpl_9sXkeWgrL8YmAHgy4bA1EDQgiQaC` is READY for commit `302337334beb5e4ee480f231528bfbfb47853cae`.
+- The public web viewer returned inaccessible for the previous production URL; interactive smoke testing remains outstanding.
