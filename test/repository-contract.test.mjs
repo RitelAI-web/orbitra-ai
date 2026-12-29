@@ -112,7 +112,8 @@ test("Android workflow supports signed release only with all keystore secrets", 
   assert.match(workflow, /verify --verbose/);
   assert.match(workflow, /gh release create/);
   assert.match(workflow, /assembleDebug/);
-  assert.match(workflow, /Signing secrets not configured/);
+  assert.match(workflow, /Android release signing is required/);
+  assert.match(workflow, /exit 1/);
 });
 
 test("retail transaction RPC migration hardens search paths and anon grants", async () => {
