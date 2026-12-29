@@ -58,17 +58,29 @@ export default function RetailOperations({ client, userId, mode }: { client: Sup
   async function loadWorkspace(id: string) {
     if (!client || !id) return;
     const requestId = ++workspaceRequest.current;
-    const [{ data: loc, error: le }, { data: prod, error: pe }, { data: moves, error: me }] = await Promise.all([
-      client.from("locations").select("id,name,address").eq("organization_id", id).order("created_at"),
-      client.from("products").select("id,name,sku,category,unit,cost_price,selling_price").eq("organization_id", id).order("created_at", { ascending: false }),
-      client.from("inventory_movements").select("product_id,location_id,quantity_change").eq("organization_id", id)
-    ]);
-    if (requestId !== workspaceRequest.current) return;
-    if (le || pe || me) { setLocations([]); setProducts([]); setMovements([]); setLocationId(""); setNotice("Sebagian data operasional gagal dimuat. Data workspace dikosongkan demi mencegah tampilan data lama."); return; }
-    setLocations((loc ?? []) as Location[]);
-    setProducts((prod ?? []) as Product[]);
-    setMovements((moves ?? []) as Movement[]);
-    if (loc?.[0] && !loc.some(item => item.id === locationId)) setLocationId(loc[0].id); else if (!loc?.length) setLocationId("");
+    try {
+      const [{ data: loc, error: le }, { data: prod, error: pe }, { data: moves, error: me }] = await Promise.all([
+        client.from("locations").select("id,name,address").eq("organization_id", id).order("created_at"),
+        client.from("products").select("id,name,sku,category,unit,cost_price,selling_price").eq("organization_id", id).order("created_at", { ascending: false }),
+        client.from("inventory_movements").select("product_id,location_id,quantity_change").eq("organization_id", id)
+      ]);
+      if (requestId !== workspaceRequest.current) return;
+      if (le || pe || me) {
+        setLocations([]); setProducts([]); setMovements([]); setLocationId("");
+        setNotice("Sebagian data operasional gagal dimuat. Data workspace dikosongkan demi mencegah tampilan data lama.");
+        return;
+      }
+      setLocations((loc ?? []) as Location[]);
+      setProducts((prod ?? []) as Product[]);
+      setMovements((moves ?? []) as Movement[]);
+      if (loc?.[0] && !loc.some(item => item.id === locationId)) setLocationId(loc[0].id); else if (!loc?.length) setLocationId("");
+    } catch (error) {
+      if (requestId !== workspaceRequest.current) return;
+      setLocations([]); setProducts([]); setMovements([]); setLocationId("");
+      setNotice(error instanceof Error
+        ? "Koneksi workspace gagal. Data tenant dikosongkan demi keamanan: " + error.message
+        : "Koneksi workspace gagal. Data tenant dikosongkan demi keamanan.");
+    }
   }
   useEffect(() => {
     let live = true;
