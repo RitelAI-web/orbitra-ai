@@ -14,7 +14,21 @@ const initialProducts:Item[] = [
  {id:"coffee",name:"Kopi Siap Minum",category:"Minuman",cost:5000,price:8000,stock:0,demand:15}
 ];
 const freshGame=(storeName:string,format:string,location:string,capital:number):Game=>{const initial:Game={storeName,format,location,day:1,level:1,xp:0,cash:capital,reputation:50,satisfaction:75,staff:1,marketing:0,capacity:1,products:initialProducts.map(p=>({...p})),history:[],ledger:[],log:["Toko dibuka. Isi rak sebelum memulai hari operasional."]};return {...initial,ledger:postGameJournal(initial,"Setoran modal awal 3D",[{accountCode:"1000",accountName:"Kas",debit:capital,credit:0},{accountCode:"3000",accountName:"Modal pemilik",debit:0,credit:capital}])};};
-const normalizeGame=(raw:Game):Game=>({...raw,ledger:Array.isArray(raw.ledger)?raw.ledger.filter((line):line is GameLedgerLine=>!!line&&typeof line==="object"&&typeof line.id==="string"&&typeof line.journalId==="string"&&Number.isSafeInteger(line.day)&&line.day>0&&typeof line.description==="string"&&typeof line.accountCode==="string"&&line.accountCode.trim().length>0&&typeof line.accountName==="string"&&line.accountName.trim().length>0&&Number.isSafeInteger(line.debit)&&line.debit>=0&&Number.isSafeInteger(line.credit)&&line.credit>=0&&((line.debit>0&&line.credit===0)||(line.credit>0&&line.debit===0))):[]});
+const normalizeGame=(raw:Game):Game=>{
+ const groups=new Map<string,GameLedgerLine[]>();
+ if(Array.isArray(raw.ledger))for(const candidate of raw.ledger){
+  const line=candidate as GameLedgerLine;
+  const valid=!!line&&typeof line==="object"&&typeof line.id==="string"&&line.id.trim().length>0&&typeof line.journalId==="string"&&line.journalId.trim().length>0&&Number.isSafeInteger(line.day)&&line.day>0&&typeof line.description==="string"&&line.description.trim().length>0&&typeof line.accountCode==="string"&&line.accountCode.trim().length>0&&typeof line.accountName==="string"&&line.accountName.trim().length>0&&Number.isSafeInteger(line.debit)&&line.debit>=0&&Number.isSafeInteger(line.credit)&&line.credit>=0&&((line.debit>0&&line.credit===0)||(line.credit>0&&line.debit===0));
+  if(!valid)continue;
+  const bucket=groups.get(line.journalId)??[];bucket.push(line);groups.set(line.journalId,bucket);
+ }
+ const validGroups=[...groups.entries()].filter(([,lines])=>{
+  if(lines.length<2||new Set(lines.map(line=>line.id)).size!==lines.length)return false;
+  const first=lines[0],debit=lines.reduce((sum,line)=>sum+line.debit,0),credit=lines.reduce((sum,line)=>sum+line.credit,0);
+  return lines.every(line=>line.day===first.day&&line.description===first.description)&&Number.isSafeInteger(debit)&&Number.isSafeInteger(credit)&&debit>0&&debit===credit;
+ }).slice(-120);
+ return {...raw,ledger:validGroups.flatMap(([,lines])=>lines)};
+};
 const postGameJournal=(game:Game,description:string,lines:Array<{accountCode:string;accountName:string;debit:number;credit:number}>):GameLedgerLine[]=>{
  const debit=lines.reduce((sum,line)=>sum+line.debit,0),credit=lines.reduce((sum,line)=>sum+line.credit,0);
  const valid=lines.every(line=>line.accountCode.trim().length>0&&line.accountName.trim().length>0&&Number.isSafeInteger(line.debit)&&Number.isSafeInteger(line.credit)&&line.debit>=0&&line.credit>=0&&((line.debit>0&&line.credit===0)||(line.credit>0&&line.debit===0)))&&Number.isSafeInteger(debit)&&Number.isSafeInteger(credit);
