@@ -138,17 +138,27 @@ export default function RetailOperations({ client, userId, mode }: { client: Sup
   async function createOrganization() {
     if (!client || !orgName.trim()) return;
     setBusy(true); setNotice("");
-    const { data, error } = await client.from("organizations").insert({ name: orgName.trim(), retail_type: retailType, created_by: userId }).select("id,name,retail_type").single();
-    if (error) setNotice(error.message);
-    else { setOrgs(v => [data as Org, ...v]); setOrgId(data.id); setOrgName(""); setNotice("Organisasi dibuat dan akun pembuat otomatis menjadi owner."); }
-    setBusy(false);
+    try {
+      const { data, error } = await client.from("organizations").insert({ name: orgName.trim(), retail_type: retailType, created_by: userId }).select("id,name,retail_type").single();
+      if (error) setNotice(error.message);
+      else { setOrgs(v => [data as Org, ...v]); setOrgId(data.id); setOrgName(""); setNotice("Organisasi dibuat dan akun pembuat otomatis menjadi owner."); }
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Gagal membuat organisasi. Periksa koneksi lalu coba lagi.");
+    } finally {
+      setBusy(false);
+    }
   }
   async function createLocation() {
     if (!client || !orgId || !locationName.trim()) return;
     setBusy(true);
-    const { data, error } = await client.from("locations").insert({ organization_id: orgId, name: locationName.trim(), address: address.trim() || null }).select("id,name,address").single();
-    if (error) setNotice(error.message); else { setLocations(v => [...v, data as Location]); setLocationId(data.id); setLocationName(""); setAddress(""); setNotice("Cabang/lokasi berhasil ditambahkan."); }
-    setBusy(false);
+    try {
+      const { data, error } = await client.from("locations").insert({ organization_id: orgId, name: locationName.trim(), address: address.trim() || null }).select("id,name,address").single();
+      if (error) setNotice(error.message); else { setLocations(v => [...v, data as Location]); setLocationId(data.id); setLocationName(""); setAddress(""); setNotice("Cabang/lokasi berhasil ditambahkan."); }
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Gagal menambahkan lokasi. Periksa koneksi lalu coba lagi.");
+    } finally {
+      setBusy(false);
+    }
   }
   async function createProduct() {
     if (!client || !orgId || !productName.trim()) return;
