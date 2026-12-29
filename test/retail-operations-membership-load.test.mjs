@@ -61,3 +61,9 @@ test("simulator cloud load exceptions settle loading and use only the active use
   assert.match(effect, /localStorage\.getItem\(key\)/);
   assert.match(effect, /\.eq\("user_id",userId\)/);
 });
+
+test("POS history refresh handles rejected network promises without showing a false empty state", async () => {
+  const source = await readFile(new URL("../src/components/RetailPOS.tsx", import.meta.url), "utf8");
+  assert.match(source, /\.catch\(\(\)=>\{if\(requestId!==historyRequest\.current\)return;setSalesLoadFailed\(true\);setNotice\("Koneksi riwayat transaksi terputus/);
+  assert.match(source, /Riwayat belum dapat dipastikan|Daftar belum dapat dipastikan/);
+});
